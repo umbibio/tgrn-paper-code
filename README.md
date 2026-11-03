@@ -1,0 +1,111 @@
+# tgrn-paper-code
+
+This repository rebuilds the outputs of the tgrn paper that the authors control. These outputs are the supplementary tables, the figure panels and the key numbers in the text.
+
+Some upstream steps cannot run again. These steps need raw data that is not in the bundle, or they do not give the same result twice. For these steps, the pipeline starts from the intermediate files of the original run. The input bundle contains these files.
+
+A second repository, tgrn-full-code, will run the full analysis from the earliest inputs.
+
+Source: https://github.com/umbibio/tgrn-paper-code
+
+## Requirements
+
+- Linux or macOS.
+- [uv](https://docs.astral.sh/uv/). uv installs Python 3.14 and the packages.
+- Python 3.12 or later for `scripts/inputs.py`. This script uses only the standard library. It can run before the uv environment exists.
+
+## Get the inputs
+
+Git does not contain the input files. The file `data/INPUTS_MANIFEST.tsv` lists each input with its path, size and sha256.
+
+The input bundle for a commit is one file, `tgrn-paper-code-data-<id>.tar.gz`. The bundle id is the first 8 hex digits of the sha256 of the manifest. Thus, each commit names the bundle that it needs.
+
+Print the bundle id and the bundle name:
+
+```bash
+python3 scripts/inputs.py id
+```
+
+### Deploy a bundle (users)
+
+1. Get the bundle file. Put it in the folder `bundles/`.
+2. Fill `data/` from the bundle:
+
+   ```bash
+   python3 scripts/inputs.py deploy
+   ```
+
+The `deploy` command also accepts a path to the bundle file:
+
+```bash
+python3 scripts/inputs.py deploy path/to/tgrn-paper-code-data-<id>.tar.gz
+```
+
+The command can also download the bundle. It downloads `<base URL>/tgrn-paper-code-data-<id>.tar.gz`. To set the base URL, copy `.env.example` to `.env`. Then set `TGRN_PAPER_DATA_URL` in `.env`. You can also give the base URL with `--url`.
+
+The `deploy` command makes these checks:
+
+- The manifest in the bundle must be identical to the manifest of this commit.
+- Each file must have the size and sha256 that the manifest gives.
+
+If one check fails, the command changes nothing in `data/`.
+
+### Link the sources (developers)
+
+Developers who have the source files on their computer can use hard links. A hard link uses no more disk space.
+
+1. Copy `data/PROVENANCE.example.tsv` to `data/PROVENANCE.local.tsv`.
+2. In `data/PROVENANCE.local.tsv`, set the `source` column to the path of each source file.
+3. Make the links:
+
+   ```bash
+   python3 scripts/inputs.py link
+   ```
+
+The command checks the size and sha256 of each source. Then it makes a hard link in `data/` to each source. If a source is on a different file system, the command copies the file. It reports each copy.
+
+Do not change a file in `data/` in place. A change to a hard link also changes the source file.
+
+### Check the inputs
+
+Verify `data/` against the manifest:
+
+```bash
+python3 scripts/inputs.py check
+```
+
+Add `--quick` to compare only the file sizes.
+
+## Run
+
+1. Install the environment:
+
+   ```bash
+   uv sync
+   ```
+
+2. Run the tests of the input tool:
+
+   ```bash
+   python3 -m unittest discover -s tests
+   ```
+
+No stage is ready yet. The file `stages/README.md` lists the planned stages. Each stage will write its results to `outputs/`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `README.md` | This file |
+| `pyproject.toml`, `.python-version` | The uv environment for the full repository |
+| `.env.example` | Template for `.env` (the base URL of the bundles) |
+| `scripts/inputs.py` | The input tool (`id`, `check`, `deploy`, `link`, `pack`, `manifest`) |
+| `data/INPUTS_MANIFEST.tsv` | Path, size and sha256 of each input |
+| `data/PROVENANCE.example.tsv` | Example of the local provenance table |
+| `data/` | The inputs. Git ignores all files except the two above |
+| `src/tgrn_paper/` | Code that more than one stage uses |
+| `stages/` | One folder for each stage |
+| `outputs/` | Results of the stages. Git ignores this folder |
+| `tests/` | Tests |
+| `docs/INPUTS.md` | How maintainers make the manifest and the bundle |
+| `bundles/` | Local input bundles. Git ignores this folder |

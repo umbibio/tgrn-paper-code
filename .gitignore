@@ -1,0 +1,15 @@
+# Inputs stay out of git. Only the manifest and the example provenance table are tracked.
+data/*
+!data/INPUTS_MANIFEST.tsv
+!data/PROVENANCE.example.tsv
+# Input bundles (tgrn-paper-code-data-<id>.tar.gz)
+bundles/
+# Stage outputs
+outputs/
+# Local settings (see .env.example)
+.env
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
