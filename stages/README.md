@@ -1,6 +1,6 @@
 # Stages
 
-This page lists the stages and the layout. Stages 11, 18a and 18b are ready. The other stages are planned, and the plan can change.
+This page lists the stages and the layout. Stages 05, 11, 18a and 18b are ready. The other stages are planned, and the plan can change.
 
 ## Layout
 
@@ -20,7 +20,7 @@ This page lists the stages and the layout. Stages 11, 18a and 18b are ready. The
 | 02 | Wild-type clock and periodic genes | Rerun | Wild-type cell metadata, cell cycle phase markers |
 | 03 | Knockdown time transfer | Start point | Per-cell time annotations |
 | 04 | Shared scVI embedding and deviation | Start point | Per-cell shared embedding |
-| 05 | Pooled differential expression and time windows | Rerun and compare against the stored outputs | Pooled differential expression tables |
+| 05 | Pooled differential expression and time windows | Ready. Rerun and compare against the 42 delivered tables (21 factors, time and bulk). Needs R with limma and edgeR. About 70 minutes. See `05_pooled_de/README.md` | Filtered scRNA-seq objects and annotations of RH and the 21 knockdowns, delivered pooled DE tables |
 | 06 | scATAC processing and accessibility profiles | Start point | Accessibility profiles, annotated scATAC object |
 | 07 | Expression profiles | Start point | Expression profiles |
 | 08 | CUT&RUN processing and peak calls | Start point | Peak calls, coverage matrices |

@@ -13,7 +13,7 @@ Source: https://github.com/umbibio/tgrn-paper-code
 - Linux or macOS.
 - [uv](https://docs.astral.sh/uv/). uv installs Python 3.14 and the packages.
 - Python 3.12 or later for `scripts/inputs.py`. This script uses only the standard library. It can run before the uv environment exists.
-- R with the Bioconductor packages limma and edgeR, for stage 18b only.
+- R with the Bioconductor packages limma and edgeR, for stages 05 and 18b only.
 
 ## Get the inputs
 
@@ -85,11 +85,13 @@ Add `--quick` to compare only the file sizes.
    uv sync
    ```
 
-   Stage 18b also needs R with the packages limma and edgeR. See `stages/18b_de_perseed_ap2xii8/README.md`.
+   Stages 05 and 18b also need R with the packages limma and edgeR. See `stages/05_pooled_de/README.md`.
 
 2. Get the inputs (see above). Then run a stage and compare its outputs with the references:
 
    ```bash
+   uv run python stages/05_pooled_de/run.py
+   uv run python stages/05_pooled_de/verify.py
    uv run python stages/11_pareto_front/run.py
    uv run python stages/11_pareto_front/verify.py
    uv run python stages/18a_seminar_grn_caches/run.py
@@ -98,7 +100,7 @@ Add `--quick` to compare only the file sizes.
    uv run python stages/18b_de_perseed_ap2xii8/verify.py
    ```
 
-   Stage 18a reads an output of stage 11. Run stage 11 first.
+   Stage 18a reads an output of stage 11. Run stage 11 first. Stage 05 takes about 70 minutes. To run only one factor, add `--quick` to both commands of stage 05.
 
 3. Run the tests:
 
@@ -106,9 +108,9 @@ Add `--quick` to compare only the file sizes.
    uv run python -m unittest discover -s tests
    ```
 
-   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The test of stage 18b is also skipped when R with limma and edgeR is not found. It takes about 4 minutes.
+   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The tests of stages 05 and 18b are also skipped when R with limma and edgeR is not found. Each takes about 4 minutes. The test of stage 05 runs one factor. Set `TGRN_TEST_FULL=1` to run all 21 factors.
 
-Each stage writes its results to `outputs/NN_name/`. Stages 11 (Pareto front), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
+Each stage writes its results to `outputs/NN_name/`. Stages 05 (pooled DE of the 21 knockdowns), 11 (Pareto front), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
 
 ## Layout
 

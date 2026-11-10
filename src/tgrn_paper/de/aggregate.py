@@ -2,9 +2,10 @@
 
 Vendored from sclab.tools.utils.aggregate_and_filter (sclab 0.4.2, see src/tgrn_paper/NOTICE) for the one setting
 that the pooled differential expression uses: bootstrap_sampling=False, use_cells=None. The
-expression statistics (make_stats) and the dummy columns (make_dummies) are left out because the
-fit does not read them. The function also returns the partition of the cells, so that the caller
-does not have to patch a private function.
+dummy columns (make_dummies) are left out because the fit does not read them. The expression
+statistics (make_stats) are in expression_stats, without the "rest" columns. They do not depend on
+the partition, so the caller computes them once. aggregate also returns the partition of the cells,
+so that the caller does not have to patch a private function.
 
 The partition is a stdlib random.shuffle of the cell names of each group, followed by
 numpy.array_split. The caller must seed random immediately before the call.
@@ -76,3 +77,25 @@ def aggregate(adata: AnnData, group_key: str, cell_identity_key: str | None,
     if cell_identity_key is not None:
         obs[cell_identity_key] = obs[cell_identity_key].astype(adata.obs[cell_identity_key].dtype)
     return Pseudobulk(obs=obs, counts=counts.to_numpy(), genes=adata.var_names.copy(), partitions=partitions)
+
+
+def expression_stats(adata: AnnData, group_key: str, cell_identity_key: str | None) -> pd.DataFrame:
+    """Expression statistics of each (group, identity) population, as in sclab make_stats.
+
+    Columns pct_expr_<id>, num_expr_<id> and tot_expr_<id> for each population, where <id> is
+    "<group>" or "<group>_<identity>": the fraction and the number of cells with a count above 0,
+    and the sum of the counts. One row for each gene.
+    """
+    grouping_keys = [group_key] + ([cell_identity_key] if cell_identity_key is not None else [])
+    X = csr_matrix(adata.X)
+    stats = {}
+    for group, idx in adata.obs.groupby(grouping_keys, observed=True).groups.items():
+        if not isinstance(group, tuple):
+            group = (group,)
+        sample_id = "_".join(group)
+        sub = X[adata.obs.index.get_indexer(idx)]
+        num = np.array((sub > 0).sum(axis=0)).flatten()
+        stats[f"pct_expr_{sample_id}"] = num / len(idx)
+        stats[f"num_expr_{sample_id}"] = num
+        stats[f"tot_expr_{sample_id}"] = np.array(sub.sum(axis=0)).flatten()
+    return pd.DataFrame(stats, index=adata.var_names)

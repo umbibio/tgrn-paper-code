@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "stages" / "18b_de_perseed_ap2xii8"
 PREFIXES = ("data/scrna/", "data/de/pooled20/", "data/reference/seminar/AP2XII-8.stage5_")
 with open(ROOT / "data/INPUTS_MANIFEST.tsv", newline="") as f:
-    INPUTS = [r["path"] for r in csv.DictReader(f, delimiter="\t") if r["path"].startswith(PREFIXES)]
+    INPUTS = [r["path"] for r in csv.DictReader(f, delimiter="\t") if r["path"].startswith(PREFIXES)
+              and ("/RH_221220.WT." in r["path"] or "/AP2XII-8_RH.KD.2h." in r["path"]
+                   or "/AP2XII-8.stage5_" in r["path"])]
 MISSING = [p for p in INPUTS if not (ROOT / p).is_file()]
 NO_ENV = [m for m in ("pandas", "scipy", "anndata") if importlib.util.find_spec(m) is None]
 
