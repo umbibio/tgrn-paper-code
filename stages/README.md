@@ -1,13 +1,13 @@
 # Stages
 
-This page lists the stages and the layout. Stage 11 is ready. The other stages are planned, and the plan can change.
+This page lists the stages and the layout. Stages 11, 18a and 18b are ready. The other stages are planned, and the plan can change.
 
 ## Layout
 
-- `stages/NN_name/` contains the code of one stage. `NN` is the stage number in the table below.
+- `stages/NN_name/` contains the code of one stage. `NN` is the stage number in the table below. A letter after the number marks a part of a stage, for example `18a`.
 - Each stage reads only from `data/` and from `outputs/` of earlier stages.
 - Each stage writes its results to `outputs/NN_name/`.
-- `src/tgrn_paper/` contains code that more than one stage uses.
+- `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
 - `src/tgrn_paper/vendor/dynamicTreeCut/` is reserved for the vendored Python port of dynamicTreeCut. It comes in with stage 12, together with its license.
 
 ## Stages
@@ -34,4 +34,6 @@ This page lists the stages and the layout. Stage 11 is ready. The other stages a
 | 16 | Regulator similarity and integrated network | Start point | Regulator similarity tables |
 | 17 | Supplementary tables | Rerun | Outputs of the earlier stages |
 | 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
+| 18a | Network caches of the SM6 and SM7 panels | Ready. Rerun and compare. The GO recall caches of SM7 are not in it yet. See `18a_seminar_grn_caches/README.md` | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
+| 18b | Per-seed DE of AP2XII-8 (SM5 panels) | Ready. Rerun and compare. Needs R with limma and edgeR. See `18b_de_perseed_ap2xii8/README.md` | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, delivered DE table |
 | 19 | *P. falciparum* stage marker table | Rerun | Stage marker list |

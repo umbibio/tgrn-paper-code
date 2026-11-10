@@ -13,6 +13,7 @@ Source: https://github.com/umbibio/tgrn-paper-code
 - Linux or macOS.
 - [uv](https://docs.astral.sh/uv/). uv installs Python 3.14 and the packages.
 - Python 3.12 or later for `scripts/inputs.py`. This script uses only the standard library. It can run before the uv environment exists.
+- R with the Bioconductor packages limma and edgeR, for stage 18b only.
 
 ## Get the inputs
 
@@ -84,12 +85,20 @@ Add `--quick` to compare only the file sizes.
    uv sync
    ```
 
+   Stage 18b also needs R with the packages limma and edgeR. See `stages/18b_de_perseed_ap2xii8/README.md`.
+
 2. Get the inputs (see above). Then run a stage and compare its outputs with the references:
 
    ```bash
    uv run python stages/11_pareto_front/run.py
    uv run python stages/11_pareto_front/verify.py
+   uv run python stages/18a_seminar_grn_caches/run.py
+   uv run python stages/18a_seminar_grn_caches/verify.py
+   uv run python stages/18b_de_perseed_ap2xii8/run.py
+   uv run python stages/18b_de_perseed_ap2xii8/verify.py
    ```
+
+   Stage 18a reads an output of stage 11. Run stage 11 first.
 
 3. Run the tests:
 
@@ -97,9 +106,9 @@ Add `--quick` to compare only the file sizes.
    uv run python -m unittest discover -s tests
    ```
 
-   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`.
+   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The test of stage 18b is also skipped when R with limma and edgeR is not found. It takes about 4 minutes.
 
-Each stage writes its results to `outputs/NN_name/`. Stage 11 (Pareto front) is ready. The file `stages/README.md` lists all stages and the plan for each one.
+Each stage writes its results to `outputs/NN_name/`. Stages 11 (Pareto front), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
 
 ## Layout
 

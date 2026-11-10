@@ -1,0 +1,13 @@
+Code from other projects in src/tgrn_paper
+
+de/_intervals.py, de/run_pooled_de.py, de/rubin_pool_de.py, de/pseudobulk_fit.py, de/pseudobulk_fit.R
+  From tgrn_de at commit e3f9b85 (pooled pseudobulk differential expression of the tgrn paper).
+  Only the code that the stages use is kept. pseudobulk_fit now runs Rscript, not rpy2.
+
+de/aggregate.py, and the limma fitter in de/pseudobulk_fit.R
+  From sclab 0.4.2 (sclab/tools/utils/_aggregate_and_filter.py and
+  sclab/tools/differential_expression/_pseudobulk_limma.py).
+  BSD 3-Clause License, Copyright (c) 2026 Argenis Arriojas. The full text is in de/LICENSE-sclab.
+
+agreement.py
+  From tgrn 1.2.0 at commit b1bbc56 (tgrn/agreement.py, and committed_mask from tgrn/enrichment.py).
