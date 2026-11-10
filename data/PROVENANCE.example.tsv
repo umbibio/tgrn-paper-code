@@ -1,2 +1,6 @@
 path	source	note
 data/fronts/front_rea.txt	/path/to/tgrn-outputs/fronts/grid5_fronts/front_rea/front_rea.txt	REA Pareto front (61 grid5 runs)
+data/grid5/scores.tsv	/path/to/tgrn-outputs/grids/grid5/scores.tsv	grid5 score table (all arms, seeds, commitments)
+data/grid5/scores_grid.tsv	/path/to/tgrn-outputs/grids/grid5/scores_grid.tsv	grid5 grid-level score table (reach, one-step stability)
+data/reference/rea_pareto_front.xlsx	/path/to/supp_tables/rea_pareto_front.xlsx	reference: rea_pareto_front workbook as published (bioRxiv)
+data/reference/fig3_scores.csv	/path/to/tgrn-figures/fig3/out/fig3_scores.csv	reference: Fig 3C panel data (630 grid networks, objectives, front flag)

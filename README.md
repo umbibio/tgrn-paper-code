@@ -84,13 +84,22 @@ Add `--quick` to compare only the file sizes.
    uv sync
    ```
 
-2. Run the tests of the input tool:
+2. Get the inputs (see above). Then run a stage and compare its outputs with the references:
 
    ```bash
-   python3 -m unittest discover -s tests
+   uv run python stages/11_pareto_front/run.py
+   uv run python stages/11_pareto_front/verify.py
    ```
 
-No stage is ready yet. The file `stages/README.md` lists the planned stages. Each stage will write its results to `outputs/`.
+3. Run the tests:
+
+   ```bash
+   uv run python -m unittest discover -s tests
+   ```
+
+   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`.
+
+Each stage writes its results to `outputs/NN_name/`. Stage 11 (Pareto front) is ready. The file `stages/README.md` lists all stages and the plan for each one.
 
 ## Layout
 
@@ -104,7 +113,7 @@ No stage is ready yet. The file `stages/README.md` lists the planned stages. Eac
 | `data/PROVENANCE.example.tsv` | Example of the local provenance table |
 | `data/` | The inputs. Git ignores all files except the two above |
 | `src/tgrn_paper/` | Code that more than one stage uses |
-| `stages/` | One folder for each stage |
+| `stages/` | One folder for each stage, with `run.py`, `verify.py` and a `README.md` |
 | `outputs/` | Results of the stages. Git ignores this folder |
 | `tests/` | Tests |
 | `docs/INPUTS.md` | How maintainers make the manifest and the bundle |
