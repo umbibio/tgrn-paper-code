@@ -98,6 +98,8 @@ Add `--quick` to compare only the file sizes.
    uv run python stages/17a_tables_bundled/verify.py
    uv run python stages/17b_tables_cutrun/run.py
    uv run python stages/17b_tables_cutrun/verify.py
+   uv run python stages/17c_tables_scrna/run.py
+   uv run python stages/17c_tables_scrna/verify.py
    uv run python stages/18a_seminar_grn_caches/run.py
    uv run python stages/18a_seminar_grn_caches/verify.py
    uv run python stages/18b_de_perseed_ap2xii8/run.py
@@ -112,9 +114,9 @@ Add `--quick` to compare only the file sizes.
    uv run python -m unittest discover -s tests
    ```
 
-   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The tests of stages 05 and 18b are also skipped when R with limma and edgeR is not found. Each takes about 4 minutes. The test of stage 05 runs one factor. Set `TGRN_TEST_FULL=1` to run all 21 factors. The test of stage 17a is also skipped when the run records of stage 05 are not in `outputs/05_pooled_de/`.
+   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The tests of stages 05 and 18b are also skipped when R with limma and edgeR is not found. Each takes about 4 minutes. The test of stage 05 runs one factor. Set `TGRN_TEST_FULL=1` to run all 21 factors. The test of stage 17a is also skipped when the run records of stage 05 are not in `outputs/05_pooled_de/`. The test of stage 17c takes about 4 minutes.
 
-Each stage writes its results to `outputs/NN_name/`. Stages 05 (pooled DE of the 21 knockdowns), 11 (Pareto front), 17a (five supplementary tables from the bundled files), 17b (three CUT&RUN library tables), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
+Each stage writes its results to `outputs/NN_name/`. Stages 05 (pooled DE of the 21 knockdowns), 11 (Pareto front), 17a (five supplementary tables from the bundled files), 17b (three CUT&RUN library tables), 17c (three scRNA-seq QC tables), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
 
 ## Layout
 

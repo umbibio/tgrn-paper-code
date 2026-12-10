@@ -50,6 +50,9 @@ class InfoStyle:
     header: str = "head"
     #: The column names in Info column B wrap.
     wrap_names: bool = False
+    #: Fill the Info sheet before the data sheets (the scRNA tables of the SRA revision). The order
+    #: of filling sets the format indices in the workbook.
+    info_first: bool = False
 
 
 def read_info(path: Path) -> list[list]:
@@ -114,8 +117,8 @@ def _write_cell(ws, i: int, j: int, v, fmt) -> None:
 
 def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datetime.datetime,
                style: InfoStyle = InfoStyle()) -> None:
-    """Write the workbook. The data sheets are filled before Info: this gives the format indices
-    of the published workbooks."""
+    """Write the workbook. By default the data sheets are filled before Info. With style.info_first,
+    Info is filled first. The order gives the format indices of the published workbooks."""
     check_info(info, sheets)
     wb = xlsxwriter.Workbook(path, {"constant_memory": True})
     wb.set_properties({"created": created})
@@ -123,37 +126,42 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
     numfmt: dict[str, object] = {}
 
     info_ws = wb.add_worksheet("Info")
-    for s in sheets:
-        ws = wb.add_worksheet(s.name)
-        for j, w in enumerate(s.widths):
-            ws.set_column(j, j, w)
-        ws.freeze_panes(1, 0)
-        ws.autofilter(0, 0, len(s.frame), len(s.frame.columns) - 1)
-        for j, c in enumerate(s.frame.columns):
-            ws.write_string(0, j, c, bold)
-        fmts = []
-        for c in s.frame.columns:
-            f = s.formats.get(c)
-            fmts.append(None if f is None else numfmt.setdefault(f, wb.add_format({"num_format": f})))
-        for i, row in enumerate(s.frame.itertuples(index=False), start=1):
-            for j, v in enumerate(row):
-                _write_cell(ws, i, j, v, fmts[j])
+    data_ws = [wb.add_worksheet(s.name) for s in sheets]
 
-    head = bold if style.header == "bold" else wb.add_format({"bold": True, "valign": "top"})
-    top = wb.add_format({"valign": "top"})
-    wrap = wb.add_format({"valign": "top", "text_wrap": True})
-    for j, w in enumerate(INFO_WIDTHS):
-        info_ws.set_column(j, j, w, wrap if j == 2 else top)
-    block = None
-    for i, row in enumerate(info):
-        a, b, _ = row
-        if i == 0 or a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
-            fmts = [head] * 3
-        else:
-            fmt_b = wrap if (style.wrap_names and isinstance(b, str)) else top
-            fmts = [top, fmt_b, wrap]
-        for j, v in enumerate(row):
-            _write_cell(info_ws, i, j, v, fmts[j])
+    def fill_data() -> None:
+        for s, ws in zip(sheets, data_ws):
+            for j, w in enumerate(s.widths):
+                ws.set_column(j, j, w)
+            ws.freeze_panes(1, 0)
+            ws.autofilter(0, 0, len(s.frame), len(s.frame.columns) - 1)
+            for j, c in enumerate(s.frame.columns):
+                ws.write_string(0, j, c, bold)
+            fmts = []
+            for c in s.frame.columns:
+                f = s.formats.get(c)
+                fmts.append(None if f is None else numfmt.setdefault(f, wb.add_format({"num_format": f})))
+            for i, row in enumerate(s.frame.itertuples(index=False), start=1):
+                for j, v in enumerate(row):
+                    _write_cell(ws, i, j, v, fmts[j])
+
+    def fill_info() -> None:
+        head = bold if style.header == "bold" else wb.add_format({"bold": True, "valign": "top"})
+        top = wb.add_format({"valign": "top"})
+        wrap = wb.add_format({"valign": "top", "text_wrap": True})
+        for j, w in enumerate(INFO_WIDTHS):
+            info_ws.set_column(j, j, w, wrap if j == 2 else top)
+        for i, row in enumerate(info):
+            a, b, _ = row
+            if i == 0 or a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
+                fmts = [head] * 3
+            else:
+                fmt_b = wrap if (style.wrap_names and isinstance(b, str)) else top
+                fmts = [top, fmt_b, wrap]
+            for j, v in enumerate(row):
+                _write_cell(info_ws, i, j, v, fmts[j])
+
+    for fill in ((fill_info, fill_data) if style.info_first else (fill_data, fill_info)):
+        fill()
     wb.close()
 
 

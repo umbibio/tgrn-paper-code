@@ -20,4 +20,6 @@ supp_table.py
   Written for this repository. The workbook layout of write_xlsx follows the table build script of
   the SRA revision of the supplementary tables (2026-12-05, scripts/scrna/build.py). The layout of
   write_xlsx_info_first and the column widths of auto_widths come from the CUT&RUN table writer of
-  the same revision (scripts/cutrun/write.py). These scripts have no version control.
+  the same revision (scripts/cutrun/write.py). The fill order of InfoStyle.info_first (the Info sheet
+  before the data sheets) also comes from scripts/scrna/build.py. These scripts have no version
+  control.

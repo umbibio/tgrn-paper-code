@@ -1,0 +1,7 @@
+field	stored	published	basis
+qc_lvl	.9	0.9	qc_lvl as a number (decision of 2026-10-28)
+qc_lvl	.95	0.95	qc_lvl as a number (decision of 2026-10-28)
+singlet	True	yes	The published tables give yes or no, not True or False
+singlet	False	no	The published tables give yes or no, not True or False
+used_in_networks	True	yes	The published tables give yes or no, not True or False
+used_in_networks	False	no	The published tables give yes or no, not True or False

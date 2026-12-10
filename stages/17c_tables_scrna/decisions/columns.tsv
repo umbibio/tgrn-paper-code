@@ -1,0 +1,103 @@
+key	sheet	column	field	format	significant
+scrna_qc_summary	Data	Library	library		
+scrna_qc_summary	Data	SRA library_ID	sra_library_ID		
+scrna_qc_summary	Data	SRA run	sra_run		
+scrna_qc_summary	Data	BioSample	biosample		
+scrna_qc_summary	Data	Factor	factor		
+scrna_qc_summary	Data	Gene ID	gene_id		
+scrna_qc_summary	Data	Chemistry	chemistry		
+scrna_qc_summary	Data	Cell Ranger	cellranger_version		
+scrna_qc_summary	Data	Reference	reference		
+scrna_qc_summary	Data	Min reads	min_reads		
+scrna_qc_summary	Data	Min UMIs	min_counts		
+scrna_qc_summary	Data	Min score	min_score		
+scrna_qc_summary	Data	Mixture components	n_components		
+scrna_qc_summary	Data	Raw barcodes	raw_barcodes		
+scrna_qc_summary	Data	Candidate cells	cells_after_prefilter		
+scrna_qc_summary	Data	Cells q > 0.8	cells_qc_gt_0.8		
+scrna_qc_summary	Data	Cells q > 0.9	cells_qc_gt_0.9		
+scrna_qc_summary	Data	Singlets	cells_singlets		
+scrna_qc_summary	Data	Time-filtered cells	cells_time_filtered		
+scrna_qc_summary	Data	Scrublet doublets	n_scrublet_doublets		
+scrna_qc_summary	Data	scDblFinder doublets	n_scDblFinder_doublets		
+scrna_qc_summary	Data	Cells in shared embedding	cells_in_shared_space		
+scrna_qc_summary	Data	Median UMIs, q > 0.9	median_umi_qc_gt_0.9	0.0	
+scrna_qc_summary	Data	Median genes, q > 0.9	median_genes_qc_gt_0.9	0.0	
+scrna_qc_summary	Data	Median UMIs, time-filtered	median_umi_time_filtered		
+scrna_qc_summary	Data	Median genes, time-filtered	median_genes_time_filtered	0.0	
+scrna_qc_summary	Data	Genes detected, q > 0.9	genes_detected_qc_gt_0.9		
+scrna_qc_summary	Data	Genes detected, time-filtered	genes_detected_time_filtered		
+scrna_qc_summary	Data	BAM-QC barcodes	bam_qc_barcodes		
+scrna_qc_summary	Data	BAM-QC reads with CB	bam_qc_reads_with_cb		
+scrna_qc_summary	Data	Reads	cr_number_of_reads		
+scrna_qc_summary	Data	Valid barcodes (%)	cr_valid_barcodes_pct	0.0	
+scrna_qc_summary	Data	Valid UMIs (%)	cr_valid_umis_pct		
+scrna_qc_summary	Data	Q30 barcode (%)	cr_q30_bases_barcode_pct	0.0	
+scrna_qc_summary	Data	Q30 RNA read (%)	cr_q30_bases_rna_read_pct	0.0	
+scrna_qc_summary	Data	Q30 UMI (%)	cr_q30_bases_umi_pct	0.0	
+scrna_qc_summary	Data	Mapped to genome (%)	cr_reads_mapped_genome_pct	0.0	
+scrna_qc_summary	Data	Confidently to genome (%)	cr_reads_mapped_confidently_genome_pct	0.0	
+scrna_qc_summary	Data	Confidently intergenic (%)	cr_reads_mapped_confidently_intergenic_pct	0.0	
+scrna_qc_summary	Data	Confidently intronic (%)	cr_reads_mapped_confidently_intronic_pct	0.0	
+scrna_qc_summary	Data	Confidently exonic (%)	cr_reads_mapped_confidently_exonic_pct	0.0	
+scrna_qc_summary	Data	Confidently transcriptome (%)	cr_reads_mapped_confidently_transcriptome_pct	0.0	
+scrna_qc_summary	Data	Antisense to gene (%)	cr_reads_mapped_antisense_pct	0.0	
+scrna_filter_parameters	Data	Library	library		
+scrna_filter_parameters	Data	SRA library_ID	sra_library_ID		
+scrna_filter_parameters	Data	SRA run	sra_run		
+scrna_filter_parameters	Data	BioSample	biosample		
+scrna_filter_parameters	Data	Factor	factor		
+scrna_filter_parameters	Data	Cell Ranger	cellranger_version		
+scrna_filter_parameters	Data	Reads	cr_number_of_reads		
+scrna_filter_parameters	Data	Min reads	min_reads		
+scrna_filter_parameters	Data	Mismatch cap	mismatch_cap		
+scrna_filter_parameters	Data	Density features	density_features		
+scrna_filter_parameters	Data	Mixture components	n_components		
+scrna_filter_parameters	Data	Component kept	component_kept		
+scrna_filter_parameters	Data	Min UMIs	min_counts		
+scrna_filter_parameters	Data	Min score	min_score		
+scrna_filter_parameters	Data	Barcodes in density fit	cells_entering_kde		
+scrna_filter_parameters	Data	Candidate cells	cells_after_prefilter		
+scrna_filter_parameters	Data	Cells q > 0.8	cells_qc_gt_0.8		
+scrna_filter_parameters	Data	Cells q > 0.9	cells_qc_gt_0.9		
+scrna_filter_parameters	Data	Singlets	cells_singlets		
+scrna_filter_parameters	Data	Re-run status	rerun_status		
+scrna_filter_parameters	Data	Re-run detail	rerun_detail		
+per_cell_tables	Summary	Library	library		
+per_cell_tables	Summary	SRA library_ID	sra_library_ID		
+per_cell_tables	Summary	SRA run	sra_run		
+per_cell_tables	Summary	BioSample	biosample		
+per_cell_tables	Summary	Factor	factor		
+per_cell_tables	Summary	Cells, q > 0.9	cells_qc_gt_0.9		
+per_cell_tables	Summary	Singlets	cells_singlets		
+per_cell_tables	Summary	Doublets	n_doublets		
+per_cell_tables	Summary	Cells with phase and time	n_annotated_singlets		
+per_cell_tables	Summary	Cells used for DE	cells_time_filtered		
+per_cell_tables	Summary	Cells in shared embedding	cells_in_shared_space		
+per_cell_tables	Per cell	barcode	barcode		
+per_cell_tables	Per cell	library	library		
+per_cell_tables	Per cell	SRA library_ID	sra_library_ID		
+per_cell_tables	Per cell	SRA run	sra_run		
+per_cell_tables	Per cell	BioSample	biosample		
+per_cell_tables	Per cell	factor	factor		
+per_cell_tables	Per cell	qc_score	qc_score		7
+per_cell_tables	Per cell	qc_lvl	qc_lvl		
+per_cell_tables	Per cell	total_counts	total_counts		
+per_cell_tables	Per cell	n_genes_by_counts	n_genes_by_counts		
+per_cell_tables	Per cell	scrublet_label	scrublet_label		
+per_cell_tables	Per cell	scrublet_score	scrublet_score		7
+per_cell_tables	Per cell	scDblFinder_label	scDblFinder_label		
+per_cell_tables	Per cell	scDblFinder_score	scDblFinder_score		7
+per_cell_tables	Per cell	singlet	singlet		
+per_cell_tables	Per cell	cc_phase	cc_phase		
+per_cell_tables	Per cell	cc_phase_proportion	cc_phase_proportion		7
+per_cell_tables	Per cell	pseudotime	pseudotime		7
+per_cell_tables	Per cell	pseudotime_error	pseudotime_error		7
+per_cell_tables	Per cell	time	time		7
+per_cell_tables	Per cell	time_error	time_error		7
+per_cell_tables	Per cell	used_in_networks	used_in_networks		
+per_cell_tables	Per cell	shared_space_status	shared_space_status		
+per_cell_tables	Per cell	shared_umap_1	shared_umap_1		7
+per_cell_tables	Per cell	shared_umap_2	shared_umap_2		7
+per_cell_tables	Per cell	library_umap_1	library_umap_1		7
+per_cell_tables	Per cell	library_umap_2	library_umap_2		7

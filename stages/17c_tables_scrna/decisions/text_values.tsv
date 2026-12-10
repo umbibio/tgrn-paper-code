@@ -1,0 +1,9 @@
+key	value
+reference	ToxoDB-68 ME49, {genes:,} genes
+mismatch_cap	mean mismatches per read < 1
+density_features	mean soft-clip fraction, SD of soft-clip fraction, mean base quality / 10 (3-D Gaussian kernel density)
+component_kept	highest-count component
+status_exact	reproduced exactly
+status_tolerance	within tolerance
+detail	quality score max absolute difference {max_abs_diff:.1e} (float64 round-off), final barcode set Jaccard {jaccard:.1f}
+detail_prefilter	, prefilter N {rerun:,} re-run vs {stored:,} stored ({diff:+d} cells, {pct:+.2f}%): GMM boundary cells with quality score ≤ 0.8, quality score > 0.8 and final sets identical

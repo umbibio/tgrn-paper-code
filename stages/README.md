@@ -1,6 +1,6 @@
 # Stages
 
-This page lists the stages and the layout. Stages 05, 11, 17a, 17b, 18a and 18b are ready. The other stages are planned, and the plan can change.
+This page lists the stages and the layout. Stages 05, 11, 17a, 17b, 17c, 18a and 18b are ready. The other stages are planned, and the plan can change.
 
 ## Layout
 
@@ -16,7 +16,7 @@ This page lists the stages and the layout. Stages 05, 11, 17a, 17b, 18a and 18b 
 
 | No. | Stage | Plan | Bundled inputs or start point |
 |---|---|---|---|
-| 01 | scRNA-seq processing and quality control | Start point. The quality control tables are rebuilt | Filtered expression matrices, doublet calls, alignment metrics, processing summaries |
+| 01 | scRNA-seq processing and quality control | Start point. Stage 17c rebuilds the quality control tables | Filtered expression matrices, doublet calls, alignment metrics, processing summaries |
 | 02 | Wild-type clock and periodic genes | Rerun | Wild-type cell metadata, cell cycle phase markers |
 | 03 | Knockdown time transfer | Start point | Per-cell time annotations |
 | 04 | Shared scVI embedding and deviation | Start point | Per-cell shared embedding |
@@ -35,6 +35,7 @@ This page lists the stages and the layout. Stages 05, 11, 17a, 17b, 18a and 18b 
 | 17 | Supplementary tables | Rerun | Outputs of the earlier stages |
 | 17a | Supplementary tables from the bundled files: `de_windows`, `pooled_de_files`, `de_summary`, `consensus_edges` and `binding_response` | Ready. Rerun and compare against the published workbooks. Reads the run records of stage 05. See `17a_tables_bundled/README.md` | Pooled DE tables, CUT&RUN targets, promoter windows, consensus network and support, SRA accessions |
 | 17b | CUT&RUN library tables: `cutrun_samples`, `cutrun_not_selected` and `cutrun_selection_check` | Ready. Rerun and compare against the published workbooks and TSV files. The decisions of the authors are small tables in the stage folder. See `17b_tables_cutrun/README.md` | Peak-calling QC files, library metadata, network map, FASTQ header listing, FastQC reports, SRA accessions |
+| 17c | scRNA-seq QC tables: `scrna_qc_summary`, `scrna_filter_parameters` and `per_cell_tables` | Ready. Rerun and compare against the published workbooks and TSV files. The decisions of the authors are small tables in the stage folder. See `17c_tables_scrna/README.md` | Filtered scRNA-seq objects, doublet calls, annotations, UMAP coordinates, Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing and re-run summaries, SRA accessions |
 | 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
 | 18a | Network caches of the SM6 and SM7 panels | Ready. Rerun and compare. The GO recall caches of SM7 are not in it yet. See `18a_seminar_grn_caches/README.md` | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
 | 18b | Per-seed DE of AP2XII-8 (SM5 panels) | Ready. Rerun and compare. Needs R with limma and edgeR. See `18b_de_perseed_ap2xii8/README.md` | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, delivered DE table |

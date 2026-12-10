@@ -1,0 +1,23 @@
+library	library_ID	run	basis
+RH_221220.WT	RH_WT_scRNA		WT library. The deposit manifest links RH_WT_scRNA to the RH-RNA FASTQ files of 2022-12-20 (R1 and R2 md5 match, 2026-12-05)
+AAF1_RH.KD.2h	AAF1_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2III-2_RH.KD.2h.260110	AP2III-2_2hIAA_scRNA		<factor>_2hIAA_scRNA. The deposit manifest links it to the 2026-01-10 batch (2026-12-05)
+AP2IX-5_RH.KD.2h	AP2IX-5_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2IX-7_RH.KD.2h	AP2IX-7_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2VIII-7_RH.KD.2h.260110	AP2VIII-7_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2VIIa-6_RH.KD.2h.260110	AP2VIIa-6_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2X-7_RH.KD.2h.260110	AP2X-7_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2XI-4_RH.KD.2h.260110	AP2XI-4_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2XI-5_RH.KD.2h	AP2XI-5_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2XII-2_RH.KD.2h	AP2XII-2_2hIAA_scRNA		<factor>_2hIAA_scRNA
+AP2XII-8_RH.KD.2h		SRR25532658	Not in PRJNA1573244. Run SRR25532658 of BioProject PRJNA1002574 (published earlier, not uploaded again). No library_ID and no BioSample
+AP2XII-9_RH.KD.2h.250630	AP2XII-9_2hIAA_scRNA		<factor>_2hIAA_scRNA. The deposit manifest links it to the 2025-06-30 batch (2026-12-05)
+ASF1_RH.KD.2h	ASF1_2hIAA_scRNA		<factor>_2hIAA_scRNA
+HDAC3_RH.KD.2h	HDAC3_2hIAA_scRNA		<factor>_2hIAA_scRNA
+HDAC5_RH.KD.2h	HDAC5_2hIAA_scRNA		<factor>_2hIAA_scRNA
+HP1_RH.KD.2h	EPL1_2hIAA_scRNA		<factor>_2hIAA_scRNA
+MORC_RH.KD.2h	MORC_2hIAA_scRNA		<factor>_2hIAA_scRNA
+MYB3_RH.KD.2h	MYB3_2hIAA_scRNA		<factor>_2hIAA_scRNA
+MYBX_RH.KD.2h.260110	Cdc5_2hIAA_scRNA		<factor>_2hIAA_scRNA
+MYBY_RH.KD.2h.260110	DMAP1_2hIAA_scRNA		<factor>_2hIAA_scRNA
+SNIP1_RH.KD.2h	SNIP1_2hIAA_scRNA		<factor>_2hIAA_scRNA
