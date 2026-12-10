@@ -1,0 +1,10 @@
+label	term_id	calls	basis
+dense granule	GO:0020026	gene_level	Fig 5B annotation column. A gene has the term when a gene-level call is the term or a GO descendant
+ribosome	GO:0005840	gene_level	Fig 5B annotation column
+proteasome	GO:0005839	gene_level	Fig 5B annotation column. The called descendant GO:0019773 also counts
+rhoptry	GO:0020008	gene_level	Fig 5B annotation column
+conoid	GO:0020010	gene_level	Fig 5B column apical complex, drawn from conoid (GO:0020010)
+tubulin cytoskeleton	GO:0005874	gene_level	Fig 5B annotation column
+IMC	GO:0070258	gene_level	Fig 5B annotation column (inner membrane pellicle complex)
+microneme	GO:0020009	gene_level	Fig 5B annotation column
+budding (curated)	BUD	bud	Fig 5B column daughter-cell budding (curated set): a raw_global BUD call of the dual-statistic run

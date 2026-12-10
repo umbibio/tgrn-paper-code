@@ -1,0 +1,5 @@
+param	value	basis
+network	front_rea__cons50	The consensus network of the paper
+r_layer_transform	sqrt	Author decision 2026-12-10: the paper uses the FA Suite variant final only (sqrt R-layer transform)
+holdout	include	Author decision 2026-12-10: all 4,619 clustered genes are analysis genes (no held-out genes)
+mj_manual_sets	BUD	Author decision 2026-12-10: only the curated set BUD is tested (BH over BUD alone, so q equals P)

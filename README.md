@@ -6,7 +6,7 @@ To cite the paper, see [Cite and license](#cite-and-license).
 
 Use this repository to:
 
-- **Explore the data.** The data hold the filtered scRNA-seq objects, the pooled differential expression (DE) tables and the networks. They also hold the CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables and the AP2XII-8 peak file. The published workbooks of the 18 tables that the stages rebuild are also in the data. You can open most of the files without running any code.
+- **Explore the data.** The data hold the filtered scRNA-seq objects, the pooled differential expression (DE) tables and the networks. They also hold the CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables and the AP2XII-8 peak file. The published workbooks of the 21 tables that the stages rebuild are also in the data. You can open most of the files without running any code.
 - **Reproduce the paper.** Each stage rebuilds supplementary tables, figure source data or numbers of the paper from the data. A check script then compares the result with the published values and prints `PASS` when they match.
 
 The repository starts from processed files. It does not rerun read alignment and the earliest processing steps. A second repository, `tgrn-full-code`, will run the full analysis from the earliest inputs.
@@ -25,6 +25,7 @@ Tables are named by their key. The key is the file name of the workbook, `data/r
 | Tables `scrna_qc_summary`, `scrna_filter_parameters` and `per_cell_tables` (scRNA-seq quality control of the 22 libraries) | `stages/17c_tables_scrna` | `uv run python stages/17c_tables_scrna/run.py` | 90 seconds | core |
 | Source data of the Supplementary Methods panels on network construction, parameter sweep, Pareto front and consensus network. Run stage 11 first | `stages/18a_seminar_grn_caches` | `uv run python stages/18a_seminar_grn_caches/run.py` | 1 minute | core, stage 11 |
 | Tables `consensus_sensitivity`, `gene_communities`, `community_go`, `community_hyperlopit`, `community_regulators` and `budding_gene_set` (consensus networks of five fronts, gene communities, GO, hyperLOPIT and regulator enrichment of the communities, curated budding gene set). Run stages 11 and 18a first | `stages/17d_tables_communities` | `uv run python stages/17d_tables_communities/run.py` | 5 seconds | core, stage 18a |
+| Tables `annotator_calls`, `community_compositions` and `community_summaries` (calls of the Functional Annotator, functional composition and annotation enrichment of the communities, community tightness summaries) | `stages/17e_tables_annotation` | `uv run python stages/17e_tables_annotation/run.py` | 10 seconds | core |
 | The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
 | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
 
@@ -42,7 +43,7 @@ Zenodo DOI: to be added.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
-| `core` (required) | All stages. It holds 477 files | `tgrn-paper-code-data-core-e49d4b3e.tar.gz` | 1.14 GB | 1.27 GB |
+| `core` (required) | All stages. It holds 489 files | `tgrn-paper-code-data-core-e49d4b3e.tar.gz` | 1.14 GB | 1.28 GB |
 | `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
 
 Take only the core bundle if you want the tables, the Pareto front and the network panels. Add the scrna bundle to explore the single-cell objects or to rerun stages 05 and 18b.
@@ -83,8 +84,9 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `fronts` | The member networks of the five Pareto fronts: `front_rea.txt` (the 61 networks of the front of the paper), `front_r.txt`, `front_re.txt`, `front_inter.txt` and `front_union.txt` | core |
 | `consensus` | The consensus networks of the REA front at 33%, 50% and 67% support. The 50% network is the network of the paper. The support tables of the five fronts, the gene clusterings of the 15 consensus networks and the GO enrichment tests of the communities of the paper network | core |
 | `communities` | The gene communities of the paper network: per-community values, the status of each clustered gene, and the hyperLOPIT and regulator enrichment tests | core |
+| `annotation` | The functional annotation of the genes and the communities (variant "final" of the analysis): the calls of the Functional Annotator, the gene-level calls, the community compositions, the tightness summaries with their matched null, the run settings and the GO ancestor closure | core |
 | `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors), `genes.tsv.gz` (gene annotation) and `gene_sets.tsv` (curated gene sets, of which the paper uses the budding set BUD) | core |
-| `reference` | The published workbooks (`.xlsx`) of the 18 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The Fig 3C data and the stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
+| `reference` | The published workbooks (`.xlsx`) of the 21 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The Fig 3C data and the stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
 | `sra` | Table of the SRA accessions | core |
 
 ### Open the data
@@ -141,7 +143,7 @@ Steps:
 To run every stage that needs only the core part (about 10 minutes):
 
 ```bash
-for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities; do
+for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation; do
   uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
 done
 ```
@@ -150,7 +152,7 @@ Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a.
 
 Resources:
 
-- Disk: 1.27 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
+- Disk: 1.28 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
 - Memory: about 2.4 GB at most (stage 18a). A laptop with 8 GB is enough.
 - Time: about 10 minutes for the stages without R. Stages 05 and 18b add about 75 minutes together.
 

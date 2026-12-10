@@ -56,6 +56,24 @@ The gene communities are the communities of the REA clustering of the consensus 
 
 In `labels.csv.gz`, `target_ids` is the gene, `cluster_ids` the community and `support` the support. The support of an unassigned gene is 0 in this file. `data/communities/gene_support.csv` gives the support of all 4,619 genes and the reason why a gene is unassigned.
 
+## Functional annotation
+
+The folder `annotation/` holds outputs of the Functional Annotator (FA) of the paper, variant "final": the R layer has a square-root transform, all 4,619 clustered genes are analysis genes, and the only hand-curated gene set that it tests is BUD. The FA files hold rows for three geometries. The tables use the REA rows only.
+
+| Term | Meaning |
+|---|---|
+| `model`, `geometry` | The network distance of the calls: `R`, `RE` or `REA`. The gene communities use `REA` |
+| `statistic` | `raw_global` (the primary statistic, an AUC of the gene against the members of a term) or `opportunity_balanced` (the same AUC within strata of similar regulatory support, a sensitivity analysis) |
+| `catalog` | `curated_go` (696 curated GO terms) or `mj_manual` (the curated set BUD). Table `annotator_calls` gives `mj_manual` as `curated_bud` |
+| Call | A term with AUC > 0.5 and q < 0.05 for a gene. A gene keeps at most three calls |
+| Gene-level calls | `gene_functional_assignments.csv.gz`: the top three curated GO calls of each gene, with the GO ancestors removed. The compositions and the tightness use them |
+| Resolved, unresolved | A resolved gene has at least one gene-level call. An unresolved gene has none |
+| Mass | The gene equivalents of a term in a community. Each resolved gene counts as one, split equally across its calls |
+| Tightness | The probability that two members of a community get the same call. `community_tightness_null_summary.csv` compares it with 1,000 matched random gene sets |
+| `community_id` | The community, `ml###` (as in the clustering files) |
+
+`params.json` of each run gives the settings. `foundation/ontology_closure.parquet` lists the GO ancestors of each GO term. Read it with `pandas.read_parquet(path)`.
+
 ## Columns of the pooled DE tables
 
 The tables in `data/de/pooled20/` have one row per gene and contrast. The time tables have 24 window contrasts. The bulk tables have one contrast over all cells. The contrast is KD minus WT. A positive `Qbar` means higher expression in the knockdown.
@@ -85,4 +103,5 @@ The P values rank the genes. They are not calibrated P values, because the pseud
 | TSV files written by the stages, and the TSV copies in `data/reference/` | `pandas.read_csv(path, sep="\t", comment="#")` or `read.delim(path, comment.char="#")`. The `#` lines hold the text of the `Info` sheet |
 | `.xlsx` workbooks | Any spreadsheet program. The sheet `Info` comes first and describes each sheet and column |
 | `data/sra/sra_accessions_PRJNA1573244.tsv` | `pandas.read_csv(path, sep="\t", comment="#")`. The `#` lines at the top give the BioProject, a release note and the meaning of the columns. They also name the two runs of the paper that are in BioProject PRJNA1002574 |
+| `.parquet` | `pandas.read_parquet(path)` (needs pyarrow, which is in the uv environment) |
 | Other `.csv`, `.tsv` and gzip files | The standard readers. They have no `#` lines |

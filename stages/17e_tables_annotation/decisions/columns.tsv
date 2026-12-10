@@ -1,0 +1,85 @@
+key	sheet	column	field	format	round	basis
+annotator_calls	Calls	Gene ID	gene_id			
+annotator_calls	Calls	Geometry	model			
+annotator_calls	Calls	Statistic	statistic			
+annotator_calls	Calls	Catalog	catalog			The stored value mj_manual is published as curated_bud (decision 17 of 2026-10-28)
+annotator_calls	Calls	Term ID	set_id			
+annotator_calls	Calls	Term	set_name			
+annotator_calls	Calls	NS	namespace			
+annotator_calls	Calls	Rank	rank			
+annotator_calls	Calls	AUC	auc		6g	
+annotator_calls	Calls	P	p		6g	
+annotator_calls	Calls	q	q		6g	
+annotator_calls	Calls	Weight	weight		6g	
+annotator_calls	Calls	Member	membership			
+annotator_calls	Gene level	Gene ID	gene_id			
+annotator_calls	Gene level	Geometry	model			
+annotator_calls	Gene level	Term ID	set_id			
+annotator_calls	Gene level	Term	set_name			
+annotator_calls	Gene level	NS	namespace			
+annotator_calls	Gene level	AUC	auc		6g	
+annotator_calls	Gene level	q	q_analytic_BH		6g	
+annotator_calls	Gene level	Rank	label_rank			
+annotator_calls	Gene level	Labels	n_labels			
+annotator_calls	Gene level	Weight	allocation_weight		6g	
+community_compositions	Composition	Community	community			
+community_compositions	Composition	Rank	composition_rank			
+community_compositions	Composition	Term ID	set_id			
+community_compositions	Composition	Term	set_name			
+community_compositions	Composition	NS	namespace			
+community_compositions	Composition	Mass	fractional_gene_equivalents		6g	
+community_compositions	Composition	% all	percent_all_members		6g	
+community_compositions	Composition	% resolved	percent_resolved		6g	
+community_compositions	FA enrichment	Community	community			
+community_compositions	FA enrichment	Term	label			
+community_compositions	FA enrichment	Term ID	term_id			
+community_compositions	FA enrichment	k	k			
+community_compositions	FA enrichment	n	n			
+community_compositions	FA enrichment	K	K			
+community_compositions	FA enrichment	N	N			
+community_compositions	FA enrichment	Fold	fold		6g	
+community_compositions	FA enrichment	P	p		6g	
+community_compositions	FA enrichment	q	q		6g	
+community_compositions	FA enrichment	Significant	significant			yes when q < 0.05 (significance.tsv)
+community_summaries	Data	Community	community			
+community_summaries	Data	Size	n_members_delivered			
+community_summaries	Data	Analyzed	n_members_analysis			
+community_summaries	Data	Mean support	mean_membership_support		6g	
+community_summaries	Data	Median support	median_membership_support		6g	
+community_summaries	Data	Scoreable	n_scoreable			
+community_summaries	Data	Scoreable fraction	scoreable_fraction		6g	
+community_summaries	Data	Resolved	n_resolved			
+community_summaries	Data	Resolved fraction	resolved_fraction		6g	
+community_summaries	Data	Single	n_single			
+community_summaries	Data	Mixed	n_mixed			
+community_summaries	Data	Unres	n_unresolved			
+community_summaries	Data	Concentration	functional_concentration_resolved		6g	
+community_summaries	Data	Tightness	raw_tightness		6g	
+community_summaries	Data	Null mean	null_mean		6g	
+community_summaries	Data	Null SD	null_sd		6g	
+community_summaries	Data	Percentile	null_percentile		6g	
+community_summaries	Data	P	p_plus1		6g	
+community_summaries	Data	z	null_z		6g	
+community_summaries	Data	Null draws	null_draws			
+community_summaries	Data	Term 1 ID	dominant_term_id			
+community_summaries	Data	Term 1	dominant_term_name			
+community_summaries	Data	% 1	dominant_term_percent_all_members		6g	
+community_summaries	Data	Term 2 ID	second_term_id			
+community_summaries	Data	Term 2	second_term_name			
+community_summaries	Data	% 2	second_term_percent_all_members		6g	
+community_summaries	Data	Term 3 ID	third_term_id			
+community_summaries	Data	Term 3	third_term_name			
+community_summaries	Data	% 3	third_term_percent_all_members		6g	
+community_summaries	Data	GO sig	delivered_go_n_sig			
+community_summaries	Data	GO sig leaf	delivered_go_n_sig_leaf			
+community_summaries	Data	Best GO ID	delivered_go_best_id			
+community_summaries	Data	Best GO	delivered_go_best_name			
+community_summaries	Data	Best GO q global	delivered_go_best_q_global		6g	
+community_summaries	Data	Best GO fold	delivered_go_best_fold		6g	
+community_summaries	Data	Best GO beats size null	delivered_go_beats_size_null			
+community_summaries	Data	Within	delivered_within_dist		6g	
+community_summaries	Data	Sep norm	delivered_sep_norm		6g	
+community_summaries	Data	Silh	delivered_silhouette		6g	
+community_summaries	Data	Tightness rank	rank_raw_tightness			
+community_summaries	Data	Percentile rank	rank_null_percentile			
+community_summaries	Data	Significant	significant			yes when P < 0.05 (significance.tsv)

@@ -1,0 +1,8 @@
+key	source	field	value	basis
+community_compositions	community_composition	run_id	front_rea__cons50	Constant: the consensus network of the paper
+community_compositions	community_composition	geometry	REA	Constant after the filter
+community_compositions	community_composition	allocation_rule	one_gene_unit_split_equally_across_up_to_3_leaf_most_q_lt_0.05_predictions	Constant. The Info text of the Mass column states the rule
+community_summaries	community_tightness_summary	run_id	front_rea__cons50	Constant: the consensus network of the paper
+community_summaries	community_tightness_summary	geometry	REA	Constant after the filter
+community_summaries	community_tightness_summary	n_protected_excluded	0	Constant: the final variant has no held-out genes
+community_summaries	community_tightness_summary	n_unavailable	0	Author decision 2026-10-28 (item 20): the column Unavail is dropped, 0 in all communities

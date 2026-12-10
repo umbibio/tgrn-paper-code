@@ -1,0 +1,9 @@
+key	field	stored	published	basis
+annotator_calls	catalog	curated_go	curated_go	Unchanged
+annotator_calls	catalog	mj_manual	curated_bud	Decision 17 of 2026-10-28: mj_manual is a person's initials. The value is renamed curated_bud (3,376 cells)
+community_compositions	significant	True	yes	The published tables give yes or no, not True or False
+community_compositions	significant	False	no	The published tables give yes or no, not True or False
+community_summaries	delivered_go_beats_size_null	True	yes	The published tables give yes or no, not True or False
+community_summaries	delivered_go_beats_size_null	False	no	The published tables give yes or no, not True or False
+community_summaries	significant	True	yes	The published tables give yes or no, not True or False
+community_summaries	significant	False	no	The published tables give yes or no, not True or False

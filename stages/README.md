@@ -21,6 +21,7 @@ Run `run.py` and then `verify.py`, with `uv run python stages/<folder>/run.py`. 
 | [`17b_tables_cutrun`](17b_tables_cutrun/README.md) | Tables `cutrun_samples`, `cutrun_not_selected` and `cutrun_selection_check` | 1 second | core |
 | [`17c_tables_scrna`](17c_tables_scrna/README.md) | Tables `scrna_qc_summary`, `scrna_filter_parameters` and `per_cell_tables` | 90 seconds | core |
 | [`17d_tables_communities`](17d_tables_communities/README.md) | Tables `consensus_sensitivity`, `gene_communities`, `community_go`, `community_hyperlopit`, `community_regulators` and `budding_gene_set` | 5 seconds | core, stage 18a |
+| [`17e_tables_annotation`](17e_tables_annotation/README.md) | Tables `annotator_calls`, `community_compositions` and `community_summaries` | 10 seconds | core |
 | [`18a_seminar_grn_caches`](18a_seminar_grn_caches/README.md) | Source data of the Supplementary Methods panels on network construction, parameter sweep, Pareto front and consensus network | 1 minute | core, stage 11 |
 | [`18b_de_perseed_ap2xii8`](18b_de_perseed_ap2xii8/README.md) | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | 4 minutes | core, scrna, R |
 

@@ -26,3 +26,13 @@ supp_table.py
   The options InfoStyle.wrap_all and InfoStyle.plain_name_columns, and the bold Notes label of a
   Notes row with text, reproduce the Info layout of the network and community workbooks of
   2026-10-28. No script of that rebuild was kept.
+  The options InfoStyle(header="wrap") and InfoStyle.rows_format reproduce the Info layout of the
+  annotator_calls workbook of 2026-10-28. No script of that build was kept.
+
+Code from other projects in the stage folders
+
+stages/17e_tables_annotation/run.py (bh and the FA enrichment test)
+  From the figure code of the paper (tgrn-figures,
+  planning/fig5b_fa_enrichment_2026-10-28_fa4619/fa_enrichment_test.py). This code has no version
+  control. bh is unchanged. The test is the same, with the GO descendants from the ontology closure
+  of the FA Suite in place of the v5 payload.

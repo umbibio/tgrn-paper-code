@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 477 | 1.27 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 489 | 1.28 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -35,6 +35,7 @@ Stages and parts:
 | 17b | yes | no |
 | 17c | yes | no. When the scrna part is in `data/`, the stage also checks its extract of the filtered objects |
 | 17d | yes | no |
+| 17e | yes | no |
 | 18a | yes | no |
 | 18b | yes | yes |
 
@@ -177,6 +178,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 17b | CUT&RUN library tables | Ready. Rerun and compare against the published workbooks and TSV files | Peak-calling QC files, library metadata, network map, FASTQ header listing, FastQC reports, SRA accessions |
 | 17c | scRNA-seq QC tables | Ready. Rerun and compare against the published workbooks and TSV files | Extract of the filtered objects, doublet calls, annotations, UMAP coordinates, Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing and re-run summaries, SRA accessions |
 | 17d | Consensus and community tables | Ready. Rerun and compare against the published workbooks. Reads the support curve of stage 18a | Front lists, support tables of the five fronts, clusterings of the 15 consensus networks, GO, hyperLOPIT and regulator tests, community values, gene support, curated gene sets |
+| 17e | Functional annotation tables | Ready. Rerun and compare against the published workbooks. Calculates the FA enrichment again from the calls | Outputs of the FA Suite (variant "final"): calls, gene-level calls, functional states, compositions, tightness summaries and null summaries, run settings, GO ancestor closure. Labels, clusters and GO tests of stage 17d |
 | 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
 | 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
 | 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |

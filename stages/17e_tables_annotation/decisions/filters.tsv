@@ -1,0 +1,11 @@
+key	source	field	op	value	basis
+annotator_calls	dual_gene_calls	model	==	REA	The tables use the REA geometry only (the geometry of the gene communities). The source also holds the R and RE geometries
+annotator_calls	gene_functional_assignments	model	==	REA	The REA geometry only
+community_compositions	community_composition	geometry	==	REA	The REA geometry only
+community_compositions	gene_functional_assignments	model	==	REA	The REA geometry only (FA enrichment, GO columns)
+community_compositions	dual_gene_calls	model	==	REA	The REA geometry only (FA enrichment, budding column)
+community_compositions	dual_gene_calls	statistic	==	raw_global	FA enrichment, budding column: the primary statistic only
+community_compositions	dual_gene_calls	catalog	==	mj_manual	FA enrichment, budding column: the BUD calls only
+community_compositions	gene_functional_states	model	==	REA	FA enrichment: the universe is the 4,619 analysis genes of the REA geometry
+community_summaries	community_tightness_summary	geometry	==	REA	The REA geometry only
+community_summaries	gene_functional_states	model	==	REA	The REA geometry only (check of the member counts)

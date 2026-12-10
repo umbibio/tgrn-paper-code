@@ -47,6 +47,8 @@ class Sheet:
 class InfoStyle:
     #: "head": the title and header rows of Info are bold and aligned to the top.
     #: "bold": they are bold only, with the same format as the header of the data sheets.
+    #: "wrap": the title is bold only. The header rows are bold, aligned to the top and wrap
+    #: (annotator_calls).
     header: str = "head"
     #: The column names in Info column B wrap.
     wrap_names: bool = False
@@ -57,6 +59,9 @@ class InfoStyle:
     wrap_all: bool = False
     #: Info columns A and B have no column format (community_hyperlopit).
     plain_name_columns: bool = False
+    #: Number format of the row numbers in the sheet rows of Info, for example "#,##0"
+    #: (annotator_calls). None: the format of the other cells.
+    rows_format: str | None = None
 
 
 def read_info(path: Path) -> list[list]:
@@ -149,14 +154,26 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
                     _write_cell(ws, i, j, v, fmts[j])
 
     def fill_info() -> None:
-        head = bold if style.header == "bold" else wb.add_format({"bold": True, "valign": "top"})
+        if style.header == "bold":
+            head = bold
+        elif style.header == "wrap":
+            head = wb.add_format({"bold": True, "valign": "top", "text_wrap": True})
+        else:
+            head = wb.add_format({"bold": True, "valign": "top"})
+        title = bold if style.header == "wrap" else head
         top = wb.add_format({"valign": "top"})
         wrap = wb.add_format({"valign": "top", "text_wrap": True})
+        rows_fmt = None
+        if style.rows_format is not None:
+            props = {"num_format": style.rows_format, "valign": "top"}
+            rows_fmt = wb.add_format(props | ({"text_wrap": True} if style.wrap_all else {}))
         for j, w in enumerate(INFO_WIDTHS):
             info_ws.set_column(j, j, w, wrap if j == 2 else (None if style.plain_name_columns else top))
         for i, row in enumerate(info):
             a, b, _ = row
-            if i == 0 or a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
+            if i == 0:
+                fmts = [title] * 3
+            elif a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
                 fmts = [head] * 3
             elif style.wrap_all:
                 fmts = [wrap] * 3
@@ -165,6 +182,8 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
                 fmts = [top, fmt_b, wrap]
             if a == "Notes" and b is None:
                 fmts[0] = head         # the label Notes is a header, also when its first note is in column C
+            if rows_fmt is not None and isinstance(b, (int, float)) and not isinstance(b, bool):
+                fmts[1] = rows_fmt     # the row number of a data sheet
             for j, v in enumerate(row):
                 _write_cell(info_ws, i, j, v, fmts[j])
 
