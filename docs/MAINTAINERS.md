@@ -54,7 +54,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `f9ec92c3` (download 1.14 GB), scrna `54c3018f` (download 2.07 GB).
+Current bundles: core `e49d4b3e` (download 1.14 GB), scrna `54c3018f` (download 2.07 GB).
 
 The members of the bundle are in this order:
 
@@ -116,7 +116,7 @@ Two folders and one file of the core part come from this repository. In the prov
 
   The script writes the same bytes for the same objects. When the filtered objects are in `data/`, stage 17c checks that the extract agrees with them exactly.
 
-- `data/sra/sra_accessions_PRJNA1573244.tsv`: a cleaned copy of the accession list of the SRA deposit. Its `#` preamble was rewritten for readers (BioProject, release date, column meanings, the two runs of PRJNA1002574). The data rows are byte-identical to the deposit list. Stages 17a, 17b and 17c skip the `#` lines, and their outputs did not change. Do not make a hard link to the deposit list, because its preamble holds internal notes.
+- `data/sra/sra_accessions_PRJNA1573244.tsv`: a cleaned copy of the accession list of the SRA deposit. Its `#` preamble was rewritten for readers (BioProject, release note, column meanings, the two runs of PRJNA1002574). The data rows are byte-identical to the deposit list. Stages 17a, 17b and 17c skip the `#` lines, and their outputs did not change. Do not make a hard link to the deposit list, because its preamble holds internal notes.
 
 After a change to one of these inputs, write the manifests and make the core bundle again.
 

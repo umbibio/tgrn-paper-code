@@ -41,7 +41,7 @@ Zenodo DOI: to be added.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
-| `core` (required) | All stages. It holds 396 files | `tgrn-paper-code-data-core-f9ec92c3.tar.gz` | 1.14 GB | 1.26 GB |
+| `core` (required) | All stages. It holds 396 files | `tgrn-paper-code-data-core-e49d4b3e.tar.gz` | 1.14 GB | 1.26 GB |
 | `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
 
 Take only the core bundle if you want the tables, the Pareto front and the network panels. Add the scrna bundle to explore the single-cell objects or to rerun stages 05 and 18b.

@@ -67,5 +67,5 @@ The P values rank the genes. They are not calibrated P values, because the pseud
 | DE tables (`.csv.gz`) | `pandas.read_csv(path, comment="#")` or `read.csv(path, comment.char="#")` in R. The `#` lines at the top are a preamble |
 | TSV files written by the stages, and the TSV copies in `data/reference/` | `pandas.read_csv(path, sep="\t", comment="#")` or `read.delim(path, comment.char="#")`. The `#` lines hold the text of the `Info` sheet |
 | `.xlsx` workbooks | Any spreadsheet program. The sheet `Info` comes first and describes each sheet and column |
-| `data/sra/sra_accessions_PRJNA1573244.tsv` | `pandas.read_csv(path, sep="\t", comment="#")`. The `#` lines at the top give the BioProject, its release date and the meaning of the columns. They also name the two runs of the paper that are in BioProject PRJNA1002574 |
+| `data/sra/sra_accessions_PRJNA1573244.tsv` | `pandas.read_csv(path, sep="\t", comment="#")`. The `#` lines at the top give the BioProject, a release note and the meaning of the columns. They also name the two runs of the paper that are in BioProject PRJNA1002574 |
 | Other `.csv`, `.tsv` and gzip files | The standard readers. They have no `#` lines |
