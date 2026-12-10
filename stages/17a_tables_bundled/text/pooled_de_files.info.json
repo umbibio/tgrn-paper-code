@@ -1,0 +1,20 @@
+[
+["Pooled differential-expression results of the 21 factors: run settings and cell and row numbers of the pooled window and bulk tables.", null, null],
+[null, null, null],
+["Sheet", "Rows", "Description"],
+["Data", 21, "One row per factor (21), describing its two pooled tables (window and bulk contrasts, 42 tables in total) with the SRA accessions of the KD library's raw data (BioProject PRJNA1573244), the seeds, partitions, variant, and cell and row numbers. The pooled tables are deposited separately and are not included in this workbook."],
+[null, null, null],
+["Sheet", "Column", "Definition"],
+["Data", "Library", "Knockdown (KD) library."],
+["Data", "SRA library_ID", "Library name (library_ID) of the SRA record in BioProject PRJNA1573244, as in the scrna_qc_summary workbook (empty for AP2XII-8)."],
+["Data", "SRA run", "SRA run accession (SRR) of the library's raw data, as in the scrna_qc_summary workbook (AP2XII-8: SRR25532658 in BioProject PRJNA1002574)."],
+["Data", "BioSample", "BioSample accession (SAMN) of the SRA record, as in the scrna_qc_summary workbook (empty for AP2XII-8)."],
+["Data", "Factor", "Canonical factor name."],
+["Data", "Seeds", "Partition seeds (0–19)."],
+["Data", "Partitions", "Number of partitions pooled (20)."],
+["Data", "Variant", "Intersection (only genes tested under all 20 seeds are kept, minimum 20 of 20)."],
+["Data", "WT cells", "WT reference cells after the time-error filter (time error below 0.25 h)."],
+["Data", "KD cells", "KD library cells after the same filter."],
+["Data", "Window rows", "Number of rows (gene by window) of the window table."],
+["Data", "Bulk rows", "Number of rows (one per gene) of the bulk table. The 42 tables contain 2,630,626 rows in total."]
+]

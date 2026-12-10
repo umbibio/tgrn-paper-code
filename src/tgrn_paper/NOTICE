@@ -11,3 +11,13 @@ de/aggregate.py, and the limma fitter in de/pseudobulk_fit.R
 
 agreement.py
   From tgrn 1.2.0 at commit b1bbc56 (tgrn/agreement.py, and committed_mask from tgrn/enrichment.py).
+
+de_criteria.py
+  From the figure code of the paper (tgrn-figures, scripts/de_criteria.py). This code has no version
+  control. The DE gene rule is unchanged.
+
+supp_table.py
+  Written for this repository. The workbook layout of write_xlsx follows the table build script of
+  the SRA revision of the supplementary tables (2026-12-05, scripts/scrna/build.py). The layout of
+  write_xlsx_info_first and the column widths of auto_widths come from the CUT&RUN table writer of
+  the same revision (scripts/cutrun/write.py). These scripts have no version control.

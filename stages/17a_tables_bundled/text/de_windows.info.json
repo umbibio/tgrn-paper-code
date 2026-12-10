@@ -1,0 +1,13 @@
+[
+["Time windows of the differential-expression contrasts.", null, null],
+[null, null, null],
+["Sheet", "Rows", "Description"],
+["Data", 24, "One row per window (24), ordered by center. The windows form four sets of six nonoverlapping 1 h windows, each set tiling the 6 h cycle, with successive sets offset by 15 min. Columns give the start, end, center label and phase of the center. The windows are identical in all 21 factors."],
+[null, null, null],
+["Sheet", "Column", "Definition"],
+["Data", "Set", "Window set (1–4). Each set tiles the 6 h cycle with six windows."],
+["Data", "Start (min)", "Window start on the 0–360 min cycle."],
+["Data", "End (min)", "Window end (windows are 60 min wide and right-closed). The three windows that wrap at 360 min have start and end 315 and 15, 330 and 30, and 345 and 45 min."],
+["Data", "Center (h)", "Window label, the center in h (0–5.75)."],
+["Data", "Phase", "Phase containing the center (WT boundaries G1a 0–1.6 h, G1b 1.6–3.7 h, S 3.7–4.9 h, M/C 4.9–6 h)."]
+]

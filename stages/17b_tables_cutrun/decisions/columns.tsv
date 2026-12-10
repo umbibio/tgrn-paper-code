@@ -1,0 +1,60 @@
+key	column	field	digits
+cutrun_samples	Library	Library	
+cutrun_samples	Lab name	Run	
+cutrun_samples	SRA run	SRA_Run	
+cutrun_samples	BioSample	BioSample	
+cutrun_samples	Factor	Factor	
+cutrun_samples	Target	Target	
+cutrun_samples	Tag	Tag	
+cutrun_samples	Antibody	Antibody	
+cutrun_samples	Control	Control	
+cutrun_samples	Metadata controls	Metadata_Control_List	
+cutrun_samples	Peak type	Peak_Call_Type	
+cutrun_samples	Assay	Assay	
+cutrun_samples	Read pairs	FastQC_Read_Pairs	
+cutrun_samples	Read len	FastQC_Read_Length	
+cutrun_samples	Instrument	Instrument_ID	
+cutrun_samples	Model (inferred)	Instrument_model_inferred	
+cutrun_samples	Flowcell	Flowcell	
+cutrun_samples	Seq run	Sequencing_run	
+cutrun_samples	Read len (FASTQ)	Read_length	
+cutrun_samples	Fragments	Q0075_Treatment_Total_Allowed_Fragments	
+cutrun_samples	Control fragments	Q0075_Control_Total_Allowed_Fragments	
+cutrun_samples	Peaks q0.075	Q0075_Called_Peaks	
+cutrun_samples	FRiP	Q0075_Treatment_FRiP	4
+cutrun_samples	Density SNR	Q0075_Treatment_Density_SNR	2
+cutrun_samples	Peaks q0.025–0.125	Called_Peaks_Range_q0025_q0125	
+cutrun_samples	Min peaks	Called_Peaks_Min_q0025_q0125	
+cutrun_samples	Max peaks	Called_Peaks_Max_q0025_q0125	
+cutrun_not_selected	Factor	Factor	
+cutrun_not_selected	Not selected	Alternative_Run	
+cutrun_not_selected	Control	Alternative_Control	
+cutrun_not_selected	Kind	Alternative_Kind	
+cutrun_not_selected	Fragments	Alt_Fragments	
+cutrun_not_selected	Peaks	Alt_Peaks	
+cutrun_not_selected	FRiP	Alt_FRiP	4
+cutrun_not_selected	SNR ratio	Alt_SNR_Ratio	3
+cutrun_not_selected	Selected	Chosen_Run	
+cutrun_not_selected	Sel. fragments	Chosen_Fragments	
+cutrun_not_selected	Sel. peaks	Chosen_Peaks	
+cutrun_not_selected	Sel. FRiP	Chosen_FRiP	4
+cutrun_not_selected	Sel. SNR ratio	Chosen_SNR_Ratio	3
+cutrun_not_selected	Selected control	Chosen_Control	
+cutrun_not_selected	More peaks	Alt_More_Peaks_Than_Chosen	
+cutrun_not_selected	More fragments	Alt_More_Fragments_Than_Chosen	
+cutrun_not_selected	Higher SNR	Alt_Higher_SNR_Than_Chosen	
+cutrun_not_selected	In candidate set	In_Candidate_Set	
+cutrun_selection_check	Factor	Factor	
+cutrun_selection_check	q	Peak_Set_q	
+cutrun_selection_check	Selected	Chosen_Run	
+cutrun_selection_check	Candidates	N_Candidates	
+cutrun_selection_check	Candidate libraries	Candidates	
+cutrun_selection_check	Fragments	Chosen_Fragments	
+cutrun_selection_check	Max-fragments library	Max_Fragments_Run	
+cutrun_selection_check	Is max fragments	Chosen_Is_Max_Fragments	
+cutrun_selection_check	SNR ratio	Chosen_SNR_Ratio	3
+cutrun_selection_check	Max-SNR library	Max_SNR_Run	
+cutrun_selection_check	Is max SNR	Chosen_Is_Max_SNR	
+cutrun_selection_check	Peaks	Chosen_Called_Peaks	
+cutrun_selection_check	Is max peaks	Chosen_Is_Max_Peaks	
+cutrun_selection_check	Dominated by	Dominated_On_Fragments_And_SNR_By	

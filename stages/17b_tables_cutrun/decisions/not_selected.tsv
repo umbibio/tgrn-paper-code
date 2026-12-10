@@ -1,0 +1,25 @@
+factor	library	control	kind	removed
+AP2IX-5	AP2IX-5_CnR_rep1	IgG_CnR	replicate	
+AP2IX-5	AP2XI-5_CnR_rep2	IgG_CnR	replicate	
+AP2IX-7	AP2IX-7_CnR_rep1	IgG_CnR	replicate	
+AP2XII-9	AP2XII-9_CnR_rep1	IgG_CnR	replicate	
+AP2XII-9	AP2XII9-V5	IgG_CnR	tagged (V5)	
+AP2XI-5	AP2XI-5_CnT	IgG_CnT	CUT&Tag	
+AP2XI-5	AP2XI-5_CnR_rep1	AP2XI5-Ty-IgG1	tag-matched IgG1 control	2026-10-28
+HDAC3	HDAC3_CnR_rep2	IgG_CnR	replicate	
+HDAC3	HDAC3_5M_CnR	IgG_CnR	alternative library (HDAC3_5M_CnR)	
+HDAC5	HDAC5_CnR_rep1	IgG_CnR	replicate (Tag Unknown in metadata)	
+HDAC5	HDAC5_CnR_rep2	IgG_CnR	replicate (Tag Unknown in metadata)	
+ASF1	ASF1_CnR	IgG_CnR	untagged per prep-sheet name (metadata Tag Unknown)	
+AP2XII-2	AP2XII-2_CnR	IgG_CnR	Ty per prep-sheet name (metadata Tag Unknown)	
+AAF1	AAF1-Myc	IgG_CnR	tagged (Myc)	
+AAF1	AAF1_CnR	IgG_CnR	Ty per prep-sheet name (metadata Tag Unknown)	
+AAF1	AAF1-V5	AAF1-V5-IgG1	tag-matched IgG1 control	2026-10-28
+MYB3	MYB3-Ty	IgG_CnR	tagged (Ty)	
+MORC	MORC_CnT	IgG_CnT	CUT&Tag	
+EPL1	HP1_CnR	IgG_CnR	alternative library (HP1_CnR, metadata Target EPL1)	
+AP2VIIa-6	AP2VIIa-6_Extracellular_CnR_6hr	IgG_Extracellular_6hr	Extracellular condition	
+AP2VIII-7	AP2VIII-7_Extracellular_CnR_6hr	IgG_Extracellular_6hr	Extracellular condition	
+AP2X-7	AP2X-7_Extracellular_CnR_6hr	IgG_Extracellular_6hr	Extracellular condition	
+AP2XI-4	AP2XI-4_Extracellular_CnR_6hr	IgG_Extracellular_6hr	Extracellular condition	
+AP2XII-8	AP2XII-8_Extracellular_CnR_6hr	IgG_Extracellular_6hr	Extracellular condition	

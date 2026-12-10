@@ -225,3 +225,68 @@ data/scrna/h5ad/SNIP1_RH.KD.2h.filtered10.h5ad	/path/to/sc-rna-seq/h5ad/SNIP1_RH
 data/scrna/annotations/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.csv.gz	/path/to/sc-rna-seq/csv/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.csv.gz	cell time annotations (nodupsPureCCA), SNIP1_RH.KD.2h
 data/de/pooled20/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz	/path/to/de-results/nodupsPureCCA/intersection/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz	pooled20 DE table, SNIP1 vs RH, time windows
 data/de/pooled20/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_bulk.csv.gz	/path/to/de-results/nodupsPureCCA/intersection/SNIP1_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_bulk.csv.gz	pooled20 DE table, SNIP1 vs RH, bulk
+data/reference/de_windows.xlsx	/path/to/supp_tables/de_windows.xlsx	reference: de_windows workbook as published (bioRxiv)
+data/reference/pooled_de_files.xlsx	/path/to/supp_tables_2026-12-05/pooled_de_files.xlsx	reference: pooled_de_files workbook with the SRA columns (revision 2026-12-05)
+data/reference/de_summary.xlsx	/path/to/supp_tables/de_summary.xlsx	reference: de_summary workbook as published (bioRxiv)
+data/reference/consensus_edges.xlsx	/path/to/supp_tables/consensus_edges.xlsx	reference: consensus_edges workbook as published (bioRxiv)
+data/reference/binding_response.xlsx	/path/to/supp_tables/binding_response.xlsx	reference: binding_response workbook as published (bioRxiv)
+data/sra/sra_accessions_PRJNA1573244.tsv	/path/to/supp_tables/sra_accessions_PRJNA1573244.tsv	SRA accessions of BioProject PRJNA1573244 (library_ID, SRR, BioSample)
+data/cnr/TSS_1000bpUp_1000bpDown.bed	/path/to/cnr/TSS_1000bpUp_1000bpDown.bed	TSS -1 kb to +1 kb promoter windows (8,178 chromosomal genes)
+data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.025_fe1.0_all_peak_calling_qc.csv	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.025_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.025
+data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.05_fe1.0_all_peak_calling_qc.csv	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.05_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.05
+data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.075_fe1.0_all_peak_calling_qc.csv	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.075_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.075
+data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.10_fe1.0_all_peak_calling_qc.csv	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.10_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.10
+data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.125_fe1.0_all_peak_calling_qc.csv	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.125_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.125
+data/cnr/all_PRJ_MJ_lab_metadata.tsv	/path/to/cnr/input_folder/all_PRJ_MJ_lab_metadata.tsv	CUT&RUN library metadata (target, tag, antibody, controls)
+data/cnr/selected_CnR_PeakFiles_2026-08-11_nodups_q0.125_fe1.0.csv	/path/to/cnr/config/selected_CnR_PeakFiles_2026-08-11_nodups_q0.125_fe1.0.csv	network map: peak file of each of the 21 factors (the 8 config files are identical)
+data/cnr/instrument_info.txt	/path/to/cnr/instrument_info.txt	instrument, flowcell, lanes and read length from the FASTQ headers of each CUT&RUN FASTQ file
+data/cnr/fastqc/AAF1-V5/AAF1-V5_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AAF1-V5/AAF1-V5_R1_001_fastqc_data.txt	FastQC report, AAF1-V5 read 1
+data/cnr/fastqc/AAF1-V5/AAF1-V5_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AAF1-V5/AAF1-V5_R2_001_fastqc_data.txt	FastQC report, AAF1-V5 read 2
+data/cnr/fastqc/AP2III-2_CnR/AP2III-2_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2III-2_CnR/AP2III-2_CnR_R1_001_fastqc_data.txt	FastQC report, AP2III-2_CnR read 1
+data/cnr/fastqc/AP2III-2_CnR/AP2III-2_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2III-2_CnR/AP2III-2_CnR_R2_001_fastqc_data.txt	FastQC report, AP2III-2_CnR read 2
+data/cnr/fastqc/AP2IX-5_CnR_rep2/AP2IX-5_CnR_rep2_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2IX-5_CnR_rep2/AP2IX-5_CnR_rep2_R1_001_fastqc_data.txt	FastQC report, AP2IX-5_CnR_rep2 read 1
+data/cnr/fastqc/AP2IX-5_CnR_rep2/AP2IX-5_CnR_rep2_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2IX-5_CnR_rep2/AP2IX-5_CnR_rep2_R2_001_fastqc_data.txt	FastQC report, AP2IX-5_CnR_rep2 read 2
+data/cnr/fastqc/AP2IX-7_CnR_rep2/AP2IX-7_CnR_rep2_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2IX-7_CnR_rep2/AP2IX-7_CnR_rep2_R1_001_fastqc_data.txt	FastQC report, AP2IX-7_CnR_rep2 read 1
+data/cnr/fastqc/AP2IX-7_CnR_rep2/AP2IX-7_CnR_rep2_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2IX-7_CnR_rep2/AP2IX-7_CnR_rep2_R2_001_fastqc_data.txt	FastQC report, AP2IX-7_CnR_rep2 read 2
+data/cnr/fastqc/AP2VIII-7_Intracellular_CnR/AP2VIII-7_Intracellular_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2VIII-7_Intracellular_CnR/AP2VIII-7_Intracellular_CnR_R1_001_fastqc_data.txt	FastQC report, AP2VIII-7_Intracellular_CnR read 1
+data/cnr/fastqc/AP2VIII-7_Intracellular_CnR/AP2VIII-7_Intracellular_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2VIII-7_Intracellular_CnR/AP2VIII-7_Intracellular_CnR_R2_001_fastqc_data.txt	FastQC report, AP2VIII-7_Intracellular_CnR read 2
+data/cnr/fastqc/AP2VIIa-6_Intracellular_CnR/AP2VIIa-6_Intracellular_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2VIIa-6_Intracellular_CnR/AP2VIIa-6_Intracellular_CnR_R1_001_fastqc_data.txt	FastQC report, AP2VIIa-6_Intracellular_CnR read 1
+data/cnr/fastqc/AP2VIIa-6_Intracellular_CnR/AP2VIIa-6_Intracellular_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2VIIa-6_Intracellular_CnR/AP2VIIa-6_Intracellular_CnR_R2_001_fastqc_data.txt	FastQC report, AP2VIIa-6_Intracellular_CnR read 2
+data/cnr/fastqc/AP2X-7_CnR/AP2X-7_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2X-7_CnR/AP2X-7_CnR_R1_001_fastqc_data.txt	FastQC report, AP2X-7_CnR read 1
+data/cnr/fastqc/AP2X-7_CnR/AP2X-7_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2X-7_CnR/AP2X-7_CnR_R2_001_fastqc_data.txt	FastQC report, AP2X-7_CnR read 2
+data/cnr/fastqc/AP2XI-4_Intracellular_CnR/AP2XI-4_Intracellular_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XI-4_Intracellular_CnR/AP2XI-4_Intracellular_CnR_R1_001_fastqc_data.txt	FastQC report, AP2XI-4_Intracellular_CnR read 1
+data/cnr/fastqc/AP2XI-4_Intracellular_CnR/AP2XI-4_Intracellular_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XI-4_Intracellular_CnR/AP2XI-4_Intracellular_CnR_R2_001_fastqc_data.txt	FastQC report, AP2XI-4_Intracellular_CnR read 2
+data/cnr/fastqc/AP2XI-5_CnR_rep1/AP2XI-5_CnR_rep1_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XI-5_CnR_rep1/AP2XI-5_CnR_rep1_R1_001_fastqc_data.txt	FastQC report, AP2XI-5_CnR_rep1 read 1
+data/cnr/fastqc/AP2XI-5_CnR_rep1/AP2XI-5_CnR_rep1_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XI-5_CnR_rep1/AP2XI-5_CnR_rep1_R2_001_fastqc_data.txt	FastQC report, AP2XI-5_CnR_rep1 read 2
+data/cnr/fastqc/AP2XII2-V5/AP2XII2-V5_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII2-V5/AP2XII2-V5_R1_001_fastqc_data.txt	FastQC report, AP2XII2-V5 read 1
+data/cnr/fastqc/AP2XII2-V5/AP2XII2-V5_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII2-V5/AP2XII2-V5_R2_001_fastqc_data.txt	FastQC report, AP2XII2-V5 read 2
+data/cnr/fastqc/AP2XII-8_CnR/AP2XII-8_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII-8_CnR/AP2XII-8_CnR_R1_001_fastqc_data.txt	FastQC report, AP2XII-8_CnR read 1
+data/cnr/fastqc/AP2XII-8_CnR/AP2XII-8_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII-8_CnR/AP2XII-8_CnR_R2_001_fastqc_data.txt	FastQC report, AP2XII-8_CnR read 2
+data/cnr/fastqc/AP2XII-9_CnR_rep2/AP2XII-9_CnR_rep2_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII-9_CnR_rep2/AP2XII-9_CnR_rep2_R1_001_fastqc_data.txt	FastQC report, AP2XII-9_CnR_rep2 read 1
+data/cnr/fastqc/AP2XII-9_CnR_rep2/AP2XII-9_CnR_rep2_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/AP2XII-9_CnR_rep2/AP2XII-9_CnR_rep2_R2_001_fastqc_data.txt	FastQC report, AP2XII-9_CnR_rep2 read 2
+data/cnr/fastqc/ASF1-Ty/ASF1-Ty_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/ASF1-Ty/ASF1-Ty_R1_001_fastqc_data.txt	FastQC report, ASF1-Ty read 1
+data/cnr/fastqc/ASF1-Ty/ASF1-Ty_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/ASF1-Ty/ASF1-Ty_R2_001_fastqc_data.txt	FastQC report, ASF1-Ty read 2
+data/cnr/fastqc/MYBX_CnR/MYBX_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYBX_CnR/MYBX_CnR_R1_001_fastqc_data.txt	FastQC report, MYBX_CnR read 1
+data/cnr/fastqc/MYBX_CnR/MYBX_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYBX_CnR/MYBX_CnR_R2_001_fastqc_data.txt	FastQC report, MYBX_CnR read 2
+data/cnr/fastqc/MYBY_CnR/MYBY_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYBY_CnR/MYBY_CnR_R1_001_fastqc_data.txt	FastQC report, MYBY_CnR read 1
+data/cnr/fastqc/MYBY_CnR/MYBY_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYBY_CnR/MYBY_CnR_R2_001_fastqc_data.txt	FastQC report, MYBY_CnR read 2
+data/cnr/fastqc/EPL1_CnR/EPL1_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/EPL1_CnR/EPL1_CnR_R1_001_fastqc_data.txt	FastQC report, EPL1_CnR read 1
+data/cnr/fastqc/EPL1_CnR/EPL1_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/EPL1_CnR/EPL1_CnR_R2_001_fastqc_data.txt	FastQC report, EPL1_CnR read 2
+data/cnr/fastqc/HDAC3_CnR_rep1/HDAC3_CnR_rep1_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/HDAC3_CnR_rep1/HDAC3_CnR_rep1_R1_001_fastqc_data.txt	FastQC report, HDAC3_CnR_rep1 read 1
+data/cnr/fastqc/HDAC3_CnR_rep1/HDAC3_CnR_rep1_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/HDAC3_CnR_rep1/HDAC3_CnR_rep1_R2_001_fastqc_data.txt	FastQC report, HDAC3_CnR_rep1 read 2
+data/cnr/fastqc/HDAC5-Ty/HDAC5-Ty_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/HDAC5-Ty/HDAC5-Ty_R1_001_fastqc_data.txt	FastQC report, HDAC5-Ty read 1
+data/cnr/fastqc/HDAC5-Ty/HDAC5-Ty_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/HDAC5-Ty/HDAC5-Ty_R2_001_fastqc_data.txt	FastQC report, HDAC5-Ty read 2
+data/cnr/fastqc/MORC_CnR/MORC_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MORC_CnR/MORC_CnR_R1_001_fastqc_data.txt	FastQC report, MORC_CnR read 1
+data/cnr/fastqc/MORC_CnR/MORC_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MORC_CnR/MORC_CnR_R2_001_fastqc_data.txt	FastQC report, MORC_CnR read 2
+data/cnr/fastqc/MYB3_CnR/MYB3_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYB3_CnR/MYB3_CnR_R1_001_fastqc_data.txt	FastQC report, MYB3_CnR read 1
+data/cnr/fastqc/MYB3_CnR/MYB3_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/MYB3_CnR/MYB3_CnR_R2_001_fastqc_data.txt	FastQC report, MYB3_CnR read 2
+data/cnr/fastqc/SNIP1_CnR/SNIP1_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/SNIP1_CnR/SNIP1_CnR_R1_001_fastqc_data.txt	FastQC report, SNIP1_CnR read 1
+data/cnr/fastqc/SNIP1_CnR/SNIP1_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/SNIP1_CnR/SNIP1_CnR_R2_001_fastqc_data.txt	FastQC report, SNIP1_CnR read 2
+data/cnr/fastqc/IgG_CnR/IgG_CnR_R1_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/IgG_CnR/IgG_CnR_R1_001_fastqc_data.txt	FastQC report, IgG_CnR read 1
+data/cnr/fastqc/IgG_CnR/IgG_CnR_R2_001_fastqc_data.txt	/path/to/cnr/input_folder/PRJ_MJ_lab/fastqc/IgG_CnR/IgG_CnR_R2_001_fastqc_data.txt	FastQC report, IgG_CnR read 2
+data/reference/cutrun_samples.xlsx	/path/to/supp_tables/cutrun_samples.xlsx	reference: cutrun_samples workbook with the SRA names (revision 2026-12-05, last change 2026-12-07)
+data/reference/cutrun_samples.tsv	/path/to/supp_tables/cutrun_samples.tsv	reference: cutrun_samples TSV with the SRA names (revision 2026-12-05, last change 2026-12-07)
+data/reference/cutrun_not_selected.xlsx	/path/to/supp_tables/cutrun_not_selected.xlsx	reference: cutrun_not_selected workbook with the SRA names (revision 2026-12-05)
+data/reference/cutrun_not_selected.tsv	/path/to/supp_tables/cutrun_not_selected.tsv	reference: cutrun_not_selected TSV with the SRA names (revision 2026-12-05)
+data/reference/cutrun_selection_check.xlsx	/path/to/supp_tables/cutrun_selection_check.xlsx	reference: cutrun_selection_check workbook with the SRA names (revision 2026-12-05)
+data/reference/cutrun_selection_check.tsv	/path/to/supp_tables/cutrun_selection_check.tsv	reference: cutrun_selection_check TSV with the SRA names (revision 2026-12-05)
