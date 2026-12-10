@@ -1,0 +1,111 @@
+key	sheet	column	field	format	round	basis
+consensus_sensitivity	Fronts	Front	front_label			
+consensus_sensitivity	Fronts	Members	members			
+consensus_sensitivity	Fronts	Support %	support_pct			
+consensus_sensitivity	Fronts	Min support	min_support			
+consensus_sensitivity	Fronts	Edges	edges			
+consensus_sensitivity	Fronts	Genes	genes			
+consensus_sensitivity	Fronts	Factors	factors			
+consensus_sensitivity	Fronts	Communities R	communities_r			
+consensus_sensitivity	Fronts	Communities RE	communities_re			
+consensus_sensitivity	Fronts	Communities REA	communities_rea			
+consensus_sensitivity	Fronts	Clustered genes	clustered			
+consensus_sensitivity	Fronts	Committed genes	committed			
+consensus_sensitivity	REA support curve	Min support	k			
+consensus_sensitivity	REA support curve	Support %	support_pct	0.0	1	
+consensus_sensitivity	REA support curve	Edges	edges			
+consensus_sensitivity	REA support curve	Genes	genes			
+consensus_sensitivity	REA support curve	Factors	factors			
+gene_communities	Per community	Community	community			
+gene_communities	Per community	ML id	ml_id			
+gene_communities	Per community	Genes	size			
+gene_communities	Per community	Coassoc	mean_coassoc		3	
+gene_communities	Per community	Within	within_dist		3	
+gene_communities	Per community	Between	between_dist		3	
+gene_communities	Per community	Silh	silhouette		3	
+gene_communities	Per community	E peak	expr_peak_time		2	
+gene_communities	Per community	E trough	expr_trough_time		2	
+gene_communities	Per community	E amp	expr_amplitude		3	
+gene_communities	Per community	E rise	expr_rise_time		2	
+gene_communities	Per community	E fall	expr_fall_time		2	
+gene_communities	Per community	E FWHM	expr_fwhm		2	
+gene_communities	Per community	E coh	expr_coherence		3	
+gene_communities	Per community	A peak	accs_peak_time		2	
+gene_communities	Per community	A trough	accs_trough_time		2	
+gene_communities	Per community	A amp	accs_amplitude		3	
+gene_communities	Per community	A rise	accs_rise_time		2	
+gene_communities	Per community	A fall	accs_fall_time		2	
+gene_communities	Per community	A FWHM	accs_fwhm		2	
+gene_communities	Per community	A coh	accs_coherence		3	
+gene_communities	Per gene	Gene ID	gene_id			
+gene_communities	Per gene	Gene name	name			
+gene_communities	Per gene	Product description	description			
+gene_communities	Per gene	Community	community			
+gene_communities	Per gene	ML id	cluster_ids			
+gene_communities	Per gene	Support	support		3	
+gene_communities	Per gene	Status	outcome			
+community_go	Data	Community	community			
+community_go	Data	Annotation	annotation			
+community_go	Data	NS	NS			
+community_go	Data	GO ID	GO			
+community_go	Data	Term	NAME			
+community_go	Data	Direction	e			
+community_go	Data	Level	LVL			
+community_go	Data	Depth	depth			
+community_go	Data	k	k			
+community_go	Data	n	cluster_size			
+community_go	Data	K	term_size			
+community_go	Data	N	universe			
+community_go	Data	Expected	expected		6g	
+community_go	Data	Fold	fold		6g	
+community_go	Data	P	PVAL		6g	
+community_go	Data	q cluster	q_cluster		6g	
+community_go	Data	q global	q_global		6g	
+community_go	Data	Bonferroni	BONF		6g	
+community_go	Data	BH	BH		6g	
+community_go	Data	Leaf	leaf			
+community_go	Data	Custom term	custom			
+community_hyperlopit	Data	Community	cluster_id			
+community_hyperlopit	Data	Level	level			
+community_hyperlopit	Data	Category	category			
+community_hyperlopit	Data	k	k			
+community_hyperlopit	Data	n	subset_size			
+community_hyperlopit	Data	K	set_size			
+community_hyperlopit	Data	N	universe			
+community_hyperlopit	Data	Expected	expected		6g	
+community_hyperlopit	Data	Fold	fold		6g	
+community_hyperlopit	Data	Jaccard	jaccard		6g	
+community_hyperlopit	Data	P	pvalue		6g	
+community_hyperlopit	Data	q	q_level		6g	
+community_regulators	Tests	Community	cluster_id			
+community_regulators	Tests	Factor	factor			
+community_regulators	Tests	Window h	time_h			
+community_regulators	Tests	Mode	mode			
+community_regulators	Tests	n	n_cluster			
+community_regulators	Tests	K	n_mode_targets			
+community_regulators	Tests	k	n_overlap			
+community_regulators	Tests	N	n_universe			
+community_regulators	Tests	Expected	expected		6g	
+community_regulators	Tests	Fold	fold		6g	
+community_regulators	Tests	log2 fold	log2_fold		6g	
+community_regulators	Tests	Log odds	log_odds		6g	
+community_regulators	Tests	Frac community	frac_cluster		6g	
+community_regulators	Tests	Frac targets	frac_targets		6g	
+community_regulators	Tests	P	pvalue		6g	
+community_regulators	Tests	q	fdr		6g	
+community_regulators	Tests	q within window	fdr_within_time		6g	
+community_regulators	Tests	Score	regulation_score		6g	
+community_regulators	Tests	Mean weight	mean_score		6g	Author decision 2026-10-28: the column Mean score is published as Mean weight. It is the mean consensus weight of the overlapping edges, not a mean of Score
+community_regulators	Tests	Mean support	mean_support		6g	
+community_regulators	Summary	Community	cluster_id			
+community_regulators	Summary	n act	n_activators			
+community_regulators	Summary	Activators (significant windows)	activators_text			
+community_regulators	Summary	n rep	n_repressors			
+community_regulators	Summary	Repressors (significant windows)	repressors_text			
+community_regulators	Summary	Sig act tests	sig_act			
+community_regulators	Summary	Sig rep tests	sig_rep			
+budding_gene_set	Data	Gene ID	gene_id			
+budding_gene_set	Data	Gene name	name			
+budding_gene_set	Data	Product description	description			
+budding_gene_set	Data	In clustered set	clustered			
+budding_gene_set	Data	Community	community			

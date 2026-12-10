@@ -1,0 +1,6 @@
+front	label	members_file	basis
+r	R	fronts/front_r.txt	Front of the R (regulation) clustering objective. The list is a fixed input
+re	RE	fronts/front_re.txt	Front of the R+E (regulation and expression) clustering objective. The list is a fixed input
+rea	REA	fronts/front_rea.txt	Front of the R+E+A clustering objective (stage 11 rebuilds this list)
+inter	Intersection	fronts/front_inter.txt	The networks on all three fronts. run.py checks that the list is the intersection of R, RE and REA
+union	Union	fronts/front_union.txt	The networks on any of the three fronts. run.py checks that the list is the union of R, RE and REA

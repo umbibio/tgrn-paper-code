@@ -1,0 +1,13 @@
+[
+["Daughter-cell budding curated set (BUD, 45 genes): gene names, product descriptions and membership in the 4,619 clustered genes and in the gene communities.", null, null],
+[null, null, null],
+["Sheet", "Rows", "Description"],
+["Data", 45, "One row per gene of the daughter-cell budding curated set (BUD, 45 genes). Columns give the ToxoDB gene ID, name and product description, membership in the 4,619 clustered genes, and the community. Rows are sorted by gene ID."],
+[null, null, null],
+["Sheet", "Column", "Definition"],
+["Data", "Gene ID", "ToxoDB gene ID (Toxoplasma gondii ME49)."],
+["Data", "Gene name", "Gene name from the ToxoDB release 68 annotation (empty if none)."],
+["Data", "Product description", "Product description from the same annotation."],
+["Data", "In clustered set", "yes if the gene is among the 4,619 clustered genes, no otherwise."],
+["Data", "Community", "Community of the REA consensus clustering (rea001–rea108). A clustered gene that is in no community (support or size floor) is unassigned and stored as unassigned. The cell is empty when the gene is not clustered."]
+]

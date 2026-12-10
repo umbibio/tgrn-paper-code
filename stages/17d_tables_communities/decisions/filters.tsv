@@ -1,0 +1,5 @@
+key	field	op	value	basis
+community_go	q_global	<	0.05	Author decision 2026-10-28: only the pairs with q global < 0.05 (enriched or depleted). The Significant column is dropped
+community_hyperlopit	q_level	<	0.05	Author decision 2026-10-28: only the tests with q < 0.05 within level. The Significant column is dropped
+community_regulators	fdr	<	0.05	Author decision 2026-10-28: only the tests with q < 0.05 on the Tests sheet. The Summary sheet uses all tests. The Significant column is dropped
+budding_gene_set	gene_set	==	BUD	Only the budding set BUD is used in the paper (author decision). The IMC and ROP sets of the file are not used

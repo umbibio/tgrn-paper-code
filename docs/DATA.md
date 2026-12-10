@@ -13,6 +13,9 @@ This page explains the file names, the key columns and the terms that you meet i
 | `grid5` | The parameter grid of 630 networks. See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network" |
 | `cons33`, `cons50`, `cons67` | Consensus networks that keep an edge when at least 33%, 50% or 67% of the 61 front networks carry it. `cons50` is the network of the paper |
 | `REA`, `front_rea` | The gene clustering that the paper uses for the gene communities. It combines three layers: regulatory (R), expression (E) and accessibility (A). `front_rea` is the Pareto front of the 630 networks, scored with this clustering |
+| `front_r`, `front_re`, `front_inter`, `front_union` | The Pareto fronts scored with the R clustering and with the RE clustering, and the networks on all three fronts (R, RE, REA) or on any of them. Table `consensus_sensitivity` compares their consensus networks |
+| `front_<front>__cons<t>` | The consensus network of one front at a support of t%, for example `front_rea__cons50` |
+| `ml_r_dtc_eunone_lkaverage_cons`, `ml_re_...`, `ml_rea_...` | The R, RE and REA consensus clusterings of the genes of a consensus network (folder `clusters/`) |
 
 The pooled DE tables have names of the form `<sample>.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz` (or `de_pooled_bulk`). The part `filtered10.annotations.nodupsPureCCA` is the same in all of them. Only the DE tables have this form. The WT library has no DE table.
 
@@ -38,6 +41,20 @@ The table `rea_pareto_front` has three objectives. All three are maximized.
 - GO recall: the share of known gene and GO class pairs that the network recovers. See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network".
 
 The Pareto front holds the 61 networks for which no other network is at least as good on all three and better on one.
+
+## Gene communities
+
+The gene communities are the communities of the REA clustering of the consensus network of the paper (`front_rea__cons50`).
+
+| Term | Meaning |
+|---|---|
+| `rea###`, `ml###` | A community. The tables and figures use `rea001` to `rea108`, numbered in decreasing order of size. The clustering files use `ml001` to `ml108`, with the same number |
+| Clustered gene | A gene of the network with all three layers (regulation, expression and accessibility). The clustering has 4,619 clustered genes |
+| Assigned, unassigned | An assigned (committed) gene is in a community (3,838 genes). An unassigned gene is clustered but in no community. Its label is `ml-NA` in the clustering files and `rea-NA` in table `gene_communities` |
+| Support | The mean co-association of a gene with the other genes of its consensus group. A gene with a support below 0.3 is unassigned (support floor). A group with fewer than 10 genes gives no community (size floor) |
+| BUD | The curated daughter-cell budding gene set (45 genes) in `data/common/gene_sets.tsv`. The file also holds the curated sets IMC and ROP, which the paper does not use |
+
+In `labels.csv.gz`, `target_ids` is the gene, `cluster_ids` the community and `support` the support. The support of an unassigned gene is 0 in this file. `data/communities/gene_support.csv` gives the support of all 4,619 genes and the reason why a gene is unassigned.
 
 ## Columns of the pooled DE tables
 

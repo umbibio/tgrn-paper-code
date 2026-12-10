@@ -53,6 +53,10 @@ class InfoStyle:
     #: Fill the Info sheet before the data sheets (the scRNA tables of the SRA revision). The order
     #: of filling sets the format indices in the workbook.
     info_first: bool = False
+    #: Every cell of Info that is not a title or header cell wraps (budding_gene_set).
+    wrap_all: bool = False
+    #: Info columns A and B have no column format (community_hyperlopit).
+    plain_name_columns: bool = False
 
 
 def read_info(path: Path) -> list[list]:
@@ -149,14 +153,18 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
         top = wb.add_format({"valign": "top"})
         wrap = wb.add_format({"valign": "top", "text_wrap": True})
         for j, w in enumerate(INFO_WIDTHS):
-            info_ws.set_column(j, j, w, wrap if j == 2 else top)
+            info_ws.set_column(j, j, w, wrap if j == 2 else (None if style.plain_name_columns else top))
         for i, row in enumerate(info):
             a, b, _ = row
             if i == 0 or a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
                 fmts = [head] * 3
+            elif style.wrap_all:
+                fmts = [wrap] * 3
             else:
                 fmt_b = wrap if (style.wrap_names and isinstance(b, str)) else top
                 fmts = [top, fmt_b, wrap]
+            if a == "Notes" and b is None:
+                fmts[0] = head         # the label Notes is a header, also when its first note is in column C
             for j, v in enumerate(row):
                 _write_cell(info_ws, i, j, v, fmts[j])
 

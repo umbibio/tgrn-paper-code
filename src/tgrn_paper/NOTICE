@@ -23,3 +23,6 @@ supp_table.py
   the same revision (scripts/cutrun/write.py). The fill order of InfoStyle.info_first (the Info sheet
   before the data sheets) also comes from scripts/scrna/build.py. These scripts have no version
   control.
+  The options InfoStyle.wrap_all and InfoStyle.plain_name_columns, and the bold Notes label of a
+  Notes row with text, reproduce the Info layout of the network and community workbooks of
+  2026-10-28. No script of that rebuild was kept.

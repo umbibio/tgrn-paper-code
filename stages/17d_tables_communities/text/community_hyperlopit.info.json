@@ -1,0 +1,22 @@
+[
+["Enrichment of hyperLOPIT localization classes and compartments in the communities with q < 0.05 within level.", null, null],
+[null, null, null],
+["Sheet", "Rows", "Description"],
+["Data", 82, "One row per community and hyperLOPIT category with q < 0.05, 38 compartment-level and 44 class-level, in 29 communities. The rows are selected from all 4,644 tests run (1,836 compartment-level tests of 17 compartments and 2,808 class-level tests of 26 classes, for the 108 communities), q being the Benjamini–Hochberg adjustment within level. Columns give counts, fold, Jaccard index, P and q."],
+[null, null, null],
+["Sheet", "Column", "Definition"],
+["Data", "Community", "Community ID (rea###)."],
+["Data", "Level", "hyperLOPIT label level: compartment (17 categories) or class (26 categories)."],
+["Data", "Category", "Compartment or class name."],
+["Data", "k", "Community genes with the label (a gene carries a label when its joint TAGM-MCMC probability is at least 0.5, and a gene can carry several labels)."],
+["Data", "n", "Community size."],
+["Data", "K", "Network genes with the label (universe: 4,713 network genes)."],
+["Data", "N", "Universe size (4,713 network genes)."],
+["Data", "Expected", "Expected count, n × K / 4,713."],
+["Data", "Fold", "k divided by Expected."],
+["Data", "Jaccard", "Jaccard index between the community and the labeled gene set, k / (n + K − k)."],
+["Data", "P", "One-sided hypergeometric P value, P(X ≥ k)."],
+["Data", "q", "Benjamini–Hochberg-adjusted P value within each level (1,836 compartment-level and 2,808 class-level tests, 108 communities each), the value used for the q < 0.05 selection. Class and compartment tests are nested views of the same data, so q is valid within a level only."],
+[null, null, null],
+["Notes", null, "q is Benjamini-Hochberg within level. Class and compartment tests are nested views of the same data, so q holds within a level only."]
+]

@@ -1,0 +1,14 @@
+key	field	stored	published	basis
+gene_communities	unassigned_label	ml-NA	rea-NA	Unassigned genes: Community rea-NA (decision 5 of 2026-10-28)
+budding_gene_set	unassigned_label	ml-NA	unassigned	Unassigned clustered genes: Community unassigned (decision 5 of 2026-10-28)
+gene_communities	outcome	committed	assigned	Status wording of the published table
+gene_communities	outcome	below_support_floor	unassigned, support floor	Status wording of the published table
+gene_communities	outcome	group_below_size_floor	unassigned, size floor	Status wording of the published table
+community_go	annotation	toxodb	Curated	ToxoDB release 68 curated GO annotation
+community_go	annotation	all	Full	The complete ToxoDB release 68 GO file (sensitivity analysis)
+community_go	leaf	True	yes	The published tables give yes or no, not True or False
+community_go	leaf	False	no	The published tables give yes or no, not True or False
+community_go	custom	True	yes	The published tables give yes or no, not True or False
+community_go	custom	False	no	The published tables give yes or no, not True or False
+budding_gene_set	clustered	True	yes	The published tables give yes or no, not True or False
+budding_gene_set	clustered	False	no	The published tables give yes or no, not True or False
