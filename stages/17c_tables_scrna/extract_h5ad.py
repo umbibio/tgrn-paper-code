@@ -9,7 +9,7 @@ The stage needs only a few values from the filtered objects (data/scrna/h5ad/, s
 The script uses the functions of run.py. It checks the obs columns against the counts layer, and it
 reads the files back to check that they give the same values. The gzip header has no time stamp, so
 the same objects give the same bytes. run.py checks the extract against each filtered object that is
-in data/. After a change, update the core manifest (see docs/INPUTS.md).
+in data/. After a change, update the core manifest (see docs/MAINTAINERS.md).
 
 Run: uv run python stages/17c_tables_scrna/extract_h5ad.py
 """

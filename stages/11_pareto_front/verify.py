@@ -6,7 +6,8 @@
   fig3c_pareto_points.csv  cell by cell against data/reference/fig3_scores.csv
 
 Numbers must agree to a relative difference of 1e-12. Strings must be identical. The Info
-sheet is compared separately. The script also reports which files are identical byte for byte.
+sheet must also be identical, cell by cell. The script also reports which files are identical
+byte for byte.
 
 Run: uv run python stages/11_pareto_front/verify.py
 """
@@ -94,8 +95,9 @@ def verify() -> tuple[list[str], list[str]]:
     bad += compare_rows("rea_pareto_front.tsv", read_table(OUT / "rea_pareto_front.tsv", "\t"), ref_data)
     info = compare_rows("rea_pareto_front.xlsx Info", sheet_rows(OUT / "rea_pareto_front.xlsx", "Info"),
                         sheet_rows(REF_XLSX, "Info"))
-    notes.append("Info sheet: identical text" if not info else f"Info sheet: {len(info)} differences")
-    notes += info
+    if not info:
+        notes.append("Info sheet: identical text")
+    bad += info
 
     bad += compare_rows("fig3c_pareto_points.csv", read_table(OUT / "fig3c_pareto_points.csv", ","),
                         read_table(REF_FIG3C, ","))

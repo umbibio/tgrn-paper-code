@@ -1,0 +1,187 @@
+# Notes for maintainers
+
+This page is for people who change the repository. It covers the folder rules, the input parts and bundles, the release steps and the plan for the remaining stages. Readers who only use the repository need the [README](../README.md).
+
+## Documentation rules
+
+- Reader documents are `README.md`, `stages/README.md`, `stages/*/README.md` and `docs/DATA.md`. They tell a reader what to do. They name tables by key and title, never by table number. They do not hold build history.
+- Notes for maintainers go to `stages/<folder>/NOTES.md` and to this page. These are verification history, tolerances, byte-identity checks, the layout of the workbooks, library-version differences, the origin of the code and the differences from the original procedure.
+- Cite only https://github.com/umbibio/tgrn-paper-code in public text.
+
+## Folder rules
+
+- `stages/NN_name/` contains the code of one stage. A letter after the number marks a part of a stage, for example `18a`.
+- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stage 18a reads an output of stage 11.
+- Each stage writes its results to `outputs/NN_name/`.
+- `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
+- Git ignores `data/` (except the manifests and the example provenance table), `outputs/`, `bundles/` and `.env`.
+
+## Input parts
+
+The inputs are in two parts. Each part has its own manifest and its own bundle. The id of a part changes only when the files of that part change.
+
+| Part | Required | Contents | Files | Size |
+|---|---|---|---|---|
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 396 | 1.26 GB |
+| `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
+
+Stages and parts:
+
+| Stage | core | scrna |
+|---|---|---|
+| 05 | yes | yes |
+| 11 | yes | no |
+| 17a | yes | no |
+| 17b | yes | no |
+| 17c | yes | no. When the scrna part is in `data/`, the stage also checks its extract of the filtered objects |
+| 18a | yes | no |
+| 18b | yes | yes |
+
+The test of a stage is skipped when a part that the stage needs is not in `data/`. The skip message names the bundle, for example "needs the scrna bundle".
+
+## Files
+
+| File | Tracked | Contents |
+|---|---|---|
+| `data/INPUTS_MANIFEST.<part>.tsv` | yes | One row for each input of the part: `path`, `size`, `sha256`. The rows are sorted by path. A path is in one part only |
+| `data/PROVENANCE.local.tsv` | no | One row for each input: `path`, `part`, `source`, `note`. The `part` column gives the part of the input. The `source` column gives the absolute path of the source file on this computer |
+| `data/PROVENANCE.example.tsv` | yes | An example of the provenance table with placeholder paths |
+| `data/BUNDLE.<part>.json` | no | Written by `deploy`. It records the part, id, date, commit and size of the bundle |
+
+Each input path starts with `data/`. The path is relative to the root of the repository.
+
+## Bundle format and id
+
+The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
+
+Current bundles: core `f9ec92c3` (download 1.14 GB), scrna `54c3018f` (download 2.07 GB).
+
+The members of the bundle are in this order:
+
+1. `data/INPUTS_MANIFEST.<part>.tsv`
+2. `data/BUNDLE.<part>.json`
+3. Each input of the part at its path in the repository
+
+Thus `tar -xzf` in the root of the repository also puts each file in place, but it does not verify the files. Use `deploy` to verify them.
+
+## Link the sources (developers)
+
+Developers who have the source files on their computer can use hard links. A hard link uses no more disk space.
+
+1. Copy `data/PROVENANCE.example.tsv` to `data/PROVENANCE.local.tsv`.
+2. In `data/PROVENANCE.local.tsv`, set the `source` column to the path of each source file.
+3. Make the links:
+
+   ```bash
+   python3 scripts/inputs.py link
+   ```
+
+The command checks the size and sha256 of each source. Then it makes a hard link in `data/` to each source. If a source is on a different file system, the command copies the file. It reports each copy.
+
+Do not change a file in `data/` in place. A change to a hard link also changes the source file.
+
+## Add or change an input
+
+1. Add or change the row of the input in `data/PROVENANCE.local.tsv`. Set the part in the `part` column.
+2. Write the manifests:
+
+   ```bash
+   python3 scripts/inputs.py manifest
+   ```
+
+   This command calculates the sha256 only for new sources and for sources with a new size. To calculate the sha256 of all sources again, add `--rehash`. To write the manifest of one part only, give the part, for example `manifest core`.
+
+3. Fill `data/` with hard links: `python3 scripts/inputs.py link`.
+4. Commit the manifests that changed. Also commit `data/PROVENANCE.example.tsv` if you added an input.
+5. Make the bundles:
+
+   ```bash
+   python3 scripts/inputs.py pack
+   ```
+
+   The command writes the bundle of each part to `bundles/`. To make the bundle of one part only, give the part, for example `pack core`. To write the bundles to a different folder, add `--out DIR`. If a bundle is already there, the command does not write it again. To write it again, add `--force`.
+
+The `pack` command reads each source one time. It writes the source into the bundle and calculates its sha256 at the same time. It makes no temporary copy. If a sha256 is different from the manifest, the command deletes the partial bundle and stops.
+
+## Inputs that this repository makes
+
+Two folders and one file of the core part come from this repository. In the provenance table, the source of these files is the file in `data/` itself.
+
+- `data/de/pooled20_runs/`: the 21 run records of stage 05 (`<stem>.run.json`, from the run of 2026-11-10). Stage 17a reads them, so stage 17a does not need a run of stage 05. When `outputs/05_pooled_de/` contains run records, the check of stage 17a compares them with the bundled records. To replace the bundled records, copy the files from `outputs/05_pooled_de/`. Do not make hard links, because stage 05 writes into its run records.
+- `data/scrna/h5ad_extract/`: the extract of the 22 filtered objects. Stage 17c reads it, so stage 17c does not need the scrna part. To make the extract again, deploy or link the scrna part, then run:
+
+  ```bash
+  uv run python stages/17c_tables_scrna/extract_h5ad.py
+  ```
+
+  The script writes the same bytes for the same objects. When the filtered objects are in `data/`, stage 17c checks that the extract agrees with them exactly.
+
+- `data/sra/sra_accessions_PRJNA1573244.tsv`: a cleaned copy of the accession list of the SRA deposit. Its `#` preamble was rewritten for readers (BioProject, release date, column meanings, the two runs of PRJNA1002574). The data rows are byte-identical to the deposit list. Stages 17a, 17b and 17c skip the `#` lines, and their outputs did not change. Do not make a hard link to the deposit list, because its preamble holds internal notes.
+
+After a change to one of these inputs, write the manifests and make the core bundle again.
+
+## Release steps (Zenodo)
+
+1. Check that `python3 scripts/inputs.py check` passes and that the manifests are committed.
+2. Make the bundles with `python3 scripts/inputs.py pack`.
+3. Upload the bundle of each part to the Zenodo record of the repository. When the id of a part does not change, do not upload its bundle again.
+4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles.
+5. When the paper has a DOI or a preprint DOI, replace the text "Citation: to be added" in `README.md`.
+6. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
+
+## How `deploy` works
+
+The arguments of `deploy` are parts or bundle files:
+
+- With no argument, the command deploys each bundle that is in `bundles/`. If the core bundle is not in `bundles/` and a base URL is set, the command downloads it. The command does not download an optional part.
+- A part, for example `deploy scrna`, deploys the bundle of the part from `bundles/`. If the bundle is not there, the command downloads it from the base URL.
+- A bundle file, for example `deploy path/to/tgrn-paper-code-data-scrna-<id>.tar.gz`, deploys that file. The first member of the bundle tells its part.
+
+The base URL comes from `--url`, from the environment or from `.env` (`TGRN_PAPER_DATA_URL`). The command downloads `<base URL>/tgrn-paper-code-data-<part>-<id>.tar.gz`.
+
+The command reads each bundle as a stream. It does not keep a copy of the archive on disk. It first compares the manifest in the bundle with the manifest of the part in the commit. It then writes each input to a temporary `.part` file and verifies its size and sha256. When all inputs of all the bundles are correct, it renames the `.part` files into place. If one input is missing or incorrect, it deletes all the `.part` files and changes nothing.
+
+The command never writes into an existing file in `data/`. It replaces the file. Thus a hard link from `link` never changes its source.
+
+## How `check` works
+
+The `check` command verifies each part against its manifest. Give a part to verify only that part. Add `--quick` to compare only the file sizes. If no file of a part is in `data/`, the command reports the part as missing. For the optional scrna part, this is not an error. If only some files of a part are in `data/`, or a file is incorrect, the command reports each problem and fails.
+
+## Roadmap
+
+"Rerun" means that the stage runs again from its inputs. "Rerun and compare" means that the stage runs again and compares its results with the stored outputs. The bundle contains these stored outputs. "Start point" means that the stage cannot run again. The bundle then contains its outputs, and later stages start from them. The plan can change.
+
+| No. | Stage | Plan | Bundled inputs or start point |
+|---|---|---|---|
+| 01 | scRNA-seq processing and quality control | Start point. Stage 17c rebuilds the quality control tables | Filtered expression matrices, doublet calls, alignment metrics, processing summaries |
+| 02 | Wild-type clock and periodic genes | Rerun | Wild-type cell metadata, cell cycle phase markers |
+| 03 | Knockdown time transfer | Start point | Per-cell time annotations |
+| 04 | Shared scVI embedding and deviation | Start point | Per-cell shared embedding |
+| 05 | Pooled differential expression and time windows | Ready. Rerun and compare against the 42 published tables | Filtered scRNA-seq objects and annotations of RH and the 21 knockdowns, published pooled DE tables |
+| 06 | scATAC processing and accessibility profiles | Start point | Accessibility profiles, annotated scATAC object |
+| 07 | Expression profiles | Start point | Expression profiles |
+| 08 | CUT&RUN processing and peak calls | Start point | Peak calls, coverage matrices |
+| 09 | CUT&RUN selection and peak-gene assignment | Rerun | Peak calls, TSS windows, sample tables |
+| 10 | Network parameter grid | Start point. A small subset of the grid runs again here and is compared with the stored outputs. The other runs are taken as stored | Score tables and run records of the grid |
+| 11 | Pareto front | Ready. Rerun for the REA front. The other front lists will be inputs. `data/fronts/` holds only `front_rea.txt` now | Score tables, front lists |
+| 12 | Consensus networks and consensus clustering | Rerun and compare against the stored outputs. This stage will bring in a Python port of dynamicTreeCut with its license. The path `src/tgrn_paper/vendor/dynamicTreeCut/` is reserved for it | Consensus runs |
+| 13 | GO enrichment | Rerun and compare against the stored outputs | GO ontology, gene annotation, gene sets |
+| 14 | Gene communities | Rerun and compare against the stored outputs | Consensus run, profiles, localization data |
+| 15 | Functional annotation, compositions and tightness | Rerun in part | Functional annotation outputs |
+| 16 | Regulator similarity and integrated network | Start point | Regulator similarity tables |
+| 17 | Supplementary tables | Rerun | Outputs of the earlier stages |
+| 17a | Supplementary tables from the bundled files | Ready. Rerun and compare against the published workbooks. Reads the bundled run records of stage 05 | Pooled DE tables, run records, CUT&RUN targets, promoter windows, consensus network and support, SRA accessions |
+| 17b | CUT&RUN library tables | Ready. Rerun and compare against the published workbooks and TSV files | Peak-calling QC files, library metadata, network map, FASTQ header listing, FastQC reports, SRA accessions |
+| 17c | scRNA-seq QC tables | Ready. Rerun and compare against the published workbooks and TSV files | Extract of the filtered objects, doublet calls, annotations, UMAP coordinates, Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing and re-run summaries, SRA accessions |
+| 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
+| 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
+| 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |
+| 19 | *P. falciparum* stage marker table | Rerun | Stage marker list |
+
+## Tests
+
+`uv run python -m unittest discover -s tests` runs all tests. The tests of the input tool also run with `python3` alone (`cd tests && python3 -m unittest test_inputs`). The stage tests are skipped outside the uv environment.
+
+## Stage notes
+
+Each ready stage has a `NOTES.md` with its verification history and tolerances, the layout of its workbooks, the decisions of the authors and the origin of its code.

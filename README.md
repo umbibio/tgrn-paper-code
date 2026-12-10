@@ -1,136 +1,189 @@
 # tgrn-paper-code
 
-This repository rebuilds the outputs of the tgrn paper that the authors control. These outputs are the supplementary tables, the figure panels and the key numbers in the text.
+Code and processed data for the paper on a time-course single-cell RNA-seq study of 21 transcription-factor knockdowns in *Toxoplasma gondii*. The paper also covers CUT&RUN, gene regulatory networks over the cell cycle, consensus networks and gene communities.
 
-Some upstream steps cannot run again. These steps need raw data that is not in the bundle, or they do not give the same result twice. For these steps, the pipeline starts from the intermediate files of the original run. The input bundle contains these files.
+To cite the paper, see [Cite and license](#cite-and-license).
 
-A second repository, tgrn-full-code, will run the full analysis from the earliest inputs.
+Use this repository to:
+
+- **Explore the data.** The data hold the filtered scRNA-seq objects, the pooled differential expression (DE) tables and the networks. They also hold the CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables and the AP2XII-8 peak file. The published workbooks of the 12 tables that the stages rebuild are also in the data. You can open most of the files without running any code.
+- **Reproduce the paper.** Each stage rebuilds supplementary tables, figure source data or numbers of the paper from the data. A check script then compares the result with the published values and prints `PASS` when they match.
+
+The repository starts from processed files. It does not rerun read alignment and the earliest processing steps. A second repository, `tgrn-full-code`, will run the full analysis from the earliest inputs.
 
 Source: https://github.com/umbibio/tgrn-paper-code
 
-## Requirements
+## What you can reproduce
 
-- Linux or macOS.
-- [uv](https://docs.astral.sh/uv/). uv installs Python 3.14 and the packages.
-- Python 3.12 or later for `scripts/inputs.py`. This script uses only the standard library. It can run before the uv environment exists.
-- R with the Bioconductor packages limma and edgeR, for stages 05 and 18b only.
+Tables are named by their key. The key is the file name of the workbook, `data/reference/<key>.xlsx`. Each stage folder has a `run.py` that builds the results and a `verify.py` that checks them. To check a result, run the command of the table below with `verify.py` in place of `run.py`.
 
-## Get the inputs
+| Paper item | Folder | Command | Time | Needs |
+|---|---|---|---|---|
+| Table `rea_pareto_front` (the 630 networks of the parameter grid with a Pareto-front flag), and the source data of Fig 3C | `stages/11_pareto_front` | `uv run python stages/11_pareto_front/run.py` | 1 second | core |
+| Tables `de_windows`, `pooled_de_files`, `de_summary`, `consensus_edges` and `binding_response` (DE windows, pooled DE files, DE summary per factor, consensus network edges, overlap of CUT&RUN targets with DE genes) | `stages/17a_tables_bundled` | `uv run python stages/17a_tables_bundled/run.py` | 30 seconds | core |
+| Tables `cutrun_samples`, `cutrun_not_selected` and `cutrun_selection_check` (the CUT&RUN libraries of the network, the libraries not selected, and the selection check) | `stages/17b_tables_cutrun` | `uv run python stages/17b_tables_cutrun/run.py` | 1 second | core |
+| Tables `scrna_qc_summary`, `scrna_filter_parameters` and `per_cell_tables` (scRNA-seq quality control of the 22 libraries) | `stages/17c_tables_scrna` | `uv run python stages/17c_tables_scrna/run.py` | 90 seconds | core |
+| Source data of the Supplementary Methods panels on network construction, parameter sweep, Pareto front and consensus network. Run stage 11 first | `stages/18a_seminar_grn_caches` | `uv run python stages/18a_seminar_grn_caches/run.py` | 1 minute | core, stage 11 |
+| The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
+| Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
 
-Git does not contain the input files. The inputs are in two parts, and each part has one bundle file, `tgrn-paper-code-data-<part>-<id>.tar.gz`. The core bundle (a 1.14 GB download, 1.26 GB of files) is necessary. It contains the inputs of all tables and figure data. The scrna bundle (the 22 filtered scRNA-seq objects, a 2.07 GB download, 4.57 GB of files) is optional. Only stages 05 and 18b need it, to run the DE again. The file `data/INPUTS_MANIFEST.<part>.tsv` lists each input of a part with its path, size and sha256. The bundle id is the first 8 hex digits of the sha256 of this manifest. Thus, each commit names the bundles that it needs.
+The Time column is for `run.py`. The check takes less than a minute, except for stage 17c (about 2.5 minutes).
 
-Print the bundle id and the bundle name of each part:
+"core" and "scrna" are the two parts of the data (see [Get the data](#get-the-data)). "R" means R with limma and edgeR (see [Run](#run)).
 
-```bash
-python3 scripts/inputs.py id
-```
+The other tables and figure panels of the paper are not covered yet. They are planned. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
 
-### Deploy a bundle (users)
+## Get the data
 
-1. Get the bundle files. Put them in the folder `bundles/`.
+The data are not in git. They are in two bundle files on Zenodo.
+
+Zenodo DOI: to be added.
+
+| Part | Needed for | Bundle file | Download | On disk |
+|---|---|---|---|---|
+| `core` (required) | All stages. It holds 396 files | `tgrn-paper-code-data-core-f9ec92c3.tar.gz` | 1.14 GB | 1.26 GB |
+| `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
+
+Take only the core bundle if you want the tables, the Pareto front and the network panels. Add the scrna bundle to explore the single-cell objects or to rerun stages 05 and 18b.
+
+1. Make the folder `bundles/` in the root of the repository. It is not in git. Download the bundle files into it.
 2. Fill `data/` from the bundles:
 
    ```bash
    python3 scripts/inputs.py deploy
    ```
 
-The `deploy` command also accepts a path to a bundle file:
+   This command needs only Python 3.12 or later. It checks the size and sha256 of each file. If a check fails, it changes nothing in `data/`.
 
-```bash
-python3 scripts/inputs.py deploy path/to/tgrn-paper-code-data-<part>-<id>.tar.gz
-```
-
-The command can also download a bundle. It downloads `<base URL>/tgrn-paper-code-data-<part>-<id>.tar.gz`. With no argument, it downloads only the core bundle. To get the scrna bundle, run `python3 scripts/inputs.py deploy scrna`. To set the base URL, copy `.env.example` to `.env`. Then set `TGRN_PAPER_DATA_URL` in `.env`. You can also give the base URL with `--url`.
-
-The `deploy` command makes these checks:
-
-- The manifest in the bundle must be identical to the manifest of its part in this commit.
-- Each file must have the size and sha256 that the manifest gives.
-
-If one check fails, the command changes nothing in `data/`.
-
-### Link the sources (developers)
-
-Developers who have the source files on their computer can use hard links. A hard link uses no more disk space.
-
-1. Copy `data/PROVENANCE.example.tsv` to `data/PROVENANCE.local.tsv`.
-2. In `data/PROVENANCE.local.tsv`, set the `source` column to the path of each source file.
-3. Make the links:
+3. Check `data/` at any time:
 
    ```bash
-   python3 scripts/inputs.py link
+   python3 scripts/inputs.py check
    ```
 
-The command checks the size and sha256 of each source. Then it makes a hard link in `data/` to each source. If a source is on a different file system, the command copies the file. It reports each copy.
+To print the bundle names that this version of the repository needs, run `python3 scripts/inputs.py id`.
 
-Do not change a file in `data/` in place. A change to a hard link also changes the source file.
+The `deploy` command can also download the bundles. Copy `.env.example` to `.env` and set `TGRN_PAPER_DATA_URL` to the base URL of the files of the Zenodo record. The variable is empty until the record exists. With no argument, `deploy` downloads only the core bundle. To download the scrna bundle, run `python3 scripts/inputs.py deploy scrna`.
 
-### Check the inputs
+## What is in the data
 
-Verify `data/` against the manifests:
+Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the file names, the key columns and the terms of the tables.
 
-```bash
-python3 scripts/inputs.py check
+| Folder | Contents | Part |
+|---|---|---|
+| `scrna/h5ad` | The 22 filtered scRNA-seq objects: 21 knockdown libraries and the RH wild type (WT). Layers `counts`, `counts_log1p` and `counts_normt_log1p_scale`. The objects still contain the doublets. The doublet calls are in `scrna/doublets` | scrna |
+| `scrna/annotations` | Per cell (singlets only): cell-cycle phase, pseudotime, time in hours and time error | core |
+| `scrna/h5ad_extract` | Small extract of the filtered objects (obs columns and gene-count values). Stage 17c reads it in place of the objects | core |
+| `scrna/doublets`, `umap`, `cellranger`, `processing` | Doublet calls, UMAP coordinates, Cell Ranger metrics, per-cell alignment QC and filter summaries | core |
+| `de/pooled20` | The 42 pooled DE tables: for each knockdown, 24 time windows and bulk | core |
+| `de/pooled20_runs` | The 21 run records of the pooled DE (cells, seeds, row counts) | core |
+| `cnr` | The CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables, library metadata, FastQC reports, promoter windows and the AP2XII-8 peak file | core |
+| `grid5` | The parameter grid (630 networks): score tables and the network files of 76 networks | core |
+| `fronts` | `front_rea.txt`: the 61 networks of the Pareto front | core |
+| `consensus` | The consensus networks at 33%, 50% and 67% support. The 50% network is the network of the paper | core |
+| `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors) and `genes.tsv.gz` (gene annotation) | core |
+| `reference` | The published workbooks (`.xlsx`) of the 12 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The Fig 3C data and the stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
+| `sra` | Table of the SRA accessions | core |
+
+### Open the data
+
+In Python (`uv run python`):
+
+```python
+import anndata as ad
+import pandas as pd
+
+# Filtered scRNA-seq object (counts in adata.layers["counts"])
+adata = ad.read_h5ad("data/scrna/h5ad/AP2XII-8_RH.KD.2h.filtered10.h5ad")
+
+# Pooled DE table. The file starts with lines that begin with "#"
+de = pd.read_csv("data/de/pooled20/AP2XII-8_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz", comment="#")
 ```
 
-Add `--quick` to compare only the file sizes.
+In R:
+
+```r
+de <- read.csv("data/de/pooled20/AP2XII-8_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz", comment.char = "#")
+```
+
+The DE tables start with a preamble of `#` lines. Use `comment="#"` in pandas and `comment.char="#"` in R. The TSV files that the stages write have the same form: the text of the `Info` sheet is in `#` lines above the table. Read them with `pd.read_csv(path, sep="\t", comment="#")` or `read.delim(path, comment.char="#")`.
 
 ## Run
 
-1. Install the environment:
+Requirements:
+
+- Linux or macOS.
+- [uv](https://docs.astral.sh/uv/). It installs Python 3.14 and the packages.
+- For stages 05 and 18b only: R with the Bioconductor packages limma and edgeR. In R, run:
+
+  ```r
+  install.packages("BiocManager")
+  BiocManager::install(c("limma", "edgeR"))
+  ```
+
+  The stages call `Rscript` from your `PATH`. To use another executable, set `RSCRIPT`.
+
+Steps:
+
+1. Install the environment: `uv sync`.
+2. [Get the data](#get-the-data).
+3. Run a stage and then its check. For example, for stage 11:
 
    ```bash
-   uv sync
-   ```
-
-   Stages 05 and 18b also need R with the packages limma and edgeR. See `stages/05_pooled_de/README.md`.
-
-2. Get the inputs (see above). Then run a stage and compare its outputs with the references:
-
-   ```bash
-   uv run python stages/05_pooled_de/run.py
-   uv run python stages/05_pooled_de/verify.py
    uv run python stages/11_pareto_front/run.py
    uv run python stages/11_pareto_front/verify.py
-   uv run python stages/17a_tables_bundled/run.py
-   uv run python stages/17a_tables_bundled/verify.py
-   uv run python stages/17b_tables_cutrun/run.py
-   uv run python stages/17b_tables_cutrun/verify.py
-   uv run python stages/17c_tables_scrna/run.py
-   uv run python stages/17c_tables_scrna/verify.py
-   uv run python stages/18a_seminar_grn_caches/run.py
-   uv run python stages/18a_seminar_grn_caches/verify.py
-   uv run python stages/18b_de_perseed_ap2xii8/run.py
-   uv run python stages/18b_de_perseed_ap2xii8/verify.py
    ```
 
-   Stage 18a reads an output of stage 11. Run stage 11 first. Stage 05 takes about 70 minutes. To run only one factor, add `--quick` to both commands of stage 05.
+   The check prints `PASS` on its last line when the results match the published values. The results are in `outputs/<folder>/`.
 
-3. Run the tests:
+To run every stage that needs only the core part (about 10 minutes):
 
-   ```bash
-   uv run python -m unittest discover -s tests
-   ```
+```bash
+for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches; do
+  uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
+done
+```
 
-   The tests of the input tool also run with `python3` alone. The test of a stage runs the stage and its verification. It is skipped when the inputs of the stage are not in `data/`. The tests of stages 05 and 18b are also skipped when R with limma and edgeR is not found. Each takes about 4 minutes. The test of stage 05 runs one factor. Set `TGRN_TEST_FULL=1` to run all 21 factors. The test of stage 17c takes about 4 minutes.
+Stage 18a reads a result of stage 11, so run stage 11 first. The stages do not depend on each other otherwise.
 
-Each stage writes its results to `outputs/NN_name/`. Stages 05 (pooled DE of the 21 knockdowns), 11 (Pareto front), 17a (five supplementary tables from the bundled files), 17b (three CUT&RUN library tables), 17c (three scRNA-seq QC tables), 18a (network caches of SM6 and SM7) and 18b (per-seed DE of AP2XII-8 for SM5) are ready. The file `stages/README.md` lists all stages and the plan for each one.
+Resources:
 
-## Layout
+- Disk: 1.26 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
+- Memory: about 2.4 GB at most (stage 18a). A laptop with 8 GB is enough.
+- Time: about 10 minutes for the stages without R. Stages 05 and 18b add about 75 minutes together.
 
-| Path | Contents |
+Folders:
+
+| Folder | Contents |
 |---|---|
-| `README.md` | This file |
-| `pyproject.toml`, `.python-version` | The uv environment for the full repository |
-| `.env.example` | Template for `.env` (the base URL of the bundles) |
-| `scripts/inputs.py` | The input tool (`id`, `check`, `deploy`, `link`, `pack`, `manifest`) |
-| `LICENSE` | The license of the code (GPL-3.0-or-later) |
-| `data/INPUTS_MANIFEST.<part>.tsv` | Path, size and sha256 of each input of a part (`core`, `scrna`) |
-| `data/PROVENANCE.example.tsv` | Example of the local provenance table |
-| `data/` | The inputs. Git ignores all files except the two above |
+| `stages/` | One folder per stage, with `run.py`, `verify.py` and a `README.md` |
+| `data/` | The data from the bundles |
+| `outputs/` | Results of the stages |
 | `src/tgrn_paper/` | Code that more than one stage uses |
-| `stages/` | One folder for each stage, with `run.py`, `verify.py` and a `README.md` |
-| `outputs/` | Results of the stages. Git ignores this folder |
-| `tests/` | Tests |
-| `docs/INPUTS.md` | How maintainers make the manifests and the bundles |
-| `bundles/` | Local input bundles. Git ignores this folder |
+
+## Tests
+
+```bash
+uv run python -m unittest discover -s tests
+```
+
+The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
+
+## Raw data and related resources
+
+- BioProject [PRJNA1573244](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1573244) holds the new sequencing data of the paper. `data/sra/sra_accessions_PRJNA1573244.tsv` lists the library names and accessions.
+- BioProject [PRJNA1002574](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1002574) holds data that were published before: the AP2XII-8 scRNA-seq run SRR25532658 and the IgG CUT&RUN control SRR25532654.
+- Processed data bundles: the Zenodo record (see [Get the data](#get-the-data)).
+- Full analysis from the earliest inputs: the repository `tgrn-full-code` (planned).
+
+## Cite and license
+
+Citation: to be added.
+
+The code is licensed under GPL-3.0-or-later (see `LICENSE`). The file `src/tgrn_paper/NOTICE` gives the origin and the license of code that comes from other projects.
+
+Data availability: the processed data are in the Zenodo bundles (see [Get the data](#get-the-data)). The raw sequencing data are in the BioProjects above.
+
+## For maintainers
+
+Input bundles, manifests, releases and the roadmap are in [docs/MAINTAINERS.md](docs/MAINTAINERS.md). Notes on each stage are in `stages/<folder>/NOTES.md`.

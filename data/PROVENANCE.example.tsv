@@ -230,7 +230,7 @@ data/reference/pooled_de_files.xlsx	core	/path/to/supp_tables_2026-12-05/pooled_
 data/reference/de_summary.xlsx	core	/path/to/supp_tables/de_summary.xlsx	reference: de_summary workbook as published (bioRxiv)
 data/reference/consensus_edges.xlsx	core	/path/to/supp_tables/consensus_edges.xlsx	reference: consensus_edges workbook as published (bioRxiv)
 data/reference/binding_response.xlsx	core	/path/to/supp_tables/binding_response.xlsx	reference: binding_response workbook as published (bioRxiv)
-data/sra/sra_accessions_PRJNA1573244.tsv	core	/path/to/supp_tables/sra_accessions_PRJNA1573244.tsv	SRA accessions of BioProject PRJNA1573244 (library_ID, SRR, BioSample)
+data/sra/sra_accessions_PRJNA1573244.tsv	core	/path/to/tgrn-paper-code/data/sra/sra_accessions_PRJNA1573244.tsv	SRA accessions of BioProject PRJNA1573244 (library_ID, SRR, BioSample); a cleaned copy of the deposit accession list (reader-facing # preamble, data rows unchanged) kept in data/
 data/cnr/TSS_1000bpUp_1000bpDown.bed	core	/path/to/cnr/TSS_1000bpUp_1000bpDown.bed	TSS -1 kb to +1 kb promoter windows (8,178 chromosomal genes)
 data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.025_fe1.0_all_peak_calling_qc.csv	core	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.025_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.025
 data/cnr/qc/macs2_peaks_2026-08-11_nodups_q0.05_fe1.0_all_peak_calling_qc.csv	core	/path/to/cnr/input_folder/macs2_peaks_2026-08-11_nodups_q0.05_fe1.0_all_peak_calling_qc.csv	CUT&RUN peak-calling QC of all library pairs, q 0.05

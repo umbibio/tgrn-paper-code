@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage the input files in data/ (see README.md and docs/INPUTS.md).
+"""Manage the input files in data/ (see README.md and docs/MAINTAINERS.md).
 
 The inputs come in parts. Each part has its own manifest and its own bundle:
 
