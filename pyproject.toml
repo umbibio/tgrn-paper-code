@@ -3,6 +3,8 @@ name = "tgrn-paper-code"
 version = "0.1.0"
 description = "Rebuilds the outputs of the tgrn paper from its input bundle."
 readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "src/tgrn_paper/NOTICE", "src/tgrn_paper/de/LICENSE-sclab"]
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "anndata>=0.13.4",

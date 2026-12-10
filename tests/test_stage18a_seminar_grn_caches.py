@@ -6,24 +6,24 @@ It runs stage 11 first, because stage 18a reads its front flags.
 """
 from __future__ import annotations
 
-import csv
 import importlib.util
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
+from stage_inputs import manifest_inputs, skip_reason
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGES = ROOT / "stages"
 PREFIXES = ("data/grid5/", "data/fronts/", "data/consensus/", "data/cnr/", "data/common/", "data/de/pooled20/",
             "data/reference/seminar/grn_")
-with open(ROOT / "data/INPUTS_MANIFEST.tsv", newline="") as f:
-    INPUTS = [r["path"] for r in csv.DictReader(f, delimiter="\t") if r["path"].startswith(PREFIXES)]
-MISSING = [p for p in INPUTS if not (ROOT / p).is_file()]
+INPUTS = manifest_inputs(PREFIXES)
+SKIP = skip_reason(INPUTS)
 NO_ENV = [m for m in ("pandas", "scipy", "xlsxwriter") if importlib.util.find_spec(m) is None]
 
 
-@unittest.skipIf(MISSING, f"{len(MISSING)} input(s) not in data/, first: {MISSING[:1]}")
+@unittest.skipIf(SKIP, SKIP)
 @unittest.skipIf(NO_ENV, f"not in the uv environment (missing {', '.join(NO_ENV)})")
 class Stage18aTest(unittest.TestCase):
     def test_outputs_match_references(self):

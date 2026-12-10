@@ -1,8 +1,8 @@
-# Inputs stay out of git. Only the manifest and the example provenance table are tracked.
+# Inputs stay out of git. Only the manifests of the parts and the example provenance table are tracked.
 data/*
-!data/INPUTS_MANIFEST.tsv
+!data/INPUTS_MANIFEST.*.tsv
 !data/PROVENANCE.example.tsv
-# Input bundles (tgrn-paper-code-data-<id>.tar.gz)
+# Input bundles (tgrn-paper-code-data-<part>-<id>.tar.gz)
 bundles/
 # Stage outputs
 outputs/

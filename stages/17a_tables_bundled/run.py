@@ -8,8 +8,10 @@ Writes outputs/17a_tables_bundled/<key>.xlsx and one TSV for each data sheet:
   consensus_edges   the edges of the front_rea consensus network (support >= 31 of 61), and a summary
   binding_response  overlap of the CUT&RUN targets of each factor with the DEGs of each knockdown
 
-Reads data/de/pooled20/, data/cnr/, data/consensus/front_rea__cons50/, data/sra/ and the
-<stem>.run.json files of stage 05 (outputs/05_pooled_de/). The Info text comes from text/.
+Reads data/de/pooled20/, data/de/pooled20_runs/, data/cnr/, data/consensus/front_rea__cons50/ and
+data/sra/. The Info text comes from text/. data/de/pooled20_runs/ holds the <stem>.run.json records of
+stage 05, so this stage does not need a run of stage 05. verify.py checks that the records of a new run
+of stage 05 (outputs/05_pooled_de/) agree with them in the fields that this stage uses.
 
 Run: uv run python stages/17a_tables_bundled/run.py [--key KEY ...]
 """
@@ -34,6 +36,7 @@ TEXT = Path(__file__).resolve().parent / "text"
 OUT = ROOT / "outputs" / "17a_tables_bundled"
 STAGE05 = ROOT / "outputs" / "05_pooled_de"
 POOLED = DATA / "de" / "pooled20"
+RUNS = DATA / "de" / "pooled20_runs"
 VERSION = "nodupsPureCCA"
 CNR = DATA / "cnr" / "network_CnR_2026-08-11_nodups_q0.075_fe1.0.csv.gz"
 TSS = DATA / "cnr" / "TSS_1000bpUp_1000bpDown.bed"
@@ -101,11 +104,16 @@ def pooled(library: str, kind: str, columns: list[str]) -> pd.DataFrame:
     return pd.read_csv(POOLED / f"{stem(library)}.de_pooled_{kind}.csv.gz", comment="#", usecols=columns)
 
 
-def run_record(library: str) -> dict:
-    path = STAGE05 / f"{stem(library)}.run.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"{path.relative_to(ROOT)} is missing: run stage 05 first")
-    return json.loads(path.read_text())
+def run_record(library: str, folder: Path = RUNS) -> dict:
+    """The run record of stage 05 of one library: the bundled copy, or the one in another folder."""
+    return json.loads((folder / f"{stem(library)}.run.json").read_text())
+
+
+def record_fields(r: dict) -> dict:
+    """The fields of a run record that this stage uses."""
+    return {"m": r["m"], "seeds": sorted({int(s) for fits in r["per_seed_fit"].values() for s in fits}),
+            "audits": {c: (a["m_min"], a["m_expected"]) for c, a in r["audits"].items()},
+            **{k: r[k] for k in ("n_cells_wt", "n_cells_kd", "rows_time", "rows_bulk")}}
 
 
 def window(contrast: str) -> dict:

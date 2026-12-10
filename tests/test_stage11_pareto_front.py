@@ -11,15 +11,17 @@ import sys
 import unittest
 from pathlib import Path
 
+from stage_inputs import skip_reason
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "stages" / "11_pareto_front"
 INPUTS = ["data/grid5/scores.tsv", "data/grid5/scores_grid.tsv", "data/fronts/front_rea.txt",
           "data/reference/rea_pareto_front.xlsx", "data/reference/fig3_scores.csv"]
-MISSING = [p for p in INPUTS if not (ROOT / p).is_file()]
+SKIP = skip_reason(INPUTS)
 NO_ENV = [m for m in ("pandas", "openpyxl", "xlsxwriter") if importlib.util.find_spec(m) is None]
 
 
-@unittest.skipIf(MISSING, f"inputs not in data/: {', '.join(MISSING)}")
+@unittest.skipIf(SKIP, SKIP)
 @unittest.skipIf(NO_ENV, f"not in the uv environment (missing {', '.join(NO_ENV)})")
 class Stage11Test(unittest.TestCase):
     def test_outputs_match_references(self):

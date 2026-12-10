@@ -11,7 +11,8 @@ attaches the expression statistics of the two arms and writes the two delivered 
 <stem> is "<sample>.filtered10.annotations.nodupsPureCCA". The tables have the columns, the row
 order and the "#" preamble of the delivered tables. Only the code line of the preamble is new.
 
-Reads data/scrna/ and data/INPUTS_MANIFEST.tsv. Writes outputs/05_pooled_de/.
+Reads data/scrna/ and the input manifests data/INPUTS_MANIFEST.<part>.tsv. Writes outputs/05_pooled_de/.
+The filtered objects data/scrna/h5ad/ are in the optional scrna bundle.
 Needs R with limma and edgeR. Set RSCRIPT to choose the Rscript executable.
 
 Run: uv run python stages/05_pooled_de/run.py [--factor NAME ...] [--quick] [--skip-existing]
@@ -85,8 +86,20 @@ def select(names: list[str] | None, quick: bool) -> list[str]:
 
 
 def manifest_sha() -> dict[str, str]:
-    with open(DATA / "INPUTS_MANIFEST.tsv", newline="") as f:
-        return {Path(r["path"]).name: r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
+    """The sha256 of each input by file name, from the manifests of all parts."""
+    out: dict[str, str] = {}
+    for manifest in sorted(DATA.glob("INPUTS_MANIFEST.*.tsv")):
+        with open(manifest, newline="") as f:
+            out |= {Path(r["path"]).name: r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
+    return out
+
+
+def need_scrna(samples: list[str]) -> None:
+    """Stop with a clear message when the filtered objects (scrna bundle) are not in data/."""
+    missing = [h5ad(s).name for s in [R.REFERENCE_SAMPLE, *samples] if not h5ad(s).is_file()]
+    if missing:
+        raise SystemExit(f"stage 05 needs the scrna bundle: {len(missing)} filtered object(s) not in "
+                         f"data/scrna/h5ad/, first: {missing[0]}. Deploy it: python3 scripts/inputs.py deploy scrna")
 
 
 def carried(stats: pd.DataFrame, cell: str) -> pd.DataFrame:
@@ -194,6 +207,7 @@ def main() -> None:
                 and all((OUT / table_name(s, k)).is_file() for k in KINDS)]
         samples = [s for s in samples if s not in done]
         print(f"skip {len(done)} complete factor(s)", flush=True)
+    need_scrna(samples)
     t0 = time.time()
     sha = manifest_sha()
     reference = R.load_dataset(h5ad(R.REFERENCE_SAMPLE), annotations(R.REFERENCE_SAMPLE))

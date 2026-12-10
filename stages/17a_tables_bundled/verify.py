@@ -5,6 +5,10 @@ order, and in every sheet (Info included) the same cells, cell by cell. Each TSV
 cell with its sheet of the reference workbook. Numbers must agree to a relative difference of 1e-12.
 Strings must be identical. The script also reports which workbooks are identical byte for byte.
 
+run.py reads the run records of stage 05 from data/de/pooled20_runs/. When outputs/05_pooled_de/ has
+run records of a new run of stage 05, the script also checks that each of them agrees with its bundled
+copy in the fields that run.py uses (seeds, partitions, variant, cell numbers, row numbers).
+
 Run: uv run python stages/17a_tables_bundled/verify.py [--key KEY ...]
 """
 from __future__ import annotations
@@ -12,6 +16,7 @@ from __future__ import annotations
 import argparse
 import csv
 import filecmp
+import importlib.util
 import itertools
 import math
 import sys
@@ -20,6 +25,11 @@ from pathlib import Path
 import openpyxl
 
 from tgrn_paper.supp_table import Sheet, tsv_names
+
+STAGE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("stage17a_run", STAGE / "run.py")
+run = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(run)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs" / "17a_tables_bundled"
@@ -105,6 +115,28 @@ def verify_key(key: str) -> tuple[list[str], list[str]]:
     return bad, notes
 
 
+def check_stage05_records() -> tuple[list[str], list[str]]:
+    """The run records of a new run of stage 05 must agree with the bundled records in the fields that
+    run.py uses. Records that are only in data/de/pooled20_runs/ are not a problem (stage 05 --quick)."""
+    found = sorted(run.STAGE05.glob(f"*.{run.VERSION}.run.json")) if run.STAGE05.is_dir() else []
+    where = f"{run.STAGE05.relative_to(ROOT)}/"
+    if not found:
+        return [], [f"no run records of stage 05 in {where}: nothing to compare with {run.RUNS.relative_to(ROOT)}/"]
+    bad = []
+    for path in found:
+        lib = path.name.split(".filtered10.")[0]
+        if not (run.RUNS / path.name).is_file():
+            bad.append(f"stage 05 record {path.name}: not in {run.RUNS.relative_to(ROOT)}/")
+            continue
+        new, bundled = run.record_fields(run.run_record(lib, run.STAGE05)), run.record_fields(run.run_record(lib))
+        diff = [k for k in bundled if new[k] != bundled[k]]
+        if diff:
+            bad.append(f"stage 05 record {lib}: {', '.join(diff)} differ from {run.RUNS.relative_to(ROOT)}/")
+    notes = [f"{len(found) - len(bad)} of {len(found)} run records of stage 05 in {where} agree with "
+             f"{run.RUNS.relative_to(ROOT)}/ in the fields that run.py uses"]
+    return bad, notes
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--key", action="append", choices=KEYS, help="verify only this table (repeatable)")
@@ -116,6 +148,11 @@ def main() -> int:
         print(f"{key}: {'match' if not b else f'{len(b)} difference line(s)'}")
         for line in notes + b:
             print(f"  {line}")
+    b, notes = check_stage05_records()
+    bad += b
+    print(f"stage 05 run records: {'agree' if not b else f'{len(b)} difference line(s)'}")
+    for line in notes + b:
+        print(f"  {line}")
     if bad:
         print(f"FAIL: {len(bad)} difference line(s)")
         return 1

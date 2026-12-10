@@ -6,9 +6,13 @@ Writes outputs/17c_tables_scrna/<key>.xlsx and one TSV for each data sheet:
   scrna_filter_parameters  one row per library: filter parameters, cell numbers and the status of the re-run
   per_cell_tables          Summary (one row per library) and Per cell (249,877 cells with q > 0.9)
 
-Reads data/scrna/ (filtered objects, doublet calls, annotations, UMAP coordinates, Cell Ranger metrics,
-BAM-QC tables, raw matrix headers, processing summaries, re-run tables), data/common/factors.csv and
-data/sra/. The hand decisions come from decisions/ and the Info text from text/.
+Reads data/scrna/ (the extract of the filtered objects, doublet calls, annotations, UMAP coordinates,
+Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing summaries, re-run tables),
+data/common/factors.csv and data/sra/. The hand decisions come from decisions/ and the Info text from text/.
+
+The extract (data/scrna/h5ad_extract/, core bundle) holds the obs columns and the gene counts that the
+stage needs from the 22 filtered objects. extract_h5ad.py writes it. When a filtered object is in
+data/scrna/h5ad/ (scrna bundle), the stage reads it and checks that the extract agrees with it exactly.
 
 Run: uv run python stages/17c_tables_scrna/run.py [--key KEY ...]
 """
@@ -17,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime
+import hashlib
 from pathlib import Path
 
 import h5py
@@ -33,6 +38,16 @@ OUT = ROOT / "outputs" / "17c_tables_scrna"
 SCRNA = ROOT / "data" / "scrna"
 PROC = SCRNA / "processing"
 VALID = PROC / "validation"
+EXTRACT = SCRNA / "h5ad_extract"
+OBS_EXTRACT = EXTRACT / "filtered10_obs.tsv.gz"
+LIB_EXTRACT = EXTRACT / "filtered10_libraries.tsv"
+#: The obs columns of the filtered objects that the stage uses.
+OBS_FIELDS = ["qc_score", "qc_lvl", "total_counts", "n_genes_by_counts", "n_reads"]
+OBS_DTYPES = {"library": str, "barcode": str, "qc_score": np.float64, "qc_lvl": str, "total_counts": np.int64,
+              "n_genes_by_counts": np.int64, "n_reads": np.int64}
+#: The values of each library that need the counts layer, and the time filter that they used.
+LIB_FIELDS = ["n_cells", "n_genes", "cells_time_filtered", "time_filtered_sha256", "genes_detected_qc_gt_0.9",
+              "genes_detected_time_filtered"]
 FACTORS = ROOT / "data" / "common" / "factors.csv"
 SRA = ROOT / "data" / "sra" / "sra_accessions_PRJNA1573244.tsv"
 KEYS = ["scrna_qc_summary", "scrna_filter_parameters", "per_cell_tables"]
@@ -163,10 +178,19 @@ def h5_metadata() -> dict[str, dict]:
             if r["kind"] == "h5_raw"}
 
 
-# ---------------------------------------------------------------- per library
+def read_shared() -> pd.DataFrame:
+    return pd.read_csv(SCRNA / "umap" / "shared_umap_cells.csv.gz", index_col=0,
+                       usecols=["cell", "dataset", "cc_phase", "UMAP1", "UMAP2"])
+
+
+# ---------------------------------------------------------------- filtered objects and their extract
+def h5ad_path(lib: str) -> Path:
+    return SCRNA / "h5ad" / f"{lib}.filtered10.h5ad"
+
+
 def read_h5ad(lib: str) -> tuple[pd.DataFrame, dict]:
     """obs columns of the filtered object, and the counts layer (CSC: cells x genes) as arrays."""
-    with h5py.File(SCRNA / "h5ad" / f"{lib}.filtered10.h5ad", "r") as f:
+    with h5py.File(h5ad_path(lib), "r") as f:
         o = f["obs"]
         lvl = o["qc_lvl"]
         cats = [c.decode() if isinstance(c, bytes) else c for c in lvl["categories"][:]]
@@ -200,6 +224,56 @@ def genes_detected(counts: dict, cells: np.ndarray) -> int:
     nz = counts["data"] > 0
     gene = np.repeat(np.arange(counts["shape"][1]), np.diff(counts["indptr"]))
     return int(np.unique(gene[nz & cells[counts["indices"]]]).size)
+
+
+def time_filter(df: pd.DataFrame) -> dict:
+    """The number of cells that pass the time filter, and a hash of their barcodes."""
+    net = df["used_in_networks"].to_numpy()
+    sha = hashlib.sha256("\n".join(df.loc[net, "barcode"]).encode()).hexdigest()[:16]
+    return {"cells_time_filtered": int(net.sum()), "time_filtered_sha256": sha}
+
+
+def h5ad_values(counts: dict, df: pd.DataFrame) -> dict:
+    """The values of one library that need the counts layer (LIB_FIELDS). df is the frame of per_cell."""
+    net = df["used_in_networks"].to_numpy()
+    return {"n_cells": int(counts["shape"][0]), "n_genes": int(counts["shape"][1]), **time_filter(df),
+            "genes_detected_qc_gt_0.9": genes_detected(counts, np.ones(len(df), dtype=bool)),
+            "genes_detected_time_filtered": genes_detected(counts, net)}
+
+
+def read_obs_extract() -> dict[str, pd.DataFrame]:
+    """library -> obs columns (OBS_FIELDS) of its filtered object, from the extract."""
+    d = pd.read_csv(OBS_EXTRACT, sep="\t", dtype=OBS_DTYPES, float_precision="round_trip", keep_default_na=False)
+    return {lib: g.drop(columns="library").set_index("barcode")[OBS_FIELDS] for lib, g in d.groupby("library", sort=False)}
+
+
+def read_lib_extract() -> dict[str, dict]:
+    """library -> LIB_FIELDS, from the extract."""
+    out = {}
+    for r in read_tsv(LIB_EXTRACT):
+        out[r["library"]] = {k: r[k] if k == "time_filtered_sha256" else int(r[k]) for k in LIB_FIELDS}
+    return out
+
+
+def same_obs(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    """True if the two obs frames have the same barcodes in the same order and the same values."""
+    return (list(a.index) == list(b.index)
+            and np.array_equal(a["qc_score"].to_numpy(np.float64), b["qc_score"].to_numpy(np.float64))
+            and list(a["qc_lvl"]) == list(b["qc_lvl"])
+            and all(np.array_equal(a[c].to_numpy(np.float64), b[c].to_numpy(np.float64))
+                    for c in ("total_counts", "n_genes_by_counts", "n_reads")))
+
+
+def check_extract(name: str, obs: pd.DataFrame, df: pd.DataFrame, values: dict) -> None:
+    """The extract of one library must agree exactly with its filtered object (scrna bundle)."""
+    obs_h5, counts = read_h5ad(name)
+    check_counts(name, obs_h5, counts)
+    if not same_obs(obs_h5[OBS_FIELDS], obs):
+        raise ValueError(f"{name}: {OBS_EXTRACT.name} differs from the filtered object. Run extract_h5ad.py")
+    got = h5ad_values(counts, df)
+    if got != values:
+        raise ValueError(f"{name}: {LIB_EXTRACT.name} differs from the filtered object: {values} in place of "
+                         f"{got}. Run extract_h5ad.py")
 
 
 def per_cell(lib: dict, obs: pd.DataFrame, shared: pd.DataFrame) -> pd.DataFrame:
@@ -298,15 +372,23 @@ def library_rows(libs: Libraries, need_cells: bool) -> tuple[list[dict], list[pd
     filt = by_sample(PROC / "filter10_summary.tsv")
     stage = pd.read_csv(VALID / "stage_counts.tsv", sep="\t")
     hand = {r["library"]: r for r in read_tsv(DECISIONS / "filter_parameters.tsv")}
-    shared = pd.read_csv(SCRNA / "umap" / "shared_umap_cells.csv.gz", index_col=0,
-                         usecols=["cell", "dataset", "cc_phase", "UMAP1", "UMAP2"])
-    rows, cells = [], []
+    shared = read_shared()
+    obs_extract, lib_extract = read_obs_extract(), read_lib_extract()
+    if set(obs_extract) != set(libs.names) or set(lib_extract) != set(libs.names):
+        raise ValueError(f"the libraries of {EXTRACT.name}/ are not the 22 libraries of libraries.tsv")
+    rows, cells, checked = [], [], 0
     for lib in libs:
         name = lib["library"]
         print(f"  {name}", flush=True)
-        obs, counts = read_h5ad(name)
-        check_counts(name, obs, counts)
+        obs = obs_extract[name]
         df = per_cell(lib, obs, shared)
+        values = lib_extract[name]
+        if values["n_cells"] != len(df) or any(values[k] != v for k, v in time_filter(df).items()):
+            raise ValueError(f"{name}: the cells or the time filter differ from those of {LIB_EXTRACT.name}. "
+                             f"Run extract_h5ad.py")
+        if h5ad_path(name).is_file():
+            check_extract(name, obs, df, values)
+            checked += 1
         p, f, h, m = prefilter.loc[name], filt.loc[name], hand[name], meta[name]
 
         # hand-read filter parameters: they must be the values of the prefilter summary
@@ -345,16 +427,20 @@ def library_rows(libs: Libraries, need_cells: bool) -> tuple[list[dict], list[pd
             n_annotated_singlets=int(df["time"].notna().sum()),
             cells_in_shared_space=int((df["shared_space_status"] == "in_shared_space").sum()),
             **{"median_umi_qc_gt_0.9": float(tc.median()), "median_genes_qc_gt_0.9": float(ng.median()),
-               "genes_detected_qc_gt_0.9": genes_detected(counts, np.ones(n, dtype=bool))},
+               "genes_detected_qc_gt_0.9": values["genes_detected_qc_gt_0.9"]},
             median_umi_time_filtered=float(tc[net].median()), median_genes_time_filtered=float(ng[net].median()),
-            genes_detected_time_filtered=genes_detected(counts, net),
+            genes_detected_time_filtered=values["genes_detected_time_filtered"],
             mismatch_cap=texts["mismatch_cap"], density_features=texts["density_features"],
             component_kept=texts["component_kept"], rerun_status=status, rerun_detail=detail,
             **bam_qc(lib, obs), **cr)
         rows.append(row)
         if need_cells:
             cells.append(df)
-        del obs, counts
+    if checked:
+        print(f"the extract agrees exactly with {checked} of {len(rows)} filtered objects", flush=True)
+    else:
+        print("the filtered objects (scrna bundle) are not in data/: the extract is not checked against them",
+              flush=True)
     return rows, cells
 
 
