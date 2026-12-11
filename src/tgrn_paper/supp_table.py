@@ -62,6 +62,9 @@ class InfoStyle:
     #: Number format of the row numbers in the sheet rows of Info, for example "#,##0"
     #: (annotator_calls). None: the format of the other cells.
     rows_format: str | None = None
+    #: Height of the title row. The title is then merged across columns A to C, bold, aligned to the
+    #: top and wraps (pf_stage_markers). None: the title is in A1 only, in a row of default height.
+    title_height: float | None = None
 
 
 def read_info(path: Path) -> list[list]:
@@ -161,6 +164,8 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
         else:
             head = wb.add_format({"bold": True, "valign": "top"})
         title = bold if style.header == "wrap" else head
+        if style.title_height is not None:
+            title = wb.add_format({"bold": True, "valign": "top", "text_wrap": True})
         top = wb.add_format({"valign": "top"})
         wrap = wb.add_format({"valign": "top", "text_wrap": True})
         rows_fmt = None
@@ -171,6 +176,12 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
             info_ws.set_column(j, j, w, wrap if j == 2 else (None if style.plain_name_columns else top))
         for i, row in enumerate(info):
             a, b, _ = row
+            if i == 0 and style.title_height is not None:
+                if row[1:] != [None, None]:
+                    raise ValueError("a merged title must be in column A only")
+                info_ws.set_row(0, style.title_height)
+                info_ws.merge_range(0, 0, 0, 2, a, title)
+                continue
             if i == 0:
                 fmts = [title] * 3
             elif a == "Sheet" or (a == "Notes" and row[1:] == [None, None]):
@@ -193,13 +204,17 @@ def write_xlsx(path: Path, info: list[list], sheets: list[Sheet], created: datet
 
 
 def tsv_value(v) -> str:
-    """A cell as text: empty for a missing value, whole numbers without a decimal point."""
+    """A cell as text: empty for a missing value, whole numbers without a decimal point. A text with a
+    double quote, a tab or a line break is quoted as the csv module quotes it (software_versions)."""
     v = _plain(v)
     if _empty(v):
         return ""
     if isinstance(v, float):
         return str(int(v)) if v.is_integer() else repr(v)
-    return str(v)
+    s = str(v)
+    if any(c in s for c in '"\t\n\r'):
+        return '"' + s.replace('"', '""') + '"'
+    return s
 
 
 def tsv_names(key: str, sheets: list[Sheet]) -> list[str]:

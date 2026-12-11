@@ -1,0 +1,3 @@
+library_ID	lab_name	basis
+AAF1-V5_IgG_CnR	AAF1-V5-IgG1	Lab name of the tag-matched IgG1 control (also in stages/17b_tables_cutrun/decisions/library_names.tsv). It is in no data row of the other tables
+AP2XI-5-Ty_IgG_CnR	AP2XI5-Ty-IgG1	Lab name of the tag-matched IgG1 control (also in stages/17b_tables_cutrun/decisions/library_names.tsv). It is in no data row of the other tables

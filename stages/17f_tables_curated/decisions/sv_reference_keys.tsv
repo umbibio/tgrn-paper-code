@@ -1,0 +1,28 @@
+key	match	published	basis
+pmid:	prefix	PMID {}	Author decision 2026-10-28: a citation is written as a plain PMID or DOI
+doi:	prefix	DOI {}	Author decision 2026-10-28: a citation is written as a plain PMID or DOI
+arxiv:	prefix	DOI 10.48550/arXiv.{}	An arXiv key is written as its arXiv DOI (DataCite)
+cellranger_atac_software	key	https://www.10xgenomics.com/support/software/cell-ranger-atac	Software URL (no PMID or DOI)
+pysam_github	key	PMID 33590861	Author decision 2026-10-28: the SAMtools and BCFtools paper only (Danecek et al. 2021)
+sclab_github	key	DOI 10.5281/zenodo.23739926	Author statement 2026-10-28: the DOI of sclab 0.4.2
+pedregosa2011	key	https://jmlr.org/papers/v12/pedregosa11a.html	JMLR paper (no PMID, no DOI)
+igraph2006	key	https://igraph.org	Software URL (the 2006 citation has no PMID or DOI)
+pynndescent_github	key	https://github.com/lmcinnes/pynndescent	Software URL (no citation request)
+rpy2_github	key	https://github.com/rpy2/rpy2	Software URL (no citation guidance)
+anndata2ri_github	key	DOI 10.5281/zenodo.3673035	Author decision 2026-10-28: the Zenodo DOI of anndata2ri v1.0.2
+scuttle_bioconductor	key	DOI 10.18129/B9.bioc.scuttle	Bioconductor package DOI
+biocparallel_bioconductor	key	DOI 10.18129/B9.bioc.BiocParallel	Bioconductor package DOI
+biocneighbors_bioconductor	key	DOI 10.18129/B9.bioc.BiocNeighbors	Bioconductor package DOI
+biostrings_bioconductor	key	DOI 10.18129/B9.bioc.Biostrings	Bioconductor package DOI
+seuratobject_cran	key	DOI 10.32614/CRAN.package.SeuratObject	CRAN package DOI
+matrix_cran	key	DOI 10.32614/CRAN.package.Matrix	CRAN package DOI
+hdf5r_cran	key	DOI 10.32614/CRAN.package.hdf5r	CRAN package DOI
+cowplot_cran	key	DOI 10.32614/CRAN.package.cowplot	CRAN package DOI
+rutils_cran	key	DOI 10.32614/CRAN.package.R.utils	CRAN package DOI
+rcoreteam2024	key	DOI 10.32614/R.manuals	Author decision 2026-10-28: the DOI of the R CITATION file (not tied to a release)
+andrews2010	key	https://www.bioinformatics.babraham.ac.uk/projects/fastqc/	Software URL (no citation text)
+picard2019	key	https://broadinstitute.github.io/picard/	Software URL (the Picard citation of the README)
+tange2011	key	DOI 10.5281/zenodo.14550073	The citation that GNU parallel 20241222 prints (Zenodo)
+pyarrow_arrow	key	https://arrow.apache.org/docs/python/	Software URL (no citation guidance)
+plotly_github	key	DOI 10.5281/zenodo.14366348	Author decision 2026-10-28: the Zenodo concept DOI of plotly.py
+kaleido_github	key	https://github.com/plotly/kaleido	Software URL (no citation guidance)

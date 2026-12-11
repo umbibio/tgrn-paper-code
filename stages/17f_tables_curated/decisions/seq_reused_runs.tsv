@@ -1,0 +1,3 @@
+srr	bioproject	lab_name	assay	organism	line	condition	target	basis
+SRR25532658	PRJNA1002574	AP2XII-8_RH.KD.2h	scRNA-seq	T. gondii	AP2XII-8 KD line	2 h IAA		Published run of BioProject PRJNA1002574, reused (not deposited again)
+SRR25532654	PRJNA1002574	IgG_CnR	CUT&RUN	T. gondii	RH parental	untreated	IgG1 isotype control	Published run of BioProject PRJNA1002574, reused. The control of all 21 network pairs

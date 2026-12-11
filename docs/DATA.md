@@ -74,6 +74,15 @@ The folder `annotation/` holds outputs of the Functional Annotator (FA) of the p
 
 `params.json` of each run gives the settings. `foundation/ontology_closure.parquet` lists the GO ancestors of each GO term. Read it with `pandas.read_parquet(path)`.
 
+## Curated inputs
+
+The folder `curated/` holds two fixed inputs of stage 17f. This repository has no upstream analysis for them.
+
+| File | Contents |
+|---|---|
+| `software_versions.current.tsv` | The software table of the manuscript: Environment and steps, Tool, Version and Reference. A blank first cell continues the group above. The Reference column holds the citation keys of the manuscript, for example `[@pmid:28091601]`. Table `software_versions` writes them as PMID, DOI or URL. A version in brackets, for example `[version]`, is a placeholder that the authors filled in later |
+| `sctype_pfal_stage_markers_mca.csv` | One row per stage and marker gene, from differential expression between the annotated stages of the Malaria Cell Atlas. `stage` is the stage (the cnd group), compared with the other cells (the ref group). `pct_expr_*`, `num_expr_*`, `tot_expr_*` and `mean_*` give for each group the fraction of cells that express the gene, their number, the total UMI count and the mean count per expressing cell. `DE` is 1 for a positive marker (higher in the stage) and -1 for a negative marker |
+
 ## Columns of the pooled DE tables
 
 The tables in `data/de/pooled20/` have one row per gene and contrast. The time tables have 24 window contrasts. The bulk tables have one contrast over all cells. The contrast is KD minus WT. A positive `Qbar` means higher expression in the knockdown.

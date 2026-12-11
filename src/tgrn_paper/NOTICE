@@ -28,6 +28,9 @@ supp_table.py
   2026-10-28. No script of that rebuild was kept.
   The options InfoStyle(header="wrap") and InfoStyle.rows_format reproduce the Info layout of the
   annotator_calls workbook of 2026-10-28. No script of that build was kept.
+  The option InfoStyle.title_height reproduces the Info title of the pf_stage_markers workbook of
+  2026-10-28, and the quoting of tsv_value follows the TSV files of the table set of 2026-10-27. No
+  script of these builds was kept.
 
 Code from other projects in the stage folders
 
@@ -36,3 +39,15 @@ stages/17e_tables_annotation/run.py (bh and the FA enrichment test)
   planning/fig5b_fa_enrichment_2026-10-28_fa4619/fa_enrichment_test.py). This code has no version
   control. bh is unchanged. The test is the same, with the GO descendants from the ontology closure
   of the FA Suite in place of the v5 payload.
+
+stages/17f_tables_curated/run.py (sequencing_accessions)
+  From the build script of the sequencing_accessions table (2026-12-07, supp_tables/sequencing_accessions/
+  build_seq_acc.py). This code has no version control. The token rule, the row groups and the workbook
+  layout are unchanged. The description rules, the reused runs, the lab names, the links from the
+  manuscript text and the table numbers are now in stages/17f_tables_curated/decisions/.
+
+stages/17f_tables_curated/run.py (precise_xstrtod)
+  A Python port of precise_xstrtod of pandas (pandas/_libs/src/parser/tokenizer.c), the default float
+  parser of pandas.read_csv up to pandas 3.0. BSD 3-Clause License, Copyright (c) 2008-2011, AQR
+  Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team, and (c) 2011-2026, Open
+  source contributors. The full text is in stages/17f_tables_curated/LICENSE-pandas.

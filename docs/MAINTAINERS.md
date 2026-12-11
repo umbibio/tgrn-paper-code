@@ -11,7 +11,7 @@ This page is for people who change the repository. It covers the folder rules, t
 ## Folder rules
 
 - `stages/NN_name/` contains the code of one stage. A letter after the number marks a part of a stage, for example `18a`.
-- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stage 18a reads an output of stage 11. Stage 17d reads an output of stage 18a.
+- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stage 18a reads an output of stage 11. Stage 17d reads an output of stage 18a. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
 - Each stage writes its results to `outputs/NN_name/`.
 - `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
 - Git ignores `data/` (except the manifests and the example provenance table), `outputs/`, `bundles/` and `.env`.
@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 489 | 1.28 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 494 | 1.28 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -36,6 +36,7 @@ Stages and parts:
 | 17c | yes | no. When the scrna part is in `data/`, the stage also checks its extract of the filtered objects |
 | 17d | yes | no |
 | 17e | yes | no |
+| 17f | yes | no |
 | 18a | yes | no |
 | 18b | yes | yes |
 
@@ -56,7 +57,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `e49d4b3e` (download 1.14 GB), scrna `54c3018f` (download 2.07 GB).
+Current bundles: core `296e2223` (download 1.16 GB), scrna `54c3018f` (download 2.07 GB).
 
 The members of the bundle are in this order:
 
@@ -131,7 +132,8 @@ One input of the core part is a copy, not a hard link: `data/common/gene_sets.ts
 3. Upload the bundle of each part to the Zenodo record of the repository. When the id of a part does not change, do not upload its bundle again.
 4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles.
 5. When the paper has a DOI or a preprint DOI, replace the text "Citation: to be added" in `README.md`.
-6. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
+6. When the table numbering of the manuscript changes, change `stages/17f_tables_curated/decisions/table_numbers.tsv` and the reference workbook of `sequencing_accessions`. That table prints table numbers in its Tables column.
+7. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
 
 ## How `deploy` works
 
@@ -179,10 +181,11 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 17c | scRNA-seq QC tables | Ready. Rerun and compare against the published workbooks and TSV files | Extract of the filtered objects, doublet calls, annotations, UMAP coordinates, Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing and re-run summaries, SRA accessions |
 | 17d | Consensus and community tables | Ready. Rerun and compare against the published workbooks. Reads the support curve of stage 18a | Front lists, support tables of the five fronts, clusterings of the 15 consensus networks, GO, hyperLOPIT and regulator tests, community values, gene support, curated gene sets |
 | 17e | Functional annotation tables | Ready. Rerun and compare against the published workbooks. Calculates the FA enrichment again from the calls | Outputs of the FA Suite (variant "final"): calls, gene-level calls, functional states, compositions, tightness summaries and null summaries, run settings, GO ancestor closure. Labels, clusters and GO tests of stage 17d |
+| 17f | Tables from curated and external inputs | Ready. Rerun and compare against the published workbooks. Reads the TSV files of stages 11 and 17a to 17e | Software table of the manuscript and *P. falciparum* stage-marker list (fixed inputs, no upstream analysis), SRA accessions |
 | 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
 | 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
 | 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |
-| 19 | *P. falciparum* stage marker table | Rerun | Stage marker list |
+| 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests
 

@@ -1,0 +1,24 @@
+key	stage	files	basis
+scrna_qc_summary	17c_tables_scrna	scrna_qc_summary.tsv	The tables of this repository. A run is linked to a table when its library_ID, lab name or SRR is a token of a data row of the table
+budding_gene_set	17d_tables_communities	budding_gene_set.tsv	
+software_versions	17f_tables_curated	software_versions.tsv	
+scrna_filter_parameters	17c_tables_scrna	scrna_filter_parameters.tsv	
+per_cell_tables	17c_tables_scrna	per_cell_tables_summary.tsv,per_cell_tables_per_cell.tsv	
+de_windows	17a_tables_bundled	de_windows.tsv	
+pooled_de_files	17a_tables_bundled	pooled_de_files.tsv	
+de_summary	17a_tables_bundled	de_summary.tsv	
+pf_stage_markers	17f_tables_curated	pf_stage_markers.tsv	
+cutrun_samples	17b_tables_cutrun	cutrun_samples.tsv	
+cutrun_not_selected	17b_tables_cutrun	cutrun_not_selected.tsv	
+cutrun_selection_check	17b_tables_cutrun	cutrun_selection_check.tsv	
+rea_pareto_front	11_pareto_front	rea_pareto_front.tsv	
+consensus_edges	17a_tables_bundled	consensus_edges_edges.tsv,consensus_edges_summary.tsv	
+consensus_sensitivity	17d_tables_communities	consensus_sensitivity_fronts.tsv,consensus_sensitivity_rea_support_curve.tsv	
+gene_communities	17d_tables_communities	gene_communities_per_community.tsv,gene_communities_per_gene.tsv	
+community_go	17d_tables_communities	community_go.tsv	
+community_hyperlopit	17d_tables_communities	community_hyperlopit.tsv	
+binding_response	17a_tables_bundled	binding_response.tsv	
+community_regulators	17d_tables_communities	community_regulators_summary.tsv,community_regulators_tests.tsv	
+annotator_calls	17e_tables_annotation	annotator_calls_calls.tsv,annotator_calls_gene_level.tsv	
+community_compositions	17e_tables_annotation	community_compositions_composition.tsv,community_compositions_fa_enrichment.tsv	
+community_summaries	17e_tables_annotation	community_summaries.tsv	

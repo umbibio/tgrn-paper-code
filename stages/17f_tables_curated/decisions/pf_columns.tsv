@@ -1,0 +1,19 @@
+column	field	round	basis
+Stage	stage		The stage names of the source
+Gene ID	names		
+logFC	logfoldchanges	16g	All decimal values: 16 significant digits, the precision of the published workbook
+AveExpr	AveExpr	16g	
+t	t	16g	
+P	P.Value	16g	
+Adj. P	adj.P.Val	16g	
+B	B	16g	
+Detected (cnd)	pct_expr_cnd	16g	
+Detected (ref)	pct_expr_ref	16g	
+Cells (cnd)	num_expr_cnd	int	
+Cells (ref)	num_expr_ref	int	
+UMIs (cnd)	tot_expr_cnd	int	Whole numbers stored as decimals in the source
+UMIs (ref)	tot_expr_ref	int	
+Mean (cnd)	mean_cnd	16g	
+Mean (ref)	mean_ref	16g	
+Robust Z	robust_Z	16g	
+Marker sign	DE	int	1 positive marker, -1 negative marker

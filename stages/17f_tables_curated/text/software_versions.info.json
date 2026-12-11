@@ -1,0 +1,12 @@
+[
+["Software, versions and references used in the computational analyses, grouped by computing environment.", null, null],
+[null, null, null],
+["Sheet", "Rows", "Description"],
+["Data", 82, "One row per tool or group of packages (82 rows), in the order of the manuscript table and grouped by computing environment. Gives the version used and the reference."],
+[null, null, null],
+["Sheet", "Column", "Definition"],
+["Data", "Environment and steps", "Computing environment and the analysis steps it served, as in the manuscript table. A blank cell continues the group above."],
+["Data", "Tool", "Software, or a group of packages that share one row."],
+["Data", "Version", "Version used, in the same order as the tools of the row."],
+["Data", "Reference", "Source of the tool, as a plain PMID or DOI, or a software URL where the tool has neither (several entries are separated by commas), or this study."]
+]

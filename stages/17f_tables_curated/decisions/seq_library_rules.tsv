@@ -1,0 +1,14 @@
+pattern	assay	organism	line	condition	target	basis
+(.+)_2hIAA_scRNA	scRNA-seq	T. gondii	{1} KD line	2 h IAA		Knockdown scRNA-seq library
+RH_WT_scRNA	scRNA-seq	T. gondii	RH wild type	untreated		
+RH_WT_scATAC	scATAC-seq	T. gondii	RH wild type	untreated		
+RH_WT_multiome_GEX	Multiome (gene expression)	T. gondii	RH wild type	untreated		
+RH_WT_multiome_ATAC	Multiome (ATAC)	T. gondii	RH wild type	untreated		
+NF54_WT_scRNA	scRNA-seq	P. falciparum	NF54 wild type	untreated		
+PfCdc5-cKD_plusATc_scRNA	scRNA-seq	P. falciparum	PfCdc5 cKD line	+ATc		
+PfCdc5-cKD_minusATc_scRNA	scRNA-seq	P. falciparum	PfCdc5 cKD line	−ATc		The condition has a minus sign (U+2212)
+(.+)_IgG_CnR	CUT&RUN	T. gondii	{1} line	untreated	IgG control	Tag-matched IgG control
+(.+)-mAID_(.+?)-(Myc|V5|Ty)_2hIAA_CnR	CUT&RUN	T. gondii	{1}-mAID / {2}-{3} line	2 h IAA	{2} ({3})	Reciprocal CUT&RUN: degron on the first factor, epitope tag on the second
+(.+)-mAID_(.+?)_2hIAA_CnR	CUT&RUN	T. gondii	{1}-mAID / {2} line	2 h IAA	{2} (tag not recorded)	Reciprocal CUT&RUN with no tag in the lab metadata
+(.+?)-(V5|Ty)_CnR(?:_rep\d|_intracellular)?	CUT&RUN	T. gondii	{1}-{2} line	untreated	{1} ({2})	
+(.+?)_CnR(?:_rep\d|_intracellular)?	CUT&RUN	T. gondii	{1} line	untreated	{1} (tag not recorded)	No tag in the lab metadata (tags are being confirmed with the lab)

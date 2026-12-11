@@ -1,0 +1,28 @@
+key	number	basis
+scrna_qc_summary	S2	Table numbers of the v5 staging set (2026-12-07). Change this file when the numbering of the manuscript changes
+pfcdc5_ring_degs	S5	
+pfcdc5_schizont_degs	S6	
+budding_gene_set	S7	
+cutrun_samples	S16	
+software_versions	S18	
+scrna_filter_parameters	S19	
+per_cell_tables	S20	
+de_windows	S21	
+pooled_de_files	S22	
+de_summary	S23	
+pf_stage_markers	S24	
+cutrun_not_selected	S25	
+cutrun_selection_check	S26	
+rea_pareto_front	S27	
+consensus_edges	S28	
+consensus_sensitivity	S29	
+gene_communities	S30	
+community_go	S31	
+community_hyperlopit	S32	
+binding_response	S33	
+community_regulators	S34	
+annotator_calls	S35	
+community_compositions	S36	
+community_summaries	S37	
+cdc5_snip1_cnr_go_venn	S40	
+aaf1_ap2xi5_cnr_go_venn	S42	
