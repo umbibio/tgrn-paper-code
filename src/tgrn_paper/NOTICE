@@ -32,6 +32,19 @@ supp_table.py
   2026-10-28, and the quoting of tsv_value follows the TSV files of the table set of 2026-10-27. No
   script of these builds was kept.
 
+figures/ (fonts.py, palette.py, kaleido_compat.py, pxcanvas.py)
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-17):
+    plotly_kaleido_compat.py   b0ec577b835dc09a5f6008f7d08d6dc6efe0261700d1049d992e585cba0df16b
+    scripts/fig_fonts.py       6c7f008215551d67f095caea55dc43726666cfe4ef7bc6d0f3e4d4226fdd61b5
+    scripts/de_palette.py      4155d767487e20cd06fa427e4c5671baef67142abc9f776040348f72468d3382
+    fig1/scripts/pxcanvas.py   ced95ad5daa52368e3f61f9424033c2b89fba7533544962465aecb204755f67b
+  kaleido_compat.py is plotly_kaleido_compat.py, unchanged in function. fonts.py keeps the Arial
+  name of fig_fonts.py and finds the Arial file in the usual font folders, with Liberation Sans
+  (the same character widths) as the second choice. palette.py keeps the colors of de_palette.py
+  that the panels use, and the phase colors of fig1/scripts/build_panels.py. pxcanvas.py is
+  unchanged, except the font lookup and an export() that writes PDF and PNG only.
+
 Code from other projects in the stage folders
 
 stages/17e_tables_annotation/run.py (bh and the FA enrichment test)
@@ -51,3 +64,26 @@ stages/17f_tables_curated/run.py (precise_xstrtod)
   parser of pandas.read_csv up to pandas 3.0. BSD 3-Clause License, Copyright (c) 2008-2011, AQR
   Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team, and (c) 2011-2026, Open
   source contributors. The full text is in stages/17f_tables_curated/LICENSE-pandas.
+
+stages/18c_figure_panels_main/ (fig1_gh.py, fig2b_cc_accumulation.py, fig2a_polar_deviation.py,
+fig2a_phase_scores.py, fig3_cd.py)
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-17):
+    fig1/scripts/fig1_data.py               61c2c6e715a3ee06a12f8999e9a46684bcff299f6714c75b150d4757034191fc
+    fig1/scripts/build_panels.py            80bf523d45e9e0d664d295d099cf431d0e1fbd1760214e97d022a9ec9aa38381
+    fig1/scripts/fig1_layout.py             85a39e2ebb9cd69d75962aa9785cfb385c1359dd59e39b92e3bc91f70ba55058
+    fig2/scripts/build_cc_accumulation.py   df0c93d217d945ca6e41f4210e4a66f1f16fbb57f7f1d8e9ba5a7d3a4bcbec20
+    fig2/scripts/load_shared_data.py        68c65069afcd7c83defb5540bdd726b24d14721e8044cb3a2f47e9e3dc361129
+    fig2/scripts/factor_names.py            0df24e39a007effb89fd74993f95bddea3c32981d035c3295fb122dc1d58f391
+    fig2/scripts/build_polar_deviation.py   fb8cebd1da66adb3f239fe5ceddffbfab38cab211b4f20934fb97ddbdd457824
+    fig2/scripts/phase_scores.py            92aa99165e3e3bebbcfb87322ea1aaf2fc815289fa8961724a82fd0d99d42933
+    fig3/scripts/build_selection_panels.py  c255cd52cac34e47a44d59e5c851ae58f05fcfd859e0bd1a09506a91d58cf70d
+    fig3/scripts/selection_front.py         f43c17bcdbc2374edcf317c0b1e7934a63b238a678da64e0ce542d5cdfff7f48
+    fig3/scripts/build_links_per_window.py  63334eadf0c577dbf1ef53d7eaceb82aa011c86a31d7222b27f43a3835214e68
+  The calculations and the drawing code are unchanged. The absolute paths are replaced by paths in
+  data/ and outputs/. The changes: Fig 1 keeps only the bulk count set, and the row order and
+  families are in decisions/fig1_rows.tsv. Fig 2B keeps only the panel of the assembled figure,
+  and the factor names come from factors.csv. Fig 2A reads the stored phase scores in place of
+  sclab, has no command-line options and no caches, and takes the Fig 2B tables from this stage.
+  Fig 3C keeps only pareto_row_figure, and its points come from stage 11. Fig 3D checks its totals
+  against the record of the consensus run in place of a figure summary file.
