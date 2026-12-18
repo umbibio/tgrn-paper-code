@@ -13,7 +13,8 @@ uv run python stages/05_pooled_de/verify.py
 
 - Time: `run.py` about 70 minutes for all 21 knockdowns (3 to 4 minutes for one). `verify.py` about 40 seconds.
 - Memory: the Python process uses up to 1.2 GB. Each `Rscript` call adds about 0.6 GB.
-- Needs: the core and scrna parts of the data, and R with limma and edgeR (see the [README](../../README.md#run)). The stage calls `Rscript`. To use another executable, set `RSCRIPT`.
+- Needs: the core and scrna parts of the data, and R with limma and edgeR (see the [README](../../README.md#run)). No other stage. The stage calls `Rscript`. To use another executable, set `RSCRIPT`.
+- The other stages do not need this stage. The data hold the published tables and run records. When this stage has run, the check of stage 17a also compares its run records with the records in the data.
 
 Options of both scripts:
 

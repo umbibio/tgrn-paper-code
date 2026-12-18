@@ -16,6 +16,7 @@ uv run python stages/18a_seminar_grn_caches/verify.py
 
 - Time: about 1 minute. Memory: about 2.4 GB at peak.
 - Needs: the core part of the data and the result of stage 11. No R.
+- Stages 17d and 18d read the results of this stage.
 
 ## Expected
 

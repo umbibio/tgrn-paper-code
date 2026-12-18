@@ -6,9 +6,9 @@ This stage draws the data panels of three Supplementary Methods figures again fr
 
 | Figure | Title | Panels made | Panels not made |
 |---|---|---|---|
-| `supp_window_de` | Time-course DE windows | A, B, C, D | The pooling schematic under panel B (a drawing) |
-| `supp_cutrun_edges` | CUT&RUN edges | A, C, E | B and D (drawings) |
-| `supp_sweep_consensus` | Parameter sweep, Pareto front and consensus network | A, B, E, F, G | C and D (the GO recall example, see [Notes for readers](#notes-for-readers)) |
+| `supp_window_de` | Differential expression within time windows | A, B, C, D | The pooling schematic under panel B (a drawing) |
+| `supp_cutrun_edges` | CUT&RUN processing, peak calling, peak-gene assignment and the edge rule | A, C, E | B and D (drawings) |
+| `supp_sweep_consensus` | Parameter sweep and consensus networks | A, B, E, F, G | C and D (the GO recall example, see [Notes for readers](#notes-for-readers)) |
 
 ## Run
 
@@ -24,6 +24,7 @@ uv run python stages/18d_figure_panels_methods/verify.py
 
 - Time: `run.py` about 20 seconds, `verify.py` about 1 second. Memory: about 0.5 GB at peak.
 - Needs: the core part of the data and the results of stages 11, 17b and 18a. No R and no Chrome. The images use matplotlib.
+- Stage 18b is optional. When it has run, this stage checks the cells of `supp_window_de` A and B against its cells table. If not, it uses the stored copy in `data/reference/seminar/`.
 - To make some panels only, add `--panel NAME` one or more times. NAME is a panel, for example `supp_window_de_C`, or a figure, for example `supp_cutrun_edges`. `supp_sweep_consensus_A` makes the two parts of panel A.
 - To write the TSV files only, with no images, add `--no-images`. Then run `verify.py --no-images`.
 
@@ -43,27 +44,27 @@ The stage writes to `outputs/18d_figure_panels_methods/`. Each panel has a PDF f
 
 | Files | Figure | Panel | Contents |
 |---|---|---|---|
-| `supp_window_de_A.{pdf,png,tsv}` | Time-course DE windows | A | AP2XII-8 and WT cells per 15 min segment of transferred time, and the 24 windows of 60 min in four sets. The 150-210 min window is marked |
-| `supp_window_de_A_windows.tsv` | Time-course DE windows | A | The cells of each of the 24 windows |
-| `supp_window_de_B.{pdf,png,tsv}` | Time-course DE windows | B | The WT and AP2XII-8 cells in the shared UMAP, with the cells of the 150-210 min window marked |
-| `supp_window_de_B_counts.tsv` | Time-course DE windows | B | The cell counts in the titles |
-| `supp_window_de_C.{pdf,png,tsv}` | Time-course DE windows | C | Time-course DE genes, down and up in the knockdown, for each of the 21 factors and each window |
-| `supp_window_de_D.{pdf,png,tsv}` | Time-course DE windows | D | The DE gate of the edge rule for AP2XII-8 in the 150-210 min window: one row per gene tested |
-| `supp_window_de_D_counts.tsv` | Time-course DE windows | D | The gene counts at each step of the gate |
-| `supp_cutrun_edges_A.{pdf,png,tsv}` | CUT&RUN edges | A | QC of each CUT&RUN library at q = 0.075: fragments, FRiP, SNR ratio and peaks. The library of the network is marked |
-| `supp_cutrun_edges_C.{pdf,png,tsv}` | CUT&RUN edges | C | MYB3: the fold enrichment of the assigned peak of each target gene, its robust z, and the genes that the low-signal trim removes |
-| `supp_cutrun_edges_C_summary.tsv` | CUT&RUN edges | C | The statistics of the MYB3 peak file (median, trim line) |
-| `supp_cutrun_edges_E.{pdf,png,tsv}` | CUT&RUN edges | E | AP2XII-8 in the 150-210 min window: bound or not against DE or not (2 x 2 table), and the edges |
-| `supp_sweep_consensus_A_grid.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | A, top | The levels of the four thresholds of the parameter grid |
-| `supp_sweep_consensus_A_size.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | A, bottom | Network size when one threshold moves and the other three stay at the representative setting |
-| `supp_sweep_consensus_A_size_all.tsv` | Parameter sweep, Pareto front and consensus network | A, bottom | The edges of all 630 settings, with the horizontal jitter of the points |
-| `supp_sweep_consensus_B.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | B | Target genes against edges of the 630 networks |
-| `supp_sweep_consensus_E.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | E | The 630 networks in the three pairwise views of the objectives, with the 61 front members |
-| `supp_sweep_consensus_F.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | F | Front members at each level of each threshold |
-| `supp_sweep_consensus_G_vote.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | G, top | Six AP2XII-8 edges against the 61 front members, and the vote of each edge |
-| `supp_sweep_consensus_G_vote_members.tsv`, `supp_sweep_consensus_G_vote_order.tsv` | Parameter sweep, Pareto front and consensus network | G, top | The cells of the six rows, and the order and thresholds of the 61 columns |
-| `supp_sweep_consensus_G_support.{pdf,png,tsv}` | Parameter sweep, Pareto front and consensus network | G, bottom | Support of the candidate edges over the 61 front members |
-| `supp_sweep_consensus_G_support_curve.tsv` | Parameter sweep, Pareto front and consensus network | G, bottom | Edges and target genes kept against the minimum support |
+| `supp_window_de_A.{pdf,png,tsv}` | `supp_window_de` | A | AP2XII-8 and WT cells per 15 min segment of transferred time, and the 24 windows of 60 min in four sets. The 150-210 min window is marked |
+| `supp_window_de_A_windows.tsv` | `supp_window_de` | A | The cells of each of the 24 windows |
+| `supp_window_de_B.{pdf,png,tsv}` | `supp_window_de` | B | The WT and AP2XII-8 cells in the shared UMAP, with the cells of the 150-210 min window marked |
+| `supp_window_de_B_counts.tsv` | `supp_window_de` | B | The cell counts in the titles |
+| `supp_window_de_C.{pdf,png,tsv}` | `supp_window_de` | C | Time-course DE genes, down and up in the knockdown, for each of the 21 factors and each window |
+| `supp_window_de_D.{pdf,png,tsv}` | `supp_window_de` | D | The DE gate of the edge rule for AP2XII-8 in the 150-210 min window: one row per gene tested |
+| `supp_window_de_D_counts.tsv` | `supp_window_de` | D | The gene counts at each step of the gate |
+| `supp_cutrun_edges_A.{pdf,png,tsv}` | `supp_cutrun_edges` | A | QC of each CUT&RUN library at q = 0.075: fragments, FRiP, SNR ratio and peaks. The library of the network is marked |
+| `supp_cutrun_edges_C.{pdf,png,tsv}` | `supp_cutrun_edges` | C | MYB3: the fold enrichment of the assigned peak of each target gene, its robust z, and the genes that the low-signal trim removes |
+| `supp_cutrun_edges_C_summary.tsv` | `supp_cutrun_edges` | C | The statistics of the MYB3 peak file (median, trim line) |
+| `supp_cutrun_edges_E.{pdf,png,tsv}` | `supp_cutrun_edges` | E | AP2XII-8 in the 150-210 min window: bound or not against DE or not (2 x 2 table), and the edges |
+| `supp_sweep_consensus_A_grid.{pdf,png,tsv}` | `supp_sweep_consensus` | A, top | The levels of the four thresholds of the parameter grid |
+| `supp_sweep_consensus_A_size.{pdf,png,tsv}` | `supp_sweep_consensus` | A, bottom | Network size when one threshold moves and the other three stay at the representative setting |
+| `supp_sweep_consensus_A_size_all.tsv` | `supp_sweep_consensus` | A, bottom | The edges of all 630 settings, with the horizontal jitter of the points |
+| `supp_sweep_consensus_B.{pdf,png,tsv}` | `supp_sweep_consensus` | B | Target genes against edges of the 630 networks |
+| `supp_sweep_consensus_E.{pdf,png,tsv}` | `supp_sweep_consensus` | E | The 630 networks in the three pairwise views of the objectives, with the 61 front members |
+| `supp_sweep_consensus_F.{pdf,png,tsv}` | `supp_sweep_consensus` | F | Front members at each level of each threshold |
+| `supp_sweep_consensus_G_vote.{pdf,png,tsv}` | `supp_sweep_consensus` | G, top | Six AP2XII-8 edges against the 61 front members, and the vote of each edge |
+| `supp_sweep_consensus_G_vote_members.tsv`, `supp_sweep_consensus_G_vote_order.tsv` | `supp_sweep_consensus` | G, top | The cells of the six rows, and the order and thresholds of the 61 columns |
+| `supp_sweep_consensus_G_support.{pdf,png,tsv}` | `supp_sweep_consensus` | G, bottom | Support of the candidate edges over the 61 front members |
+| `supp_sweep_consensus_G_support_curve.tsv` | `supp_sweep_consensus` | G, bottom | Edges and target genes kept against the minimum support |
 
 The PNG files have 600 dpi at the print size of the panel. The two panels of `supp_window_de` A and B have 300 dpi, as in the original build.
 

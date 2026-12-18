@@ -6,7 +6,7 @@ This stage draws the CUT&RUN signal panels again from the data. For each panel i
 
 | Panel | Figure title | Contents |
 |---|---|---|
-| Fig 3A | Construction of a stability-selected, time-resolved regulatory map | CUT&RUN signal around the transcription start site (TSS) of the 21 factors. For each factor: the median and the interquartile range over its target genes, and the median over all 8,178 genes. The values are divided by the flank level of the factor |
+| Fig 3A | Construction of a time-resolved consensus regulatory map | CUT&RUN signal around the transcription start site (TSS) of the 21 factors. For each factor: the median and the interquartile range over its target genes, and the median over all 8,178 genes. The values are divided by the flank level of the factor |
 | CUT&RUN peaks and target genes per factor | Not placed in the manuscript version 8 | The peaks and the target genes of the 21 factors at q < 0.075. An earlier layout of Fig 3 had this panel as Fig 3B. No main figure of version 8 shows it, so it keeps its own name (`fig3_cnr_counts`) |
 
 The panel letters follow the manuscript version 8. Fig 3A is the same in earlier versions. Fig 3B of version 8 is a drawn flow diagram of the network construction. It shows no plotted data, so this stage does not make it. Its numbers come from Fig 3C and 3D (stage [18c](../18c_figure_panels_main/README.md)).

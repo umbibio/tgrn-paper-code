@@ -9,7 +9,7 @@ This stage draws the data panels of four Supplementary Methods figures again fro
 | `supp_scrna_qc` | Single-cell RNA-seq processing | A, B, C, D | None |
 | `supp_clock` | Cell-cycle clock | A, B, C, D, E, F | None |
 | `supp_density` | Cell-cycle density and deviation from WT | A, B, C | None |
-| `supp_profiles` | Expression and accessibility profiles | A, B, C, D | None |
+| `supp_profiles` | scATAC processing, expression and accessibility profiles | A, B, C, D | None |
 
 ## Run
 
@@ -22,7 +22,7 @@ uv run python stages/18h_figure_panels_scrna/verify.py
 ```
 
 - Time: `run.py` about 35 seconds, `verify.py` about 3 seconds. Memory: about 0.9 GB at peak.
-- Needs: the core part of the data and the tables of stage 17c. The scrna part (`scrna/tgrn_scrna.h5ad`, the counts of the filtered objects) is not necessary. When it is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the counts of the WT library.
+- Needs: the core part of the data and the tables of stage 17c. No other stage. No R. The scrna part (`scrna/tgrn_scrna.h5ad`, the counts of the filtered objects) is not necessary. When it is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the counts of the WT library.
 - `supp_density` A is a plotly figure. Its images need Chrome (see the [README of the repository](../../README.md)). The other panels use matplotlib only.
 - To make some panels only, add `--panel NAME` one or more times. NAME is a panel, for example `supp_clock_F`, or a figure, for example `supp_density`. `supp_scrna_qc_C` makes the two parts of panel C.
 - To write the TSV (and JSON) files only, with no images, add `--no-images`. Then run `verify.py --no-images`.
@@ -94,6 +94,7 @@ The panels are those of the original figure code. Many panels are a region of a 
 
 ## Notes for readers
 
+- The files in `data/supp_figures/` are [fixed inputs](../../docs/DATA.md#fixed-inputs). This repository does not run the steps that made them: the clock rerun (sclab), the mixture fit of the QC filter (scikit-learn), the label transfer to scATAC-seq and the worked example of `supp_profiles` B (imputation in R and the scATAC-seq object).
 - The images use the font Arial. When Arial is not installed, the panels use Liberation Sans or DejaVu Sans. `run.py` prints the font that it uses.
 - Some values are drawn as the original code read them from its tables: 6 significant digits for the per-cell values, and q with 10 digits. The TSV files give the full values. The doublet histogram counts the scores after rounding to 6 digits, as the original did. Without that rounding, some Scrublet scores (such as 0.29999...) fall in the bin below.
 - The UMI count of a cell in the filtered objects can be lower than the count in `supp_scrna_qc` C, because a later step removes genes.

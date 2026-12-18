@@ -14,8 +14,9 @@ uv run python stages/18b_de_perseed_ap2xii8/verify.py
 ```
 
 - Time: about 4 minutes. Memory: about 1.2 GB.
-- Needs: the core and scrna parts of the data, and R with limma and edgeR (see the [README](../../README.md#run)). The stage calls `Rscript`. To use another executable, set `RSCRIPT`, for example `RSCRIPT=/path/to/bin/Rscript`.
+- Needs: the core and scrna parts of the data, and R with limma and edgeR (see the [README](../../README.md#run)). No other stage. The stage calls `Rscript`. To use another executable, set `RSCRIPT`, for example `RSCRIPT=/path/to/bin/Rscript`.
 - `run.py --seeds 1` runs only seed 0 and skips the pooled comparison. Use it for a quick test only. `verify.py` needs a full run of all 20 seeds.
+- Stage 18d checks its cells and window labels against the cells table of this stage. When this stage has not run, stage 18d uses the stored copy in `data/reference/seminar/`.
 
 ## Expected
 

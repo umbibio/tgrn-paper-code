@@ -18,8 +18,9 @@ uv run python stages/17c_tables_scrna/verify.py
 ```
 
 - Time: `run.py` about 90 seconds, `verify.py` about 2.5 minutes. Memory: about 800 MB and 150 MB.
-- Needs: the core part of the data. No R. The scrna part is optional. If it is in `data/`, `run.py` also checks the extract of the filtered objects against the objects.
+- Needs: the core part of the data. No other stage. No R. The scrna part is optional. If it is in `data/`, `run.py` also checks the extract of the filtered objects against the objects.
 - To make or check some tables only, add `--key KEY` one or more times. `run.py` reads all 22 libraries for each table.
+- Stages 17f and 18h read the tables of this stage.
 
 ## Expected
 

@@ -19,6 +19,7 @@ uv run python stages/17e_tables_annotation/verify.py
 
 - Time: `run.py` about 10 seconds, `verify.py` about 20 seconds. Memory: about 330 MB and 140 MB.
 - Needs: the core part of the data. No R. No other stage.
+- Stages 17f and 18e read the tables of this stage.
 - To make or check some tables only, add `--key KEY` one or more times, for example `--key community_summaries`.
 
 ## Expected

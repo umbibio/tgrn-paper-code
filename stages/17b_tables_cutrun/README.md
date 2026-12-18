@@ -18,7 +18,8 @@ uv run python stages/17b_tables_cutrun/verify.py
 ```
 
 - Time: about 1 second for each script. Memory: less than 100 MB.
-- Needs: the core part of the data. No R.
+- Needs: the core part of the data. No other stage. No R.
+- Stages 17f and 18d read the tables of this stage.
 - To make or check some tables only, add `--key KEY` one or more times.
 
 ## Expected

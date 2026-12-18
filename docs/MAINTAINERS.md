@@ -180,12 +180,13 @@ Three inputs of the core part are copies, not hard links: `data/common/gene_sets
 ## Release steps (Zenodo)
 
 1. Check that `python3 scripts/inputs.py check` passes and that the manifests are committed.
-2. Make the bundles with `python3 scripts/inputs.py pack`.
+2. Make the bundles with `python3 scripts/inputs.py pack`. Then, in the bundle table of `README.md`, set the bundle names (`python3 scripts/inputs.py id`) and the download sizes, and delete the line "Note: the bundles of this version are not packed yet. The download sizes are estimates."
 3. Upload the bundle of each part to the Zenodo record of the repository. When the id of a part does not change, do not upload its bundle again.
-4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles.
+4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles. Replace the text "Data terms: to be added with the Zenodo record" with the terms of the record.
 5. When the paper has a DOI or a preprint DOI, replace the text "Citation: to be added" in `README.md`.
 6. When the table numbering of the manuscript changes, change `stages/17f_tables_curated/decisions/table_numbers.tsv` and the reference workbook of `sequencing_accessions`. That table prints table numbers in its Tables column.
 7. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
+8. Run `uv run python scripts/table_index.py --check`. If a table was added or its title changed, edit `TITLES` in the script and run it with `--write`.
 
 ## How `deploy` works
 

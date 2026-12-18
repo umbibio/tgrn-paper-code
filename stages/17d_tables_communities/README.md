@@ -27,6 +27,7 @@ uv run python stages/17d_tables_communities/verify.py
 - Time: `run.py` about 5 seconds, `verify.py` about 5 seconds. Memory: about 210 MB and 90 MB.
 - Needs: the core part of the data, and the output of stage 18a. No R.
 - To make or check some tables only, add `--key KEY` one or more times, for example `--key gene_communities`. Only `consensus_sensitivity` needs the output of stage 18a.
+- Stage 17f reads the TSV files of this stage.
 
 ## Expected
 

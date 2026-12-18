@@ -77,7 +77,7 @@ Paths are in `data/`.
 | `cnr/network_CnR_2026-08-11_nodups_q0.075_fe1.0.csv.gz` | CUT&RUN peak-gene table at q = 0.075 | Fig 1G, 1H |
 | `common/factors.csv` | Factor names and aliases | Fig 1G, 1H, 2A, 2B |
 | `scrna/annotations/`, `scrna/doublets/` | Cell-cycle time of each cell, and the doublet calls | Fig 2A, 2B |
-| `scrna/embedding/` | The shared scVI embedding of the 22 samples (10 dimensions). A fixed input: the repository does not make it again | Fig 2A |
+| `scrna/embedding/` | The shared scVI embedding of the 22 samples (10 dimensions). A [fixed input](../../docs/DATA.md#fixed-inputs): the training of the scVI model is not in this repository | Fig 2A |
 | `scrna/phase_scores/panelC_nodupsPureCCA_v3.npz` | Stored arrays of Fig 2A. The stage reads the cell-cycle phase scores of RH and of each knockdown from it. The other arrays are only for the check | Fig 2A |
 | `consensus/front_rea__cons50/network_wide.csv.gz` and `consensus/meta.json` | The consensus network of the paper and the record of its run | Fig 3D |
 | `outputs/11_pareto_front/fig3c_pareto_points.csv` | The 630 networks with the front flag, from stage 11 | Fig 3C |

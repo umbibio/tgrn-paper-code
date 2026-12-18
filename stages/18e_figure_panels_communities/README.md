@@ -6,11 +6,11 @@ This stage draws the data panels of Fig 3E and 3F, Fig 4, Fig 5A and three Suppl
 
 | Figure | Panels made | Panels not made |
 |---|---|---|
-| Fig 3 | E, F | Fig 3A is in stage 18f. Fig 3C and 3D are in stage 18c. Fig 3B is not covered yet |
+| Fig 3 | E, F | Fig 3A is in stage 18f. Fig 3C and 3D are in stage 18c. Fig 3B is a drawn flow diagram |
 | Fig 4 | A, B, C, D, F, H | E, G and I (microscopy images) |
-| Fig 5 | A | The other panels are not covered yet |
-| `supp_clustering`, "Clustering" | A and B (one figure), C, D and E (one figure), F | None |
-| `supp_annotator`, "Functional annotator" | D, E | A, B and C (drawn schematics) |
+| Fig 5 | A | B to O: a figure of the collaborating teams. It is not in this repository |
+| `supp_clustering`, "Ensemble clustering and gene communities" | A and B (one figure), C, D and E (one figure), F | None |
+| `supp_annotator`, "Community identity (Functional Annotator)" | D, E | A, B and C (drawn schematics) |
 | `supp_regulator_similarity`, "Regulator similarity" | A, B, C | None |
 
 The Functional Annotator outputs are those of the variant "final" of the analysis (see the [data guide](../../docs/DATA.md#functional-annotation)).

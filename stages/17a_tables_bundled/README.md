@@ -20,7 +20,8 @@ uv run python stages/17a_tables_bundled/verify.py
 ```
 
 - Time: `run.py` about 30 seconds, `verify.py` about 45 seconds. Memory: about 360 MB and 200 MB.
-- Needs: the core part of the data. No R. You do not need to run stage 05 first.
+- Needs: the core part of the data. No other stage. No R. You do not need to run stage 05 first.
+- Stage 17f reads the TSV files of this stage.
 - To make or check some tables only, add `--key KEY` one or more times, for example `--key de_windows`.
 
 ## Expected

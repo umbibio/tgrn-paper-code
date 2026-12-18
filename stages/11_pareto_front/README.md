@@ -12,8 +12,8 @@ uv run python stages/11_pareto_front/verify.py
 ```
 
 - Time: about 1 second. Memory: about 110 MB.
-- Needs: the core part of the data. No R.
-- Stage 18a needs the result of this stage.
+- Needs: the core part of the data. No other stage. No R.
+- Stages 17f, 18a, 18c and 18d read the results of this stage.
 
 ## Expected
 

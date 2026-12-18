@@ -2,6 +2,10 @@
 
 This page explains the file names, the key columns and the terms that you meet in `data/` and in the tables. For the list of folders, see the [README](../README.md#what-is-in-the-data).
 
+## Fixed inputs
+
+A fixed input is a processed file that the repository uses as it is. No stage computes it again. The reason is different for each file. For example, the analysis that made it is not in this repository, it was curated by hand, or it comes from an external source. This guide and the README of the stage that reads the file give the reason for each fixed input.
+
 ## File names
 
 | Name part | Meaning |
@@ -210,6 +214,8 @@ Other files of `data/communities/` (read by the figure panels of stage 18e):
 | `rea002_neighborhood/` | Fixed inputs of Fig 4D, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
 
 ## Expression profiles and the inputs of Fig 1
+
+The profile tables, the phase scores and the UMAPs of Fig 1F are [fixed inputs](#fixed-inputs). This repository does not run the steps that made them: the imputation and the spline fits of the profiles, the scoring of the phases and the UMAP runs.
 
 | File | Contents |
 |---|---|
