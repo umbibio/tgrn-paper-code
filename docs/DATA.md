@@ -80,6 +80,15 @@ Other files of `data/communities/` (read by the figure panels of stage 18e):
 | `fingerprint_extract/` | A small extract of the consensus clustering: the per-layer distances (d_R, d_E, d_A), the fused distance and the co-association for the genes that Fig 3F and `supp_clustering` show, the support of all 4,619 genes, the pairs per 0.02 bin of the four distances, and the scaled profiles of these genes. The full 4,619 x 4,619 matrices are not in the repository. `manifest.json` gives the sha256 of the sources and of each file, and the checks that need the full matrices. Read the `.npy.gz` files with `numpy.load(gzip.open(path))` |
 | `rea002_neighborhood/` | Fixed inputs of Fig 4D, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
 
+## Expression profiles and the inputs of Fig 1
+
+| File | Contents |
+|---|---|
+| `profiles/rnaexpr_scaled_v2_factors.csv.gz` | The wild-type mRNA profiles of the 25 factor genes of `common/factors.csv`. One row per gene (the first column is the gene ID), one column per time point (257 points from 0 to 6 h, the column names are the hours). The rows are copies of the rows of the profile table of the paper (9,185 genes), which the gene communities also use. Fig 1B scales each row again from 0 to 1 |
+| `profiles/manifest.json` | The size and sha256 of the full profile table and of the extract |
+| `scrna/phase_scores/panelC_nodupsPureCCA_v3.npz` | The stored cell-cycle phase scores. `phase_t`: 361 time points from 0 to 6 h. `ref_phase_Y`: the sc-type score of each phase (G1a, G1b, S, M, C) of the RH cells, standardized and fitted along the time with a periodic spline. `ref_n`: the RH cells of the fit. Fig 1A and Fig 2A read it. Open it with `numpy.load(path)` |
+| `scrna/umap/fig1f/fig1F_own_wt.csv.gz`, `fig1F_own_kd.csv.gz` | One row per cell of RH (`wt`) and of the AP2XII-8 knockdown (`kd`) with a phase call (the first column is the barcode). `cc_phase` and `time` come from the annotation. `stored_x`, `stored_y`: the UMAP stored in the filtered object. `<setting>_x`, `<setting>_y`: UMAPs of the stored PCA of the library (scanpy, seed 0), for example `pcall_nn15_md0.5` (all 30 PCs, 15 neighbors, min_dist 0.5). Fig 1F draws `stored` and `pcall_nn15_md0.5` |
+
 ## Functional annotation
 
 The folder `annotation/` holds outputs of the Functional Annotator (FA) of the paper, variant "final": the R layer has a square-root transform, all 4,619 clustered genes are analysis genes, and the only hand-curated gene set that it tests is BUD. The FA files hold rows for three geometries. The tables use the REA rows only.

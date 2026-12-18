@@ -29,7 +29,7 @@
 
 ## Differences from the original scripts
 
-- Fig 1G and 1H: only the bulk count set. The timed sets S1 to S3 of `fig1_counts.csv` are not drawn and not made. The verification uses the bulk rows only. The row order and the families are in `decisions/fig1_rows.tsv`. The alias names of the DE files (HP1, MYBX, MYBY) map to the factor names through `factors.csv`, not through a fixed table. Panel B (mRNA heat map) needs the expression profiles, which are not in the bundle.
+- Fig 1G and 1H: only the bulk count set. The timed sets S1 to S3 of `fig1_counts.csv` are not drawn and not made. The verification uses the bulk rows only. The row order and the families are in `decisions/fig1_rows.tsv`. The alias names of the DE files (HP1, MYBX, MYBY) map to the factor names through `factors.csv`, not through a fixed table. Panel B (mRNA heat map) is in stage 18g.
 - Fig 2B: only the panel of the assembled figure (version nodupsPureCCA, 85% band). The exploratory strip and grid plots and the 98% outputs are not made. The samples come from the annotation files, not from the embedding files.
 - Fig 2A:
   - The interpolated sc-type phase scores come from the stored arrays `panelC_nodupsPureCCA_v3.npz` (2026-09-17). The original computes them with sclab 0.4.2 and scanpy from the filtered h5ad objects, the marker table `fig2/assets/sctype_markers_cc_phase.csv.gz` and NDBSpline. sclab, scanpy and the marker table are not in this repository. A later stage that uses the scrna part can make them again.
@@ -50,4 +50,4 @@
 
 ## Not in this stage
 
-- Other main-figure panels: Fig 1A and 1B, Fig 3A (CUT&RUN profiles, stage 18f), Fig 3B (selection flow), Fig 3E and 3F, and the panels of Fig 4 and Fig 5. Stages 18e and 18f make some of them. The others need inputs that are not in the bundle yet, or they are drawings. The letters are those of the manuscript version 8.
+- Other main-figure panels: Fig 1A and 1B (stage 18g), Fig 3A (CUT&RUN profiles, stage 18f), Fig 3B (selection flow), Fig 3E and 3F, and the panels of Fig 4 and Fig 5. Stages 18e, 18f and 18g make the data panels among them. The others are drawings, microscopy or figures of the collaborating teams. The letters are those of the manuscript version 8.
