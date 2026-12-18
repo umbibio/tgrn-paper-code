@@ -129,3 +129,84 @@ def setup_matplotlib(rc: dict | None = None) -> dict:
     applied.update(rc or {})
     matplotlib.rcParams.update(applied)
     return applied
+
+
+# ---------------------------------------------------------------- reportlab (text measurement)
+# Some panels measure text with reportlab (stringWidth), as in the original scripts. The font names
+# are those of fig_fonts.py. Characters that the font does not have are measured with DejaVu Sans.
+RL_FONT = "Arial"
+RL_BOLD = "Arial-Bold"
+RL_ITALIC = "Arial-Italic"
+RL_BOLDITALIC = "Arial-BoldItalic"
+RL_FALLBACK = {RL_FONT: "DejaVuSans", RL_BOLD: "DejaVuSans-Bold",
+               RL_ITALIC: "DejaVuSans", RL_BOLDITALIC: "DejaVuSans-Bold"}
+_RL_FACES = {RL_FONT: (False, False), RL_BOLD: (True, False), RL_ITALIC: (False, True),
+             RL_BOLDITALIC: (True, True)}
+_RL_DONE = False
+
+
+def dejavu_path(bold: bool = False) -> str:
+    """DejaVu Sans of the system, else the copy that comes with matplotlib."""
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    files = _font_files()
+    if name in files:
+        return str(files[name])
+    import matplotlib
+    return str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / name)
+
+
+@lru_cache(maxsize=1)
+def _cmap() -> frozenset:
+    from fontTools.ttLib import TTFont
+    p = ttf_path()
+    return frozenset(TTFont(p).getBestCmap()) if p else frozenset()
+
+
+def font_has(ch: str) -> bool:
+    """True if the regular face of the panel font has the character ch."""
+    return ord(ch) in _cmap() or ch in "\n\r\t"
+
+
+def register_reportlab() -> None:
+    """Register the four faces of the panel font (Arial, else Liberation Sans) with reportlab under
+    the Arial names, and DejaVu Sans as the per-glyph fallback. Safe to call more than once."""
+    global _RL_DONE
+    if _RL_DONE:
+        return
+    from reportlab.lib.fonts import addMapping
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    for name, (bold, italic) in _RL_FACES.items():
+        p = ttf_path(bold=bold, italic=italic)
+        if p is None:
+            raise RuntimeError("Arial or Liberation Sans is needed to measure the text of the panels")
+        pdfmetrics.registerFont(TTFont(name, p))
+        if RL_FALLBACK[name] not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont(RL_FALLBACK[name], dejavu_path(bold)))
+    pdfmetrics.registerFontFamily(RL_FONT, normal=RL_FONT, bold=RL_BOLD, italic=RL_ITALIC,
+                                  boldItalic=RL_BOLDITALIC)
+    for (b, i), name in {(0, 0): RL_FONT, (1, 0): RL_BOLD, (0, 1): RL_ITALIC, (1, 1): RL_BOLDITALIC}.items():
+        addMapping(RL_FONT, b, i, name)
+    _RL_DONE = True
+
+
+def rl_pieces(text: str, font: str) -> list[tuple[str, str]]:
+    """[(segment, font)]: the characters that the font does not have go to the DejaVu fallback."""
+    fb = RL_FALLBACK.get(font)
+    if fb is None:
+        return [(text, font)] if text else []
+    out: list[list[str]] = []
+    for ch in text:
+        f = font if font_has(ch) else fb
+        if out and out[-1][1] == f:
+            out[-1][0] += ch
+        else:
+            out.append([ch, f])
+    return [(a, b) for a, b in out]
+
+
+def rl_width(text: str, font: str, size: float) -> float:
+    """reportlab stringWidth with the per-glyph fallback."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    register_reportlab()
+    return sum(stringWidth(t, f, size) for t, f in rl_pieces(text, font))

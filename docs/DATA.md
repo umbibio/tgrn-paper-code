@@ -56,6 +56,16 @@ The gene communities are the communities of the REA clustering of the consensus 
 
 In `labels.csv.gz`, `target_ids` is the gene, `cluster_ids` the community and `support` the support. The support of an unassigned gene is 0 in this file. `data/communities/gene_support.csv` gives the support of all 4,619 genes and the reason why a gene is unassigned.
 
+Other files of `data/communities/` (read by the figure panels of stage 18e):
+
+| File | Contents |
+|---|---|
+| `members_long.csv.gz`, `unassigned_members.csv` | One row per assigned gene (community, name, product description, hyperLOPIT call, support, timing), and the 781 unassigned genes |
+| `profiles_long.csv.gz` | The mean and SD of the z-scored expression and accessibility profiles of each community, at 257 times from 0 to 6 h |
+| `gene_localization.csv` | The hyperLOPIT call of each network gene with a call row: class, compartment and probability (`joint_prob`). A call counts at a probability of at least 0.99 |
+| `fingerprint_extract/` | A small extract of the consensus clustering: the per-layer distances (d_R, d_E, d_A), the fused distance and the co-association for the genes that Fig 5A and `supp_clustering` show, the support of all 4,619 genes, the pairs per 0.02 bin of the four distances, and the scaled profiles of these genes. The full 4,619 x 4,619 matrices are not in the repository. `manifest.json` gives the sha256 of the sources and of each file, and the checks that need the full matrices. Read the `.npy.gz` files with `numpy.load(gzip.open(path))` |
+| `rea002_neighborhood/` | Fixed inputs of Fig 5E, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
+
 ## Functional annotation
 
 The folder `annotation/` holds outputs of the Functional Annotator (FA) of the paper, variant "final": the R layer has a square-root transform, all 4,619 clustered genes are analysis genes, and the only hand-curated gene set that it tests is BUD. The FA files hold rows for three geometries. The tables use the REA rows only.
@@ -72,7 +82,33 @@ The folder `annotation/` holds outputs of the Functional Annotator (FA) of the p
 | Tightness | The probability that two members of a community get the same call. `community_tightness_null_summary.csv` compares it with 1,000 matched random gene sets |
 | `community_id` | The community, `ml###` (as in the clustering files) |
 
-`params.json` of each run gives the settings. `foundation/ontology_closure.parquet` lists the GO ancestors of each GO term. Read it with `pandas.read_parquet(path)`.
+`params.json` of each run gives the settings. `foundation/ontology_closure.parquet` lists the GO ancestors of each GO term. `foundation/catalog_curated_sets.parquet` lists the curated sets (ID, name, namespace), `foundation/catalog_curated_memberships.parquet` their member genes (with the GO descendants), and `foundation/catalog_mj_manual_memberships.parquet` the members of BUD. The 696 tested curated sets are the sets with 5 to 500 of the 4,619 genes. Read the `.parquet` files with `pandas.read_parquet(path)`.
+
+`tightness_null_draws/rhoptry_community_null_draws.csv` holds the tightness of the 1,000 matched random gene sets of rea002 (`ml002`). It is a fixed input: the draws come from the random stream of the Functional Annotator Suite. Their mean and SD equal the stored null summary.
+
+## Regulator similarity
+
+The folder `coregulation/` holds the regulator-similarity outputs of the Functional Annotator Suite, variant "final". Each subfolder has the name of the suite output folder.
+
+| File | Contents |
+|---|---|
+| `support_adjusted_regulator_similarity_v1/pair_frames.csv.gz` | One row per factor pair and frame: 210 pairs x (24 windows + the frame `all`). Lengths `norm_a`, `norm_b`, `dot`, closeness, the null (`null_mean`, `null_sd`, `null_q99`, `null_max`), `excess_closeness`, `support_residual_excess`, `scoreable` and `active` |
+| `support_adjusted_regulator_similarity_v1/integrated.csv.gz` | One row per factor pair over all 24 windows: the count of active windows, the temporal state and `core_member` |
+| `support_adjusted_regulator_similarity_v1/method.json`, `params.json` | The rules in words, and the run settings (network, R-layer transform `sqrt`, 1,000 null networks, seed) |
+| `integrated_regulator_network_v2_1/pairs.csv.gz` | One row per factor pair (210 pairs of 21 factors): the tier flags of the integrated network, for example `similarity_family` and `core_member` |
+
+| Term | Meaning |
+|---|---|
+| Pair | Two factors, `pair_id` = `<factor a>__<factor b>` |
+| Frame | One window (`frame_id` `t_0.00` to `t_5.75`, `time` in hours, one window every 15 min) or all 24 windows (`frame_id` `all`) |
+| Fingerprint | The signed edge weights of one factor in one window, each as sign(w) x sqrt(abs(w)), split into an activation and a repression channel |
+| Closeness | 1 - (2/pi) arccos(cos+), with cos+ the non-negative cosine of the two fingerprints. 0 = no shared targets, 1 = identical |
+| Scoreable | At least 100 shared accepted cells (`shared_accepted_n`) |
+| Null | 1,000 randomizations of the accepted-edge mask per window (Curveball): `null_mean`, `null_sd`, `null_q99`, `null_max` |
+| Active | A frame with closeness at or above the null q99, at or above 0.30, at least 0.10 above the null mean and at least 0.02 above the support trend |
+| Similarity family | The pairs of `pairs.csv.gz` with `similarity_family`: the pairs that the Fig 3E circles can show |
+
+The "sqrt" in `params.json` is the transform of the R layer of the network, not a variant of the annotator.
 
 ## Curated inputs
 

@@ -45,7 +45,9 @@ figures/ (fonts.py, palette.py, kaleido_compat.py, pxcanvas.py)
   that the panels use, and the phase colors of fig1/scripts/build_panels.py. pxcanvas.py is
   unchanged, except the font lookup and an export() that writes PDF and PNG only.
   The matplotlib part of fonts.py (setup_matplotlib, mpl_family) has the font settings of
-  fig_fonts.py (MPL_FONT_RC). figures/mplpanel.py is written for this repository. Its regions in mm
+  fig_fonts.py (MPL_FONT_RC). The reportlab part of fonts.py (register_reportlab, rl_width) has the
+  font registration and text measurement of fig_fonts.py. figures/plotlyspec.py is written for this
+  repository. figures/mplpanel.py is written for this repository. Its regions in mm
   from the top-left corner follow the crop boxes of the page-layout script of the Supplementary
   Methods figures (planning/methods_supp_2026-10-25/scripts/compose.py, sha256
   38c0dfbf59d22786dc96b9317b7d75ee7b6833deb72554584b833bee7483eb41).
@@ -120,3 +122,55 @@ render_new.py)
   builds (proto_f_consensus_freq.csv of Fig 3, param_counts.csv of the front-parameter-frequency
   item) are removed. The front membership is checked against stage 11 instead. render_new.py keeps
   four panel functions, which take their tables as arguments and return the figure.
+
+stages/18e_figure_panels_communities/
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-17):
+    fig4/scripts/build_profiles.py                     a4cfa17b596c78d372e04f39288616f42acdf3520c0aa7fb36f2352afc4d0fa5
+    fig4/scripts/build_peak_wheel.py                   43af45193d4ffd8127a8c9756ea4373fd2e3c0a2f22c3133d3115491216793b2
+    fig4/scripts/build_community_detail.py             b27ee6aba5ce353909223ad2639fce1b54c2dfbca1971937147ed5184896ce37
+    fig4/scripts/build_rop65_network.py                7d0ba6da1ef8dfc795fce942aa9df96cd416ccb810b87d9a64682e7bd14436cb
+    fig4/scripts/build_assembled_pdf.py                0e1424b41371e2d6a8319b66ce327e64f7df441cd710e9600465da35f5bb24ee
+    fig4/scripts/build_fingerprint_schematic.py        365af0d098225f200b9fa561ffe06a6fd9ae35d3cced281fe277acd4e55ecba7
+    fig4/scripts/build_coreg_networks.py               ccd4fd99f130a49de6b52d1d133fc58c8f823ee632ca756966ce4d0116394509
+    fig4/scripts/fig4_layout.py                        896716d2ca3bad4c4fc650c49ef8542a0f5eb3cf60eb0ba65c18a7d782966993
+    fig3/scripts/build_fingerprint_overview.py         e5cab4b50a2033a594041a1c873f7565777a8191e9c86a2cfadeb4143eb7c31b
+    scripts/shared_cube.py                             7c1f8070a18915c72207a34ef11c2e91c7474132fd8fe30c74ea4d92560ad7d1
+    scripts/de_palette.py                              4155d767487e20cd06fa427e4c5671baef67142abc9f776040348f72468d3382
+    supp/scripts/build_gene_fingerprint_schematic.py   5b04cbcd470985919c39858c8de276710c76c5d60c90a68977243f4621d14355
+    supp/scripts/build_layer_distance_distributions.py 25237f8a46b4380b6a2ff7ae93bbb0ae91e1c447229bd4c48265e7b223d53011
+    supp/scripts/build_ensemble_clustering_commitment.py 4cd49c1d6ddfe7bbc89b0bd9f8fe1400b8c2a6cfcbd1ff14348fc56e2f6ff097
+    supp/scripts/build_community_profile_timing.py     db15c206f2aae63ba0d864af86004005a63ff47695675c08e005f8a9812da73e
+    supp/scripts/sm67_common.py                        59cafc79c48aabe511103ba88c0f2b44581b0741f3b818eef081eefc40a6e31e
+    supp/scripts/sm8_rerun_consensus_clustering.py     b3bb349fa6f22320517b4bd42ec12c00d874c4db85fb7c8a0ee8bdabf937d7ed (not copied: it made the cache that extract_sm8.py reads)
+    planning/methods_supp_2026-10-25/scripts/render_common.py da815438e8b407a0f17456193636d449a94a0eae74e870b5060198bb3b52d261
+    planning/methods_supp_2026-10-25/scripts/render_new.py    6d973c2bcf3acb4721d1f412b28ef510799b986c8508fc648b96bc2bb4b02dea
+  and from planning/fig5c_annotation_cards_2026-10-28_fa4619/:
+    fa_imputation_counts.py   3b4e2da55292dcb3bd2f41b2eba069947ba5c5462420f70d4f61c942e5767f6d
+    card_terms_check.py       ddea2574922dbf702e1854798928d67060aa30f1931661eb67216be1948c1823 (go_row only)
+  Module and origin: fig5b_profiles.py (build_profiles.py), fig5c_peak_wheel.py (build_peak_wheel.py,
+  with the link colors of build_assembled_pdf.py), fig5c_fa_counts.py (fa_imputation_counts.py and
+  card_terms_check.go_row), fig5dgi_community_detail.py (build_community_detail.py, with the colors of
+  de_palette.py), fig5e_rop65_network.py (build_rop65_network.py), fingerprint_schematic.py,
+  gene_fingerprint_schematic.py, layer_distance_distributions.py, ensemble_clustering_commitment.py,
+  community_profile_timing.py and sm8_style.py (the scripts of the same names, sm8_style.py from
+  sm67_common.py), extract_sm8.py (selection, tree, support and histogram code of the three supp
+  build scripts above), fig3e_fingerprint_overview.py and fig3e_coreg_networks.py (build_fingerprint_
+  overview.py and build_coreg_networks.py), supp_render_common.py and supp_render_panels.py
+  (render_common.py through the stage 18d copy, and five functions of render_new.py), fig4_layout.py
+  and shared_cube.py (unchanged).
+  Each module keeps only the code of the build that made the placed panel. The drawing code, the
+  calculations and the asserts are unchanged. The absolute paths are replaced by paths in data/ and
+  outputs/. The figure community tables (fig4/assets/) are made again from data/ (assets.py). The
+  Functional Annotator inputs are those of the variant "final": the catalog fields of the v5 payload
+  (sqrt variant) come from the foundation tables of the final variant, with the same values. The
+  numbers of CSV inputs are read as pandas 3.0 read them (legacy_csv.py, which uses the
+  precise_xstrtod port of stage 17f, LICENSE-pandas in the stage folder). Each module docstring
+  lists its changes. The other modules of the stage folder are written for this repository.
+
+stages/18e_figure_panels_communities/fig5e_rop65_network.py and data/communities/rea002_neighborhood/
+  The graph, layer, layout and profile logic follows the talk script of the collaborator project
+  ToxoMap_Cell (penn_talk/talk/schematics/S04_fisher_nlbayes/s04_rop65_network.py, sha256
+  bc2e13703eb3d2b9127ad6508c32fb955149f9253be08b1cb8b2f30effc0d830, repository commit c72c7d5). The
+  four data files in data/communities/rea002_neighborhood/ are copies of penn_talk/data/derived/
+  rop_community/ml002_*.csv of that project. That project has no license file.

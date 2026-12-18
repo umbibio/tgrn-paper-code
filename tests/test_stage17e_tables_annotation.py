@@ -33,7 +33,7 @@ NO_ENV = [m for m in ("pandas", "scipy", "openpyxl", "xlsxwriter", "pyarrow") if
 @unittest.skipIf(NO_ENV, f"not in the uv environment (missing {', '.join(NO_ENV)})")
 class Stage17eTest(unittest.TestCase):
     def test_outputs_match_references(self):
-        self.assertEqual(sum(p.startswith("data/annotation/") for p in INPUTS), 9)
+        self.assertEqual(sum(p.startswith("data/annotation/") for p in INPUTS), 13)   # 9 of stage 17e, 4 more of stage 18e
         for script in ["17e_tables_annotation/run.py", "17e_tables_annotation/verify.py"]:
             r = subprocess.run([sys.executable, str(STAGES / script)], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f"{script}\n{r.stdout}\n{r.stderr}")

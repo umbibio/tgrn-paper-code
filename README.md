@@ -29,6 +29,7 @@ Tables are named by their key. The key is the file name of the workbook, `data/r
 | Tables `software_versions`, `pf_stage_markers` and `sequencing_accessions` (software and versions, *P. falciparum* stage markers, sequencing libraries and accessions). The first two come from fixed inputs, curated by hand or external. Run stages 11, 17a to 17e and 18a first | `stages/17f_tables_curated` | `uv run python stages/17f_tables_curated/run.py` | 10 seconds | core, stages 11 and 17a to 17e |
 | Fig 1G, 1H, 2A, 2B, 3C and 3D: the panels (PDF and PNG) and their plotted values (TSV). Run stage 11 first | `stages/18c_figure_panels_main` | `uv run python stages/18c_figure_panels_main/run.py` | 5 minutes | core, stage 11, Chrome |
 | Supplementary Methods figures `supp_window_de` (Time-course DE windows), `supp_cutrun_edges` (CUT&RUN edges) and `supp_sweep_consensus` (Parameter sweep, Pareto front and consensus network): the data panels (PDF and PNG) and their plotted values (TSV). Run stages 11, 17b and 18a first | `stages/18d_figure_panels_methods` | `uv run python stages/18d_figure_panels_methods/run.py` | 20 seconds | core, stages 11, 17b and 18a |
+| Fig 5A to 5E, 5G, 5I and 3E, and the Supplementary Methods figures `supp_clustering` (Clustering), `supp_annotator` (Functional annotator, panels D and E) and `supp_regulator_similarity` (Regulator similarity): the data panels (PDF and PNG) and their plotted values (TSV and figure JSON). Run stage 17e first | `stages/18e_figure_panels_communities` | `uv run python stages/18e_figure_panels_communities/run.py` | 30 seconds | core, stage 17e, Chrome |
 | The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
 | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
 
@@ -36,7 +37,7 @@ The Time column is for `run.py`. The check takes less than a minute, except for 
 
 "core" and "scrna" are the two parts of the data (see [Get the data](#get-the-data)). "R" means R with limma and edgeR (see [Run](#run)). "Chrome" means a Chrome browser for the image export (see [Run](#run)).
 
-Stages 18c and 18d draw the data panels only. The page layout of the figures is not in this repository. The other tables and figure panels of the paper are not covered yet. They are planned. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
+Stages 18c, 18d and 18e draw the data panels only. The page layout of the figures is not in this repository. The other tables and figure panels of the paper are not covered yet. They are planned. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
 
 ## Get the data
 
@@ -88,11 +89,12 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `grid5` | The parameter grid (630 networks): score tables and the network files of 76 networks | core |
 | `fronts` | The member networks of the five Pareto fronts: `front_rea.txt` (the 61 networks of the front of the paper), `front_r.txt`, `front_re.txt`, `front_inter.txt` and `front_union.txt` | core |
 | `consensus` | The consensus networks of the REA front at 33%, 50% and 67% support. The 50% network is the network of the paper. The support tables of the five fronts, the gene clusterings of the 15 consensus networks and the GO enrichment tests of the communities of the paper network | core |
-| `communities` | The gene communities of the paper network: per-community values, the status of each clustered gene, and the hyperLOPIT and regulator enrichment tests | core |
+| `communities` | The gene communities of the paper network: per-community values, members and mean profiles, the status of each clustered gene, the hyperLOPIT and regulator enrichment tests, a small extract of the clustering matrices, and the fixed inputs of Fig 5E | core |
 | `annotation` | The functional annotation of the genes and the communities (variant "final" of the analysis): the calls of the Functional Annotator, the gene-level calls, the community compositions, the tightness summaries with their matched null, the run settings and the GO ancestor closure | core |
+| `coregulation` | The regulator-similarity outputs of the Functional Annotator Suite (variant "final"): closeness of each factor pair in each window, its null and call, and the pairs of the integrated network | core |
 | `curated` | Fixed inputs with no upstream analysis in this repository: the software table of the manuscript (`software_versions.current.tsv`, curated by hand) and the *P. falciparum* stage-marker list from the Malaria Cell Atlas (`sctype_pfal_stage_markers_mca.csv`, external) | core |
 | `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors), `genes.tsv.gz` (gene annotation) and `gene_sets.tsv` (curated gene sets, of which the paper uses the budding set BUD) | core |
-| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images), the panel data of the Supplementary Methods figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
+| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images and the figure JSON of the plotly panels), the panel data of the Supplementary Methods figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
 | `sra` | Table of the SRA accessions | core |
 
 ### Open the data
@@ -124,7 +126,7 @@ Requirements:
 
 - Linux or macOS.
 - [uv](https://docs.astral.sh/uv/). It installs Python 3.14 and the packages.
-- For stage 18c only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV files only.
+- For stages 18c and 18e only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV (and JSON) files only.
 - For stages 05 and 18b only: R with the Bioconductor packages limma and edgeR. In R, run:
 
   ```r
@@ -150,12 +152,12 @@ Steps:
 To run every stage that needs only the core part (about 15 minutes):
 
 ```bash
-for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods; do
+for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods 18e_figure_panels_communities; do
   uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
 done
 ```
 
-Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. Stage 18d reads results of stages 11, 17b and 18a. The stages do not depend on each other otherwise.
+Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. Stage 18d reads results of stages 11, 17b and 18a. Stage 18e reads a result of stage 17e. The stages do not depend on each other otherwise.
 
 Resources:
 
@@ -178,7 +180,7 @@ Folders:
 uv run python -m unittest discover -s tests
 ```
 
-The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 18c is also skipped when kaleido cannot start Chrome. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
+The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 18c is also skipped when kaleido cannot start Chrome. The test of stage 18e then runs with `--no-images`. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
 
 ## Raw data and related resources
 
