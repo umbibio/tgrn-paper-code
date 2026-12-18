@@ -131,7 +131,7 @@ stages/18e_figure_panels_communities/
     fig4/scripts/build_community_detail.py             b27ee6aba5ce353909223ad2639fce1b54c2dfbca1971937147ed5184896ce37
     fig4/scripts/build_rop65_network.py                7d0ba6da1ef8dfc795fce942aa9df96cd416ccb810b87d9a64682e7bd14436cb
     fig4/scripts/build_assembled_pdf.py                0e1424b41371e2d6a8319b66ce327e64f7df441cd710e9600465da35f5bb24ee
-    fig4/scripts/build_fingerprint_schematic.py        365af0d098225f200b9fa561ffe06a6fd9ae35d3cced281fe277acd4e55ecba7
+    fig4/scripts/build_fingerprint_schematic.py        77b921c46fcc3e66d5a6f359e1c235df03abd21d1336d7dd962a8082b23467c0
     fig4/scripts/build_coreg_networks.py               ccd4fd99f130a49de6b52d1d133fc58c8f823ee632ca756966ce4d0116394509
     fig4/scripts/fig4_layout.py                        896716d2ca3bad4c4fc650c49ef8542a0f5eb3cf60eb0ba65c18a7d782966993
     fig3/scripts/build_fingerprint_overview.py         e5cab4b50a2033a594041a1c873f7565777a8191e9c86a2cfadeb4143eb7c31b

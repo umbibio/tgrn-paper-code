@@ -118,8 +118,8 @@ The panels are those of the original figure code. Each module of this folder kee
 ## Notes for readers
 
 - The images use the font Arial. When Arial is not installed, the panels use Liberation Sans or DejaVu Sans. `run.py` prints the font that it uses.
-- The panels are the provisional builds that the manuscript version 8 places: Fig 3E of 2026-12-10, Fig 3F of 2026-12-10, Fig 4 with the FA panels of 2026-10-28, and the circles of Fig 5A of 2026-10-25.
-- Fig 3F has two text labels that point to the community figure by its earlier number: "Fig. 5C–E" and "Fig. 5E". In version 8 they are Fig 4C to 4E and Fig 4E. The stage draws the text of the placed image.
+- The panels are the provisional builds that the manuscript version 8 places: Fig 3E of 2026-12-10, Fig 3F of 2026-12-18, Fig 4 with the FA panels of 2026-10-28, and the circles of Fig 5A of 2026-10-25.
+- Fig 3F has three text labels that point to other figures: "Fig. 3E" (the cube), "Fig. 4C–E" and "Fig. 4E" (the community figure). They are the references of version 8. The stage draws the text of the placed image.
 - Fig 5A of version 8 is a later layout of the same circles: a title, a key and the window calls of the three pairs, 180 mm wide. This stage draws the strip of the six circles. The edges, colors and highlighted pairs are the same.
 - The full distance and co-association matrices of the clustering (4,619 x 4,619 genes, about 400 MB) are not in the repository. `data/communities/fingerprint_extract/` holds the parts that the panels show, the support of all genes, and the pair counts per bin of the distance histograms of `supp_clustering` C (the histograms need all 10.7 million gene pairs). Its `manifest.json` gives the sha256 of the sources and the results of the checks that need the full matrices.
 - Fig 4D reads fixed inputs: the REA distances and the WT profiles of the 176 members of rea002, as the talk data of the collaborating project gave them. The layout of the network is computed again here, and its positions are identical to those of the published panel.

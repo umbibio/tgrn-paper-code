@@ -1,18 +1,17 @@
 """Fig 3F (Fig 5A before the v8 manuscript): the gene fingerprint schematic (full-width strip, 624 x 141 px).
 
 Code from the figure scripts of the paper: fig4/scripts/build_fingerprint_schematic.py, run as
-"--redesign-5a --kz-cube --kz-slice-stack --rearr" (the panel fig4_fingerprint_schematic_1page_5a_rearr_provisional,
-2026-12-10, which the v8 manuscript places under Fig 3E). See NOTICE.txt of this stage. The data functions
+"--redesign-5a --kz-cube --kz-slice-stack --rearr3 --v8" (the panel fig4_fingerprint_schematic_1page_5a_v8nums_provisional,
+2026-12-18, which the v8 manuscript places as Fig 3F). See NOTICE.txt of this stage. The data functions
 and the drawing code of that run are unchanged. The changes:
 
 - Only the code of that run is kept. The other variants of the strip (the first strip with the angle
-  diagram, community sizes and Proximity Recall, --trim-3e, --rop65-panel, --rearr3) are not kept. Their
-  flags are constants here: COMM_PANELS "Fig. 5C–E", CUBE_REF "Fig. 3", FA_TEST_REF "Fig. 5E". The
-  --rearr run differs from the earlier v3 run (no --rearr) only in these two text labels. Its tables are
-  identical byte for byte to those of the v3 run.
-- The two text labels use the number that the community figure had before v8 (Fig 5). In v8 they
-  point to Fig 4C to 4E and Fig 4E. The image that v8 places has the same text. A later build of the
-  authors can change it.
+  diagram, community sizes and Proximity Recall, --trim-3e, --rop65-panel, the --rearr and --rearr3
+  runs) are not kept. Their flags are constants here: COMM_PANELS "Fig. 4C–E", CUBE_REF "Fig. 3E",
+  FA_TEST_REF "Fig. 4E". The --v8 run differs from the earlier --rearr run only in these three text
+  labels. Its tables are identical byte for byte to those of the --rearr run and of the v3 run.
+- The three text labels are the figure references of the v8 manuscript: the cube of Fig 3E and the
+  community panels Fig 4C to 4E and Fig 4E. They are the same as in the image that v8 places.
 - The inputs are files in data/ (fingerprint_inputs.py). The distance and co-association matrices of
   the clustering rerun (408 MB) are replaced by their extract (data/communities/fingerprint_extract,
   extract_sm8.py): the rows of the 3 tracked genes and the 16 x 16 blocks of the genes shown.
@@ -36,14 +35,14 @@ import shared_cube
 from fig_fonts import PLOTLY_FONT
 from tgrn_paper.figures.palette import ACT, REP
 
-# the flags of the run "--redesign-5a --kz-cube --kz-slice-stack --rearr"
-COMM_PANELS = "Fig. 5C–E"
+# the flags of the run "--redesign-5a --kz-cube --kz-slice-stack --rearr3 --v8"
+COMM_PANELS = "Fig. 4C–E"
 REDESIGN = True
 KZ_CUBE = True
 KZ_SLICE_STACK = True
-TABLE_TAG = "5a_rearr"
-CUBE_REF = "Fig. 3"
-FA_TEST_REF = "Fig. 5E"
+TABLE_TAG = "5a_v8nums"
+CUBE_REF = "Fig. 3E"
+FA_TEST_REF = "Fig. 4E"
 
 PX_PER_IN = 96.0
 IMG_SCALE = 3.2
