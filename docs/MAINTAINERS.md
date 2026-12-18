@@ -11,7 +11,7 @@ This page is for people who change the repository. It covers the folder rules, t
 ## Folder rules
 
 - `stages/NN_name/` contains the code of one stage. A letter after the number marks a part of a stage, for example `18a`.
-- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
+- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 18d reads outputs of stages 11, 17b and 18a. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
 - Each stage writes its results to `outputs/NN_name/`.
 - `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
 - Git ignores `data/` (except the manifests and the example provenance table), `outputs/`, `bundles/` and `.env`.
@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 531 | 1.30 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 554 | 1.31 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -40,6 +40,7 @@ Stages and parts:
 | 18a | yes | no |
 | 18b | yes | yes |
 | 18c | yes | no |
+| 18d | yes | no |
 
 The test of a stage is skipped when a part that the stage needs is not in `data/`. The skip message names the bundle, for example "needs the scrna bundle".
 
@@ -187,6 +188,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
 | 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |
 | 18c | Main-figure data panels, first set (Fig 1G, 1H, 2A, 2B, 3C, 3D) | Ready. Rerun and compare the plotted values with the published panel data. Renders PDF and PNG with plotly and kaleido (Chrome) | Pooled DE tables, CUT&RUN targets, annotations, doublet calls, shared scVI embedding and stored phase scores (fixed inputs), consensus network, front points of stage 11, published panel data and images |
+| 18d | Supplementary Methods data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
 | 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests

@@ -44,6 +44,11 @@ figures/ (fonts.py, palette.py, kaleido_compat.py, pxcanvas.py)
   (the same character widths) as the second choice. palette.py keeps the colors of de_palette.py
   that the panels use, and the phase colors of fig1/scripts/build_panels.py. pxcanvas.py is
   unchanged, except the font lookup and an export() that writes PDF and PNG only.
+  The matplotlib part of fonts.py (setup_matplotlib, mpl_family) has the font settings of
+  fig_fonts.py (MPL_FONT_RC). figures/mplpanel.py is written for this repository. Its regions in mm
+  from the top-left corner follow the crop boxes of the page-layout script of the Supplementary
+  Methods figures (planning/methods_supp_2026-10-25/scripts/compose.py, sha256
+  38c0dfbf59d22786dc96b9317b7d75ee7b6833deb72554584b833bee7483eb41).
 
 Code from other projects in the stage folders
 
@@ -87,3 +92,31 @@ fig2a_phase_scores.py, fig3_cd.py)
   sclab, has no command-line options and no caches, and takes the Fig 2B tables from this stage.
   Fig 3C keeps only pareto_row_figure, and its points come from stage 11. Fig 3D checks its totals
   against the record of the consensus run in place of a figure summary file.
+
+stages/18d_figure_panels_methods/ (sm67_common.py, de_timecourse_core.py, de_windows_composition.py,
+parameter_grid.py, threshold_network_size.py, pareto_front.py, front_parameter_space.py,
+consensus_vote.py, consensus_support_threshold.py, peak_gene_assignment.py, render_common.py,
+render_new.py)
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-17):
+    supp/scripts/sm67_common.py                              59cafc79c48aabe511103ba88c0f2b44581b0741f3b818eef081eefc40a6e31e
+    supp/scripts/de_timecourse_core.py                       7bf70fae9535ca96c801e10f54fc8a34c1c84455446a7cc17184f19f8a9ecc62
+    supp/scripts/build_de_windows_composition.py             be6bbb3ea07bd0105dc37695feb3cfac99b8c5ad830ee1277d1d349c6997c367
+    supp/scripts/build_parameter_grid.py                     a7523d842c26ebe02ce464832343cf28152eed85df3b0b847d0be1f50a9d4b7e
+    supp/scripts/build_threshold_network_size.py             60febae1bdf0f72f3bb3866e0515dcc16766e91d6ad8fac9058480b18f11436e
+    supp/scripts/build_pareto_front.py                       1ce671a2edd6f157a0c5b3da5704bfa7b91d30f7c2b24fa3863a44a9ba44cb1b
+    supp/scripts/build_front_parameter_space.py              eb5a3d0946bcc36a693dc2ee681849d0212fed4f6d735ced99a3dc0d02876a95
+    supp/scripts/build_consensus_vote.py                     381c73fb7910545ec565341122d2801f7440072279a8b6937ff8b54292d055a3
+    supp/scripts/build_consensus_support_threshold.py        4d32b96e2f66fd2304ca7fafa23be9f899f36b7cd82514fd9a4c98fd8739ee5f
+    supp/scripts/build_peak_gene_assignment_normalization.py 09f53c335039cf24d112cdff8432c46e20913750a66cb78ec0c6f63fb8f4e71d
+    planning/methods_supp_2026-10-25/scripts/render_common.py da815438e8b407a0f17456193636d449a94a0eae74e870b5060198bb3b52d261
+    planning/methods_supp_2026-10-25/scripts/render_new.py    6d973c2bcf3acb4721d1f412b28ef510799b986c8508fc648b96bc2bb4b02dea
+  The calculations and the drawing code are unchanged. The absolute paths are replaced by paths in
+  data/ and outputs/. The changes: each main() is split into the calculation, the tables and the
+  figure, and run.py writes the files. The panel letters are not drawn (LETTERS = False). The
+  sm67_common.py and de_timecourse_core.py copies keep only the parts that the stage uses, and the
+  fonts come from tgrn_paper.figures.fonts. The source tables of other figure builds are replaced by
+  outputs of stages 11, 17b and 18a and by inputs in data/. Checks against two files of other figure
+  builds (proto_f_consensus_freq.csv of Fig 3, param_counts.csv of the front-parameter-frequency
+  item) are removed. The front membership is checked against stage 11 instead. render_new.py keeps
+  four panel functions, which take their tables as arguments and return the figure.

@@ -28,6 +28,7 @@ Tables are named by their key. The key is the file name of the workbook, `data/r
 | Tables `annotator_calls`, `community_compositions` and `community_summaries` (calls of the Functional Annotator, functional composition and annotation enrichment of the communities, community tightness summaries) | `stages/17e_tables_annotation` | `uv run python stages/17e_tables_annotation/run.py` | 10 seconds | core |
 | Tables `software_versions`, `pf_stage_markers` and `sequencing_accessions` (software and versions, *P. falciparum* stage markers, sequencing libraries and accessions). The first two come from fixed inputs, curated by hand or external. Run stages 11, 17a to 17e and 18a first | `stages/17f_tables_curated` | `uv run python stages/17f_tables_curated/run.py` | 10 seconds | core, stages 11 and 17a to 17e |
 | Fig 1G, 1H, 2A, 2B, 3C and 3D: the panels (PDF and PNG) and their plotted values (TSV). Run stage 11 first | `stages/18c_figure_panels_main` | `uv run python stages/18c_figure_panels_main/run.py` | 5 minutes | core, stage 11, Chrome |
+| Supplementary Methods figures `supp_window_de` (Time-course DE windows), `supp_cutrun_edges` (CUT&RUN edges) and `supp_sweep_consensus` (Parameter sweep, Pareto front and consensus network): the data panels (PDF and PNG) and their plotted values (TSV). Run stages 11, 17b and 18a first | `stages/18d_figure_panels_methods` | `uv run python stages/18d_figure_panels_methods/run.py` | 20 seconds | core, stages 11, 17b and 18a |
 | The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
 | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
 
@@ -35,7 +36,7 @@ The Time column is for `run.py`. The check takes less than a minute, except for 
 
 "core" and "scrna" are the two parts of the data (see [Get the data](#get-the-data)). "R" means R with limma and edgeR (see [Run](#run)). "Chrome" means a Chrome browser for the image export (see [Run](#run)).
 
-Stage 18c draws the data panels only. The page layout of the figures is not in this repository. The other tables and figure panels of the paper are not covered yet. They are planned. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
+Stages 18c and 18d draw the data panels only. The page layout of the figures is not in this repository. The other tables and figure panels of the paper are not covered yet. They are planned. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
 
 ## Get the data
 
@@ -91,7 +92,7 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `annotation` | The functional annotation of the genes and the communities (variant "final" of the analysis): the calls of the Functional Annotator, the gene-level calls, the community compositions, the tightness summaries with their matched null, the run settings and the GO ancestor closure | core |
 | `curated` | Fixed inputs with no upstream analysis in this repository: the software table of the manuscript (`software_versions.current.tsv`, curated by hand) and the *P. falciparum* stage-marker list from the Malaria Cell Atlas (`sctype_pfal_stage_markers_mca.csv`, external) | core |
 | `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors), `genes.tsv.gz` (gene annotation) and `gene_sets.tsv` (curated gene sets, of which the paper uses the budding set BUD) | core |
-| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images) and the Fig 3C data. The stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
+| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images), the panel data of the Supplementary Methods figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
 | `sra` | Table of the SRA accessions | core |
 
 ### Open the data
@@ -149,12 +150,12 @@ Steps:
 To run every stage that needs only the core part (about 15 minutes):
 
 ```bash
-for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main; do
+for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods; do
   uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
 done
 ```
 
-Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. The stages do not depend on each other otherwise.
+Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. Stage 18d reads results of stages 11, 17b and 18a. The stages do not depend on each other otherwise.
 
 Resources:
 

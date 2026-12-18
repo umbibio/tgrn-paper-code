@@ -6,6 +6,10 @@ and the overlap checks. That file is the Arial file when it is installed. Otherw
 Sans, which has the same character widths as Arial, so the layout does not change. Most Linux
 systems also show Liberation Sans in place of Arial. When neither font is found, the widths come
 from an estimate, and the label layout can differ from the published panel.
+
+The matplotlib panels use the same files (setup_matplotlib). Glyphs that the font does not have
+come from DejaVu Sans, one glyph at a time, and math symbols from STIX Sans. Both come with
+matplotlib.
 """
 from __future__ import annotations
 
@@ -76,3 +80,52 @@ def measure_font() -> str:
         return "none found (estimated widths)"
     family = "Arial" if Path(p).name in ARIAL_FILES["regular"] else "Liberation Sans"
     return f"{family} ({p})"
+
+
+# ---------------------------------------------------------------- matplotlib
+MPL_FALLBACK = "DejaVu Sans"
+
+
+def mpl_family() -> str:
+    """The family name of the matplotlib panels: Arial, else Liberation Sans, else DejaVu Sans."""
+    p = ttf_path()
+    if p is None:
+        return MPL_FALLBACK
+    return "Arial" if Path(p).name in ARIAL_FILES["regular"] else "Liberation Sans"
+
+
+def setup_matplotlib(rc: dict | None = None) -> dict:
+    """Reset matplotlib to its defaults, then apply the font settings of the panels and rc.
+
+    The four faces of the font are added to the font manager. The text and the mathtext use the
+    font (rm, it, bf, sf), with DejaVu Sans as the glyph fallback and STIX Sans for math symbols.
+    The PDF files embed the fonts as TrueType (Type 42). Returns the settings applied.
+    """
+    import matplotlib
+    from matplotlib import font_manager as fm
+
+    matplotlib.rcdefaults()
+    family = mpl_family()
+    if family != MPL_FALLBACK:
+        for bold, italic in ((False, False), (True, False), (False, True), (True, True)):
+            p = ttf_path(bold=bold, italic=italic)
+            if p is not None:
+                fm.fontManager.addfont(p)
+    applied = {
+        "font.family": [family, MPL_FALLBACK],
+        "font.sans-serif": [family, MPL_FALLBACK],
+        "mathtext.fontset": "custom",
+        "mathtext.rm": family,
+        "mathtext.it": f"{family}:italic",
+        "mathtext.bf": f"{family}:bold",
+        "mathtext.bfit": f"{family}:bold:italic",
+        "mathtext.sf": family,
+        "mathtext.cal": f"{family}:italic",
+        "mathtext.fallback": "stixsans",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+    }
+    applied.update(rc or {})
+    matplotlib.rcParams.update(applied)
+    return applied
