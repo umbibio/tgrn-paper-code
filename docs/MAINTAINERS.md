@@ -11,7 +11,7 @@ This page is for people who change the repository. It covers the folder rules, t
 ## Folder rules
 
 - `stages/NN_name/` contains the code of one stage. A letter after the number marks a part of a stage, for example `18a`.
-- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 18d reads outputs of stages 11, 17b and 18a. Stage 18e reads an output of stage 17e. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
+- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 18d reads outputs of stages 11, 17b and 18a. Stage 18e reads an output of stage 17e. Stage 18f reads only `data/`. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
 - Each stage writes its results to `outputs/NN_name/`.
 - `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
 - Git ignores `data/` (except the manifests and the example provenance table), `outputs/`, `bundles/` and `.env`.
@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 644 | 1.32 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 690 | 1.36 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -42,6 +42,7 @@ Stages and parts:
 | 18c | yes | no |
 | 18d | yes | no |
 | 18e | yes | no |
+| 18f | yes | no |
 
 The test of a stage is skipped when a part that the stage needs is not in `data/`. The skip message names the bundle, for example "needs the scrna bundle".
 
@@ -60,7 +61,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `f81afadc` (not packed yet, download about 1.18 GB), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
+Current bundles: core `124e87ef` (not packed yet, download about 1.23 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
 
 The members of the bundle are in this order:
 
@@ -202,6 +203,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 18c | Main-figure data panels, first set (Fig 1G, 1H, 2A, 2B, 3C, 3D) | Ready. Rerun and compare the plotted values with the published panel data. Renders PDF and PNG with plotly and kaleido (Chrome) | Pooled DE tables, CUT&RUN targets, annotations, doublet calls, shared scVI embedding and stored phase scores (fixed inputs), consensus network, front points of stage 11, published panel data and images |
 | 18d | Supplementary Methods data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
 | 18e | Gene-community data panels (Fig 5A to 5E, 5G, 5I, Fig 3E, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 5F, 5H, 5J) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 5E and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |
+| 18f | CUT&RUN signal panels (Fig 3A, and the CUT&RUN peaks and target genes per factor of an earlier layout of Fig 3) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 3B (drawn flow diagram) is not in it | TSS matrices (`computeMatrix`, duplicate-free reads) and peak files of the 21 factors at q = 0.075, CUT&RUN peak-gene table, promoter windows, peak-calling QC, panel data and images of the original build |
 | 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests

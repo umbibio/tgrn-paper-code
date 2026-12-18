@@ -42,6 +42,20 @@ The table `rea_pareto_front` has three objectives. All three are maximized.
 
 The Pareto front holds the 61 networks for which no other network is at least as good on all three and better on one.
 
+## CUT&RUN peaks and signal
+
+The folder `cnr/` holds the CUT&RUN data of the 21 network libraries (one library per factor). The file names use the lab name of the library, for example `MYBX_CnR` (factor Cdc5) or `AP2IX-5_CnR_rep2`. Table `cutrun_samples` gives the lab name (column `Lab name`) and the factor of each library.
+
+| File | Contents |
+|---|---|
+| `network_CnR_2026-08-11_nodups_q0.075_fe1.0.csv.gz` | The peak-gene table at q = 0.075: one row per factor and target gene, with the peak file, the fold enrichment (`signal_value`), the P value and the q value of the assigned peak |
+| `peakcalls/2026-08-11_nodups_q0.075_fe1.0/<library>_Vs_IgG_CnR_peaks.narrowPeak` | The MACS2 peaks of the library against the IgG control at q < 0.075 (narrowPeak format: chromosome, start, end, name, score, strand, fold enrichment, -log10 P, -log10 q, summit offset). One row per peak |
+| `mtx_nodups/<library>.nodups.TSS_mtx.gz` | The TSS matrix of the library (deepTools `computeMatrix reference-point`, from duplicate-free reads): 8,778 gene rows and 400 bins of 10 bp, from 2 kb upstream to 2 kb downstream of the TSS, on the strand of the gene |
+| `TSS_1000bpUp_1000bpDown.bed` | The promoter window (TSS -1 kb to +1 kb) of each of the 8,178 chromosome genes. A gene is a target of a factor when a peak overlaps this window by at least 1 bp |
+| `qc/macs2_peaks_<run>_all_peak_calling_qc.csv` | The peak-calling QC of all library pairs at each q value (fragments, peaks, FRiP, signal-to-noise) |
+
+A TSS matrix is a gzip text file. Line 1 is `@` and a JSON header with the settings (bins, region groups, sample label). Each other line is one gene: six BED columns (chromosome, start, end, gene ID, score, strand), then the 400 bin values. A value is the mean coverage of the bin. `nan` marks a bin past the end of a chromosome. The 600 rows on the KE* scaffolds are not on the 14 chromosomes, and Fig 3A drops them. Read a matrix in Python with `pd.read_csv(path, sep="\t", skiprows=1, header=None)`. Columns 6 to 405 are the bins.
+
 ## Gene communities
 
 The gene communities are the communities of the REA clustering of the consensus network of the paper (`front_rea__cons50`).
@@ -149,4 +163,6 @@ The P values rank the genes. They are not calibrated P values, because the pseud
 | `.xlsx` workbooks | Any spreadsheet program. The sheet `Info` comes first and describes each sheet and column |
 | `data/sra/sra_accessions_PRJNA1573244.tsv` | `pandas.read_csv(path, sep="\t", comment="#")`. The `#` lines at the top give the BioProject, a release note and the meaning of the columns. They also name the two runs of the paper that are in BioProject PRJNA1002574 |
 | `.parquet` | `pandas.read_parquet(path)` (needs pyarrow, which is in the uv environment) |
+| `.narrowPeak` | `pandas.read_csv(path, sep="\t", header=None)`. The file has no header line |
+| `.TSS_mtx.gz` | `pandas.read_csv(path, sep="\t", skiprows=1, header=None)`. Line 1 is a JSON header after `@` |
 | Other `.csv`, `.tsv` and gzip files | The standard readers. They have no `#` lines |

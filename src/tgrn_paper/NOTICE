@@ -174,3 +174,14 @@ stages/18e_figure_panels_communities/fig5e_rop65_network.py and data/communities
   bc2e13703eb3d2b9127ad6508c32fb955149f9253be08b1cb8b2f30effc0d830, repository commit c72c7d5). The
   four data files in data/communities/rea002_neighborhood/ are copies of penn_talk/data/derived/
   rop_community/ml002_*.csv of that project. That project has no license file.
+
+stages/18f_figure_panels_cutrun/cnr_panels.py
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-18):
+    fig3/scripts/build_cnr_panels.py   55dce01c1588f471bd4d1585bada7a5eb7749671efe4b261a861886485ded717
+    fig2/scripts/factor_names.py       0df24e39a007effb89fd74993f95bddea3c32981d035c3295fb122dc1d58f391 (CANONICAL_NAME and display_name only)
+  The calculations, the drawing code and the asserts are unchanged, except the check against the
+  promoter_intersections.tsv files, which are not in the bundle. The absolute paths are replaced by
+  paths in data/. Only the placed variant of Fig 3A is kept: the all-gene variant and the IgG
+  variant are removed. The module docstring lists the changes. run.py and verify.py are written for
+  this repository.
