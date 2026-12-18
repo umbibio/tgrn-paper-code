@@ -49,6 +49,10 @@ The references in `data/reference/figures/fig5/`, `fig3/` and the item folders a
 - The coregulation files of the final variant are the same files as those of the sqrt variant (they resolve to `runs/sqrt_r_layer/phase2c`). `regulator_distance_atlas/pair_metrics.csv.gz` differs between the variants and is not read.
 - "sqrt" in the Fig 3F summary and in `params.json` is the R-layer transform of the network geometry, not the FA Suite sqrt variant.
 
+## Fig 4A timeline table (2026-12-18)
+
+- `fig4a_timeline.tsv` is new. The original build wrote no table of the timeline. `panels_fig4.fig4a_timeline` takes the rise, peak and fall times of `assets.community_timing()` and the markers of `fig4a_profiles.load_regulation_overlay_vote()` (the default thresholds of the panel: vote 0.70, fdr < 1e-10). `checks_fig4.check_fig4a_timeline` checks it against the Rise, Fall, Peak, Activation and Repression traces of `fig4a.json` (each x is a table value plus a whole number of 6 h cycles, and the hover text names the factor) and against E rise, E peak and E fall of the published `gene_communities` workbook (2 decimals), and of the stage 17d TSV when it is there. 423 markers. A test with one changed peak and one changed factor failed as expected.
+
 ## Code
 
 The origin files and their sha256 are in `src/tgrn_paper/NOTICE`. Each module docstring lists its changes. The modules keep only the code of the build of the placed panel. `fig4a_profiles.py`, `fig4b_peak_wheel.py` and `fig4cfh_community_detail.py` were cut from the original scripts by keeping the top-level definitions that the build uses (an AST closure from the build function), then edited by hand.

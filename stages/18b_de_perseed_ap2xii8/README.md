@@ -2,7 +2,7 @@
 
 Stage folder: `stages/18b_de_perseed_ap2xii8/`
 
-The pooled differential expression (DE) runs 20 random pseudo-replicate partitions of the cells (seeds 0 to 19) and pools them with Rubin's rules. The pooled tables keep only the pooled values. The panels of the Supplementary Methods section "Time-course differential expression" also show the values of each seed and the pseudo-replicates.
+The pooled differential expression (DE) runs 20 random pseudo-replicate partitions of the cells (seeds 0 to 19) and pools them with Rubin's rules. The pooled tables keep only the pooled values. The panels of the supplementary figure `supp_window_de` ("Differential expression within time windows") also show the values of each seed and the pseudo-replicates.
 
 This stage runs the 20 seeds of one comparison again, AP2XII-8 against RH (wild type), and keeps the values of each seed. Then it pools the seeds and compares the pooled result with the published pooled DE table. The outputs are the source data of these panels.
 
@@ -13,7 +13,7 @@ uv run python stages/18b_de_perseed_ap2xii8/run.py
 uv run python stages/18b_de_perseed_ap2xii8/verify.py
 ```
 
-- Time: about 4 minutes. Memory: about 1.2 GB.
+- Time: `run.py` about 4.6 minutes. Memory: about 1.4 GB for `run.py`, and about 1.6 GB at peak for `verify.py`.
 - Needs: the core and scrna parts of the data, and R with limma and edgeR (see the [README](../../README.md#run)). No other stage. The stage calls `Rscript`. To use another executable, set `RSCRIPT`, for example `RSCRIPT=/path/to/bin/Rscript`.
 - `run.py --seeds 1` runs only seed 0 and skips the pooled comparison. Use it for a quick test only. `verify.py` needs a full run of all 20 seeds.
 - Stage 18d checks its cells and window labels against the cells table of this stage. When this stage has not run, stage 18d uses the stored copy in `data/reference/seminar/`.
@@ -34,11 +34,11 @@ The stage writes to `outputs/18b_de_perseed_ap2xii8/`. In these file names, `sta
 
 | File | Paper item | Contents |
 |---|---|---|
-| `AP2XII-8.stage5_cells.csv.gz` | "Time-course differential expression" | The 9,815 analyzed cells: batch, time, time error and the four window labels |
-| `AP2XII-8.stage5_perseed.csv.gz` | "Time-course differential expression" | One row for each contrast, gene and seed (2,586,558 rows) |
-| `AP2XII-8.stage5_partitions.json` | "Time-course differential expression" | The cells of each pseudo-replicate, seeds 0 and 1 |
-| `AP2XII-8.stage5_fitdiag.json` | "Time-course differential expression" | Pseudo-replicate sizes (seed 0) and the fit diagnostics of each seed |
-| `AP2XII-8.stage5_rerun_check.json` | "Time-course differential expression" | The largest absolute differences between the pooled result and the published table |
+| `AP2XII-8.stage5_cells.csv.gz` | `supp_window_de` | The 9,815 analyzed cells: batch, time, time error and the four window labels |
+| `AP2XII-8.stage5_perseed.csv.gz` | `supp_window_de` | One row for each contrast, gene and seed (2,586,558 rows) |
+| `AP2XII-8.stage5_partitions.json` | `supp_window_de` | The cells of each pseudo-replicate, seeds 0 and 1 |
+| `AP2XII-8.stage5_fitdiag.json` | `supp_window_de` | Pseudo-replicate sizes (seed 0) and the fit diagnostics of each seed |
+| `AP2XII-8.stage5_rerun_check.json` | `supp_window_de` | The largest absolute differences between the pooled result and the published table |
 
 ## Inputs
 
@@ -54,7 +54,7 @@ Only `verify.py` reads the stored source data `reference/seminar/AP2XII-8.stage5
 
 ## Method
 
-See the Supplementary Methods section "Time-course differential expression".
+See the Methods, "Differential expression within time windows".
 
 1. Load the counts of each sample. Keep the cells with a time error below 0.25 h.
 2. Join RH (WT) and AP2XII-8 (KD). Give each cell the labels of four interleaved sets of six 1 h windows. The sets start 15 min apart, so there are 24 windows over the 6 h cycle.

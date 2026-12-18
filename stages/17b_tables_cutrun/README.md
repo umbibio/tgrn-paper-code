@@ -4,11 +4,11 @@ Stage folder: `stages/17b_tables_cutrun/`
 
 This stage makes three supplementary tables on the CUT&RUN libraries. It starts from the processed CUT&RUN QC files in the data.
 
-| Key | Title | Sheets |
-|---|---|---|
-| `cutrun_samples` | The 21 analyzed (library, control) pairs of the network, one library per network factor | `Info`, `Data` (21 rows) |
-| `cutrun_not_selected` | The 22 (library, control) pairs not selected for 17 of the 21 network factors, with QC at q = 0.075 | `Info`, `Data` (22 rows) |
-| `cutrun_selection_check` | Candidate libraries per network factor at q = 0.05 and 0.075, and whether the selected library has the most fragments, the highest SNR ratio and the most peaks | `Info`, `Data` (42 rows) |
+| Key | Title | Contents | Sheets |
+|---|---|---|---|
+| `cutrun_samples` | CUT&RUN libraries of the network | The 21 analyzed (library, control) pairs of the network, one library per network factor | `Info`, `Data` (21 rows) |
+| `cutrun_not_selected` | CUT&RUN libraries not selected | The 22 (library, control) pairs not selected for 17 of the 21 network factors, with QC at q = 0.075 | `Info`, `Data` (22 rows) |
+| `cutrun_selection_check` | CUT&RUN library selection check | Candidate libraries per network factor at q = 0.05 and 0.075, and whether the selected library has the most fragments, the highest SNR ratio and the most peaks | `Info`, `Data` (42 rows) |
 
 ## Run
 

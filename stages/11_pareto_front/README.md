@@ -2,7 +2,11 @@
 
 Stage folder: `stages/11_pareto_front/`
 
-This stage finds the Pareto front of the 630 networks of the parameter grid. It makes the table `rea_pareto_front`, the list of the 61 front networks and the source data of Fig 3C. The table gives each of the 630 networks with its four thresholds, its three objectives, its size and a Pareto-front flag.
+This stage finds the Pareto front of the 630 networks of the parameter grid. It makes one supplementary table, the list of the 61 front networks and the source data of Fig 3C.
+
+| Key | Title | Contents | Sheets |
+|---|---|---|---|
+| `rea_pareto_front` | Parameter grid and Pareto front | Each of the 630 networks with its four thresholds, its three objectives, its size and a Pareto-front flag | `Info`, `Data` (630 rows) |
 
 ## Run
 
@@ -20,8 +24,8 @@ uv run python stages/11_pareto_front/verify.py
 `verify.py` prints `PASS`. It compares each output with the published value:
 
 - The front list has the same run IDs in the same order.
-- The `Data` sheet and the TSV file match the published workbook cell by cell. Numbers agree to a relative difference of 1e-12. Text is identical.
-- The `Info` sheet matches the published `Info` sheet cell by cell. A difference there is a failure.
+- The `Data` sheet and the TSV file match the published workbook value by value. Numbers agree to a relative difference of 1e-12. Text is identical.
+- The `Info` sheet matches the published `Info` sheet value by value. A difference there is a failure.
 - The Fig 3C data match the published data in the same way.
 
 ## Outputs
@@ -46,7 +50,7 @@ Only `verify.py` reads these published files: `fronts/front_rea.txt`, `reference
 
 ## Method
 
-See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network".
+See the Methods, "Parameter sweep".
 
 1. Select the 630 networks that the REA gene clustering scores (seed 0). REA is the gene clustering of the paper, which fuses the regulatory, expression and accessibility layers (see the [data guide](../../docs/DATA.md#file-names)). Each network has one row.
 2. Join the two score tables on the run ID. Read the thresholds q, L, P and c from the run ID. Check them against the recorded run parameters. The [data guide](../../docs/DATA.md#network-thresholds) explains the thresholds.

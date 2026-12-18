@@ -66,7 +66,7 @@ Only `verify.py` reads the published workbooks in `reference/`.
 
 ## Method
 
-See the Supplementary Methods, the sections on the functional annotation of the gene communities. All three tables use the REA geometry only. A community is named `rea###` in the tables and `ml###` in the FA files, with the same number.
+See the Methods, "Community identity: Functional Annotator" and "Enrichment analysis". All three tables use the REA geometry only. A community is named `rea###` in the tables and `ml###` in the FA files, with the same number.
 
 1. `annotator_calls`. The `Calls` sheet has the REA rows of `dual_gene_calls.csv.gz`, by gene, statistic (raw_global first), catalog (curated GO first) and rank. The catalog value `mj_manual` of the BUD rows is published as `curated_bud`. The `Gene level` sheet has the REA rows of `gene_functional_assignments.csv.gz`, by gene and rank.
 2. `community_compositions`. The `Composition` sheet has the REA rows of `community_composition.csv`, by community and rank. The stage checks the masses against the gene-level calls of the members. The `FA enrichment` sheet is calculated by the stage, for each community and each of the nine annotation columns of Fig 4A:

@@ -59,7 +59,7 @@ Only `verify.py` reads the published tables `de/pooled20/<stem>.de_pooled_{time,
 
 ## Method
 
-See the Supplementary Methods section "Time-course differential expression". For each knockdown:
+See the Methods, "Differential expression within time windows". For each knockdown:
 
 1. Load the counts of RH and of the knockdown. Keep the cells with a time error below 0.25 h. Join the two samples. Give each cell the labels of four interleaved sets of six 1 h windows.
 2. Do the next steps for each seed 0 to 19, and for each grouping (all cells, then each set of windows). Split the cells of each group (condition and window) at random into 5 pseudo-replicates and add their counts. Fit limma-voom in R (`filterByExpr`, TMM, `voom`, `lmFit` with `~ 0 + group + replica`). For each window, compute the contrast KD - WT with `eBayes`.

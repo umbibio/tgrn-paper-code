@@ -137,7 +137,7 @@ def part_sm6() -> None:
     m = de[de.edge].merge(st.dropna(), on=["time", "gene_ids"], how="outer", indicator=True)
     assert (m._merge == "both").all(), m._merge.value_counts()
     assert np.allclose(m.score, m.w)
-    print(f"SM6: the edge rule applied by hand gives the stored {TF} network ({len(m)} edges)")
+    print(f"network construction: the edge rule applied by hand gives the stored {TF} network ({len(m)} edges)")
     de.to_csv(OUT / "grn_tf_de_gated.csv.gz", index=False)
     a.reset_index().to_csv(OUT / f"grn_tf_cnr_q{REP['q']}.csv.gz", index=False)
     pk = CNR / f"peakcalls/2026-08-11_nodups_q{REP['q']}_fe1.0/{a.peaks_file.iloc[0]}"
@@ -217,7 +217,7 @@ def part_nb() -> None:
     g = pd.read_csv(OUT / "grn_s3_grid5.csv").set_index("run_id").loc[rep]
     got = r[r.eligible].ami.min()
     assert abs(got - g.nb_stability) < 1e-6, (got, g.nb_stability)
-    print(f"SM7: minimum AMI over the eligible neighbours {got:.12f}, stored nb_stability {g.nb_stability}")
+    print(f"parameter sweep: minimum AMI over the eligible neighbors {got:.12f}, stored nb_stability {g.nb_stability}")
 
 
 # ------------------------------------------------------------------ SM7 consensus (seminar script 76a)
@@ -282,7 +282,7 @@ def part_consensus() -> None:
         assert meta["accepted_edges"] == int(acc.sum()) and meta["kept"]["genes"] == int(acc.any(0).sum())
         checks[pct] = dict(kmin=kmin, edges=int(acc.sum()), genes=int(acc.any(0).sum()),
                            factors=meta["kept"]["factors"], factor_names=meta["kept"]["factor_names"])
-    print("SM7: support and weights give the stored front_rea consensus networks (33, 50, 67)")
+    print("consensus: support and weights give the stored front_rea consensus networks (33, 50, 67)")
 
     # Support curve k = 1..N
     fac = np.array([r[1] for r in rows])
@@ -363,7 +363,7 @@ def main() -> None:
     part_grid()
     part_nb()
     part_consensus()
-    print(f"wrote the SM6 and SM7 network caches to {OUT.relative_to(ROOT)}/")
+    print(f"wrote the source data of the network-construction, parameter-sweep and consensus panels to {OUT.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":

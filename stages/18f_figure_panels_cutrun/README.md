@@ -22,7 +22,7 @@ uv run python stages/18f_figure_panels_cutrun/verify.py
 - Needs: the core part of the data. No other stage. No R.
 - The images need Chrome. The export uses kaleido, which starts a headless Chrome. If kaleido does not find Chrome, run `uv run kaleido_get_chrome` one time.
 - To make one panel only, add `--panel NAME`. The names are `fig3a` and `fig3_cnr_counts`.
-- To write the JSON and TSV files only, with no images, add `--no-images`. Then run `verify.py --no-images`. Use this when Chrome cannot start.
+- To write the JSON and TSV files only, with no images, add `--no-images`. Then run `verify.py --no-images`. Use this when Chrome cannot start. If Chrome does not start in 60 seconds, `run.py` stops with the message "Chrome did not start". To wait longer, set `TGRN_CHROME_TIMEOUT` to a number of seconds.
 
 ## Expected
 

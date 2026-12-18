@@ -4,11 +4,11 @@ Stage folder: `stages/17c_tables_scrna/`
 
 This stage makes three supplementary tables on the quality control of the 22 scRNA-seq libraries (21 knockdowns and the RH wild type). It starts from the processed single-cell files in the data.
 
-| Key | Title | Sheets |
-|---|---|---|
-| `scrna_qc_summary` | Single-cell RNA-seq quality-control summary of the 22 libraries | `Info`, `Data` (22 rows) |
-| `scrna_filter_parameters` | Filter parameters and cell numbers of the 22 libraries | `Info`, `Data` (22 rows) |
-| `per_cell_tables` | Per-cell tables of the 22 libraries (cells with quality score q > 0.9) | `Info`, `Summary` (22 rows), `Per cell` (249,877 rows) |
+| Key | Title | Contents | Sheets |
+|---|---|---|---|
+| `scrna_qc_summary` | scRNA-seq quality-control summary | Single-cell RNA-seq quality-control summary of the 22 libraries | `Info`, `Data` (22 rows) |
+| `scrna_filter_parameters` | scRNA-seq filter parameters | Filter parameters and cell numbers of the 22 libraries | `Info`, `Data` (22 rows) |
+| `per_cell_tables` | scRNA-seq per-cell tables | Per-cell tables of the 22 libraries (cells with quality score q > 0.9) | `Info`, `Summary` (22 rows), `Per cell` (249,877 rows) |
 
 ## Run
 
@@ -17,7 +17,7 @@ uv run python stages/17c_tables_scrna/run.py
 uv run python stages/17c_tables_scrna/verify.py
 ```
 
-- Time: `run.py` about 90 seconds, `verify.py` about 2.5 minutes. Memory: about 800 MB and 150 MB.
+- Time: `run.py` about 2 minutes, `verify.py` about 2.5 minutes. Memory: about 1.4 GB and 150 MB.
 - Needs: the core part of the data. No other stage. No R. The scrna part is optional. If it is in `data/`, `run.py` also checks the extract of the filtered objects against the objects.
 - To make or check some tables only, add `--key KEY` one or more times. `run.py` reads all 22 libraries for each table.
 - Stages 17f and 18h read the tables of this stage.
@@ -67,7 +67,7 @@ Only `verify.py` reads the published workbooks and TSV files in `reference/`.
 
 ## Method
 
-See the Supplementary Methods, "Cell quality control". Here "q" is the quality score of a barcode.
+See the Methods, "Single-cell RNA-seq data processing". Here "q" is the quality score of a barcode.
 
 1. Libraries. The factor of a library is the first part of its name, as the canonical name in `factors.csv`. The factor of the WT library is RH.
 2. Per cell. For each library, the rows are the cells of the filtered object, in the order of the object. The quality score, `qc_lvl`, total counts and genes detected come from the object. The doublet calls come from the doublet file, and the phase, pseudotime, time and errors from the annotation file. A cell is used in the networks when it is a singlet with a time error below 0.25 h. The UMAP coordinates come from the two UMAP files. The cells of the two files must be the same. `shared_space_status` is `in_shared_space` for these cells, `doublet_removed` for a doublet, and `singlet_not_in_scVI_embedding` for the other singlets.

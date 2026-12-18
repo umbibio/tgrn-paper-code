@@ -1,20 +1,21 @@
-"""Write the supplementary-table index of README.md from the workbooks and the stages.
+"""Write the supplementary-table index of README.md from the list of titles below.
 
 Each row is one supplementary table that this repository rebuilds: its title in the paper, its key,
-the stage that rebuilds it and the command of that stage. The script finds the tables in two places
-and stops with an error if they do not agree:
+the stage that rebuilds it and the command of that stage. The titles and the order of the paper are
+in TITLES below. A workbook holds no short title (its Info sheet starts with a description), so the
+titles are kept here. The script checks TITLES against two places and stops with an error if they do
+not agree:
 
   data/reference/<key>.xlsx   the published workbook of each table (core part of the data)
   stages/<stage>/run.py       the keys that each stage writes as outputs/<stage>/<key>.xlsx
 
-The published titles are in TITLES below, in the order of the paper. A workbook holds no short
-title (its Info sheet starts with a description), so the titles are kept here. The script stops if a
-table has no title, or a title has no table.
+With --check, the script also checks the table list of each stage README (the table with the columns
+Key and Title): it must list the keys that the stage writes, each with its title in TITLES.
 
 Run:
   uv run python scripts/table_index.py            # print the index (Markdown)
   uv run python scripts/table_index.py --write    # replace the index in README.md
-  uv run python scripts/table_index.py --check    # exit 1 if README.md is not up to date
+  uv run python scripts/table_index.py --check    # exit 1 if README.md or a stage README is not up to date
 """
 from __future__ import annotations
 
@@ -106,6 +107,45 @@ def index_rows() -> list[tuple[str, str, str]]:
     return [(title, key, stage_of[key]) for key, title in TITLES]
 
 
+def readme_titles(readme: Path) -> dict[str, list[str]]:
+    """Key -> titles, from the Markdown tables of a README with the columns Key and Title."""
+    found: dict[str, list[str]] = {}
+    lines = readme.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or "Key" not in cells or "Title" not in cells:
+            continue
+        k, t = cells.index("Key"), cells.index("Title")
+        for row in lines[i + 2:]:
+            if not row.startswith("|"):
+                break
+            values = [c.strip() for c in row.strip().strip("|").split("|")]
+            found.setdefault(values[k].strip("`"), []).append(values[t])
+    return found
+
+
+def stage_readme_errors(rows: list[tuple[str, str, str]]) -> list[str]:
+    """The differences between TITLES and the table lists of the stage READMEs."""
+    errors: list[str] = []
+    keys_of: dict[str, set[str]] = {}
+    for _, key, stage in rows:
+        keys_of.setdefault(stage, set()).add(key)
+    titles = dict(TITLES)
+    for stage, keys in sorted(keys_of.items()):
+        readme = STAGES / stage / "README.md"
+        found = readme_titles(readme) if readme.is_file() else {}
+        where = readme.relative_to(ROOT)
+        for key in sorted(keys - set(found)):
+            errors.append(f"{where}: no row for {key} in a table with the columns Key and Title")
+        for key in sorted(set(found) - keys):
+            errors.append(f"{where}: lists {key}, but the stage does not write it")
+        for key in sorted(keys & set(found)):
+            for title in found[key]:
+                if title != titles[key]:
+                    errors.append(f"{where}: {key} has the title {title!r}, TITLES has {titles[key]!r}")
+    return errors
+
+
 def markdown(rows: list[tuple[str, str, str]]) -> str:
     lines = [f"The stages rebuild {len(rows)} supplementary tables. They are in the order of the paper.", "",
              "| Table | Key | Stage folder | Command |", "|---|---|---|---|"]
@@ -137,14 +177,21 @@ def main() -> None:
         print(table, end="")
         return
     old, new = readme_with(table)
+    stage_errors = stage_readme_errors(rows)
     if args.check:
+        problems = list(stage_errors)
         if old != new:
-            sys.exit("README.md: the table index is not up to date. Run: uv run python scripts/table_index.py --write")
-        print(f"README.md: the table index is up to date ({len(rows)} tables)")
+            problems.insert(0, "README.md: the table index is not up to date. "
+                               "Run: uv run python scripts/table_index.py --write")
+        if problems:
+            sys.exit("table_index.py:\n  " + "\n  ".join(problems))
+        print(f"README.md and the stage READMEs: the table titles are up to date ({len(rows)} tables)")
         return
     if old != new:
         README.write_text(new, encoding="utf-8")
     print(f"README.md: wrote the table index ({len(rows)} tables)")
+    for e in stage_errors:
+        print(f"  edit by hand: {e}")
 
 
 if __name__ == "__main__":

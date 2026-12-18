@@ -27,7 +27,7 @@ uv run python stages/18c_figure_panels_main/verify.py
 - Needs: the core part of the data and the result of stage 11. No R.
 - The images need Chrome. The export uses kaleido, which starts a headless Chrome. If kaleido does not find Chrome, run `uv run kaleido_get_chrome` one time.
 - To make some panels only, add `--panel NAME` one or more times, for example `--panel fig1g --panel fig1h`. The names are `fig1g`, `fig1h`, `fig2a`, `fig2b`, `fig3c` and `fig3d`. Fig 2A uses the tables of Fig 2B. When you make `fig2a` alone, make `fig2b` before it.
-- To write the TSV files only, with no images, add `--no-images`. This does not need Chrome.
+- To write the TSV files only, with no images, add `--no-images`. This does not need Chrome. Then run `verify.py --no-images`. Use this when Chrome cannot start. If Chrome does not start in 60 seconds, `run.py` stops with the message "Chrome did not start". To wait longer, set `TGRN_CHROME_TIMEOUT` to a number of seconds.
 
 ## Expected
 

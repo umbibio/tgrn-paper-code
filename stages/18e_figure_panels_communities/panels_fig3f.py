@@ -16,7 +16,7 @@ HEADERS = {
         "weight: the consensus edge weight w. half_weight: max(w, 0) for activation, max(-w, 0) for repression.",
         "sqrt_half_weight: the square root of half_weight.",
         "fingerprint_value: sqrt_half_weight divided by the length of the vector of the gene (all halves).",
-        "The panel colors the cells with fingerprint_value > 0.",
+        "The panel colors the heatmap tiles with fingerprint_value > 0.",
     ],
     "profiles_EA": [
         "Fig 3F, step 2 (E and A rows): the expression (E) and accessibility (A) embedding of ROP65 and ROP48.",

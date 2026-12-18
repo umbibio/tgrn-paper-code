@@ -22,11 +22,11 @@ uv run python stages/18g_figure_panels_profiles/run.py
 uv run python stages/18g_figure_panels_profiles/verify.py
 ```
 
-- Time: `run.py` about 25 seconds, `verify.py` about 4 seconds. Memory: about 0.7 GB at peak, plus Chrome for the images.
+- Time: `run.py` about 30 seconds, `verify.py` about 4 seconds. Memory: about 0.7 GB at peak, plus Chrome for the images.
 - Needs: the core part of the data. No other stage. No R.
 - The images need Chrome. The export uses kaleido, which starts a headless Chrome. If kaleido does not find Chrome, run `uv run kaleido_get_chrome` one time.
 - To make one panel only, add `--panel NAME`. The names are `fig1a`, `fig1b` and `fig1f` (the four UMAP elements).
-- To write the JSON and TSV files only, with no images, add `--no-images`. Then run `verify.py --no-images`. Use this when Chrome cannot start.
+- To write the JSON and TSV files only, with no images, add `--no-images`. Then run `verify.py --no-images`. Use this when Chrome cannot start. If Chrome does not start in 60 seconds, `run.py` stops with the message "Chrome did not start". To wait longer, set `TGRN_CHROME_TIMEOUT` to a number of seconds.
 
 ## Expected
 

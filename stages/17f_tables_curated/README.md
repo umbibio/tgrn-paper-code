@@ -51,7 +51,7 @@ Paths are in `data/`.
 
 | Path | Contents | Used for |
 |---|---|---|
-| `curated/software_versions.current.tsv` | The software table of the manuscript (export of 2026-10-25): environment and steps, tool, version and the citation keys of the manuscript. A fixed input, curated by hand | `software_versions` |
+| `curated/software_versions.current.tsv` | The software table of the manuscript: environment and steps, tool, version and the citation keys of the manuscript. A fixed input, curated by hand | `software_versions` |
 | `curated/sctype_pfal_stage_markers_mca.csv` | The stage-marker genes of the sc-type stage labels of the *Pf*Cdc5 knockdown. They come from differential expression between the annotated stages of the Malaria Cell Atlas (Dogga et al. 2024). A fixed input from an external source | `pf_stage_markers` |
 | `sra/sra_accessions_PRJNA1573244.tsv` | The library name, run and BioSample of each of the 56 runs of BioProject PRJNA1573244 | `sequencing_accessions` |
 | `decisions/*.tsv` (in this stage folder) | Choices of the authors that the inputs do not hold: the edits of the software table, the form of each reference, the marker columns and stage order, the description of each library, the two reused runs, the links from the manuscript text and the table numbers | All tables |
@@ -62,7 +62,7 @@ Only `verify.py` reads the published workbooks in `reference/`.
 
 ## Method
 
-1. `software_versions`. The stage reads the manuscript table. It applies the edits of the authors of 2026-10-28: versions that were filled in, two references, and figure keys written as figure numbers. It then writes each citation key of the manuscript as a PMID, a DOI or a software URL.
+1. `software_versions`. The stage reads the manuscript table. It applies the edits of the authors: versions that were filled in, two references, and figure keys written as figure numbers. It then writes each citation key of the manuscript as a PMID, a DOI or a software URL.
 2. `pf_stage_markers`. The stage reads the marker list and renames its columns. It orders the rows by stage (ring, trophozoite, schizont, developing gametocyte, female gametocyte, male gametocyte), then positive before negative markers, then adjusted P. The decimal values have 16 significant digits, as in the published table.
 3. `sequencing_accessions`. The table has one row for each of the 56 runs of BioProject PRJNA1573244 and for the two published runs of BioProject PRJNA1002574 that the paper uses again. The stage describes each run from its library name. The Tables column lists the tables that name the library, its lab name or its run accession. Some links come from the manuscript text, because the table that uses the run does not name it. The column gives the table numbers of the manuscript.
 

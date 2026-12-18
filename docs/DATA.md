@@ -11,10 +11,10 @@ A fixed input is a processed file that the repository uses as it is. No stage co
 | Name part | Meaning |
 |---|---|
 | `<sample>` | A library name. A knockdown library is `<factor>_RH.KD.2h`, for example `AP2XII-8_RH.KD.2h`. The wild-type library is `RH_221220.WT`. Some names end in a date tag, for example `AP2X-7_RH.KD.2h.260110` |
-| `filtered10` | The label of the quality-filtered scRNA-seq libraries. They hold the cells with a quality score q > 0.9 (Supplementary Methods, "Cell quality control"), doublets included. `data/scrna/tgrn_scrna.h5ad` holds the cells and counts of the 22 filtered objects (see [below](#the-scrna-seq-object-tgrn_scrnah5ad)). The doublet calls are in `data/scrna/doublets/`. For example, the AP2XII-8 library has 3,503 cells, and its annotation has 3,056 rows (the singlets) |
+| `filtered10` | The label of the quality-filtered scRNA-seq libraries. They hold the cells with a quality score q > 0.9 (Methods, "Single-cell RNA-seq data processing"), doublets included. `data/scrna/tgrn_scrna.h5ad` holds the cells and counts of the 22 filtered objects (see [below](#the-scrna-seq-object-tgrn_scrnah5ad)). The doublet calls are in `data/scrna/doublets/`. For example, the AP2XII-8 library has 3,503 cells, and its annotation has 3,056 rows (the singlets) |
 | `nodupsPureCCA` | The label of the cell-cycle annotation that the paper uses. It covers the singlets only (the doublets are removed): phase, pseudotime and time of each cell |
-| `pooled20` | DE pooled over 20 random pseudo-replicate partitions (seeds 0 to 19). See the Supplementary Methods, "Time-course differential expression" |
-| `grid5` | The parameter grid of 630 networks. See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network" |
+| `pooled20` | DE pooled over 20 random pseudo-replicate partitions (seeds 0 to 19). See the Methods, "Differential expression within time windows", and [Columns of the pooled DE tables](#columns-of-the-pooled-de-tables) |
+| `grid5` | The parameter grid of 630 networks. See the Methods, "Parameter sweep" |
 | `cons33`, `cons50`, `cons67` | Consensus networks that keep an edge when at least 33%, 50% or 67% of the 61 front networks carry it. `cons50` is the network of the paper |
 | `REA`, `front_rea` | The gene clustering that the paper uses for the gene communities. It combines three layers: regulatory (R), expression (E) and accessibility (A). `front_rea` is the Pareto front of the 630 networks, scored with this clustering |
 | `front_r`, `front_re`, `front_inter`, `front_union` | The Pareto fronts scored with the R clustering and with the RE clustering, and the networks on all three fronts (R, RE, REA) or on any of them. Table `consensus_sensitivity` compares their consensus networks |
@@ -83,7 +83,7 @@ For example, `adata[adata.obs["used_in_networks"].to_numpy()].to_memory()` reads
 | `total_counts` | UMIs of the cell (genes of the library), the row sum of X | UMIs |
 | `n_genes` | Genes with at least one UMI in the cell, stored by an earlier step of the processing. It differs from `n_genes_by_counts` in about 3% of the cells | genes |
 | `barcode_rank` | Rank of the barcode by UMI count before the quality filter (1 = most UMIs, ties get the mean rank) | rank |
-| `qc_score` | Quality score q of the final filter (Supplementary Methods, "Cell quality control"). All cells have q > 0.9 | 0 to 1 |
+| `qc_score` | Quality score q of the final filter (Methods, "Single-cell RNA-seq data processing"). All cells have q > 0.9 | 0 to 1 |
 | `gmm_label` | Component of the Gaussian mixture of the quality prefilter. 0 is the cell component (all cells here) | |
 | `selected` | Candidate cell of the prefilter: `gmm_label` 0, more than 100 UMIs and q > 0 (all cells here) | |
 | `leiden` | Leiden cluster of the cell within its library. The clusters of two libraries are not related | |
@@ -171,7 +171,7 @@ The table `rea_pareto_front` has three objectives. All three are maximized.
 
 - Reach: the share of the 5,373 genes targeted anywhere in the grid that the clustering commits to a cluster.
 - One-step stability: the lowest agreement (AMI) of the clusters with those of the networks one step away in q, L or P.
-- GO recall: the share of known gene and GO class pairs that the network recovers. See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network".
+- GO recall: the share of known gene and GO class pairs that the network recovers. See the Methods, "Parameter sweep".
 
 The Pareto front holds the 61 networks for which no other network is at least as good on all three and better on one.
 
@@ -207,11 +207,16 @@ Other files of `data/communities/` (read by the figure panels of stage 18e):
 
 | File | Contents |
 |---|---|
-| `members_long.csv.gz`, `unassigned_members.csv` | One row per assigned gene (community, name, product description, hyperLOPIT call, support, timing), and the 781 unassigned genes |
+| `members_long.csv.gz`, `unassigned_members.csv` | One row per assigned gene (community, name, product description, hyperLOPIT call at a probability of at least 0.5, support, timing), and the 781 unassigned genes |
 | `profiles_long.csv.gz` | The mean and SD of the z-scored expression and accessibility profiles of each community, at 257 times from 0 to 6 h |
-| `gene_localization.csv` | The hyperLOPIT call of each network gene with a call row: class, compartment and probability (`joint_prob`). A call counts at a probability of at least 0.99 |
+| `gene_localization.csv` | The hyperLOPIT call of each network gene with a probability of at least 0.5: class, compartment and probability (`joint_prob`, the TAGM-MCMC joint probability). A gene with no row has no call at that level or was not measured. See the thresholds below |
 | `fingerprint_extract/` | A small extract of the consensus clustering: the per-layer distances (d_R, d_E, d_A), the fused distance and the co-association for the genes that Fig 3F and `supp_clustering` show, the support of all 4,619 genes, the pairs per 0.02 bin of the four distances, and the scaled profiles of these genes. The full 4,619 x 4,619 matrices are not in the repository. `manifest.json` gives the sha256 of the sources and of each file, and the checks that need the full matrices. Read the `.npy.gz` files with `numpy.load(gzip.open(path))` |
-| `rea002_neighborhood/` | Fixed inputs of Fig 4D, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
+| `rea002_neighborhood/` | Fixed inputs of Fig 4D. A collaborating team (the team of Fig 7) made these tables for a talk, from the gene communities and the WT profiles of this paper: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`: the class of a call at a probability of at least 0.99, `unknown` for a lower probability, or `not detected`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
+
+The paper uses two thresholds of the hyperLOPIT probability:
+
+- At least 0.5: the enrichment tests of the communities (`communities_localization.csv`, table `community_hyperlopit`), the gray block of Fig 4A and the hyperLOPIT squares of the Fig 4B cards. These tests count all rows of `gene_localization.csv`.
+- At least 0.99: the hyperLOPIT classes of Fig 4D (from `ml002_nodes.csv`), and the counts of hyperLOPIT calls per card that stage 18e makes for Fig 4B. The cards do not show these counts.
 
 ## Expression profiles and the inputs of Fig 1
 
@@ -227,7 +232,12 @@ The profile tables, the phase scores and the UMAPs of Fig 1F are [fixed inputs](
 
 ## Functional annotation
 
-The folder `annotation/` holds outputs of the Functional Annotator (FA) of the paper, variant "final": the R layer has a square-root transform, all 4,619 clustered genes are analysis genes, and the only hand-curated gene set that it tests is BUD. The FA files hold rows for three geometries. The tables use the REA rows only.
+The folder `annotation/` holds outputs of the Functional Annotator (FA) of the paper, variant "final". The FA Suite has two variants with the square-root transform of the R layer:
+
+- "final", the variant of the paper: all 4,619 clustered genes are analysis genes, and BUD is the only hand-curated gene set that it tests.
+- "sqrt", an earlier variant: it held out 5 validation genes (4,614 analysis genes) and tested the hand-curated sets BUD, IMC and ROP.
+
+The square-root transform is a setting of the network distance (`r_layer_transform` in `params.json`). It is not what makes a variant "final". In `params.json` of the variant "final", `holdout` is `include` (no held-out genes) and `mj_manual_sets` is `["BUD"]`. The FA files hold rows for three geometries. The tables use the REA rows only.
 
 | Term | Meaning |
 |---|---|
@@ -247,7 +257,7 @@ The folder `annotation/` holds outputs of the Functional Annotator (FA) of the p
 
 ## Regulator similarity
 
-The folder `coregulation/` holds the regulator-similarity outputs of the Functional Annotator Suite, variant "final". Each subfolder has the name of the suite output folder.
+The folder `coregulation/` holds the regulator-similarity outputs of the Functional Annotator (FA) Suite, variant "final" (see [Functional annotation](#functional-annotation)). Each subfolder has the name of the suite output folder.
 
 | File | Contents |
 |---|---|
@@ -267,7 +277,7 @@ The folder `coregulation/` holds the regulator-similarity outputs of the Functio
 | Active | A frame with closeness at or above the null q99, at or above 0.30, at least 0.10 above the null mean and at least 0.02 above the support trend |
 | Similarity family | The pairs of `pairs.csv.gz` with `similarity_family`: the pairs that the similarity circles of Fig 3E and Fig 5A can show |
 
-The "sqrt" in `params.json` is the transform of the R layer of the network, not a variant of the annotator.
+The value `sqrt` in `params.json` is the transform of the R layer of the network (sign(w) x sqrt(abs(w)), as in the fingerprint). It is the same in the variants "final" and "sqrt". The variant "final" differs from "sqrt" only in the analysis genes and the curated sets (see [Functional annotation](#functional-annotation)).
 
 ## Curated inputs
 
@@ -275,26 +285,70 @@ The folder `curated/` holds two fixed inputs of stage 17f. This repository has n
 
 | File | Contents |
 |---|---|
-| `software_versions.current.tsv` | The software table of the manuscript: Environment and steps, Tool, Version and Reference. A blank first cell continues the group above. The Reference column holds the citation keys of the manuscript, for example `[@pmid:28091601]`. Table `software_versions` writes them as PMID, DOI or URL. A version in brackets, for example `[version]`, is a placeholder that the authors filled in later |
+| `software_versions.current.tsv` | The software table of the manuscript: Environment and steps, Tool, Version and Reference. An empty value in the first column continues the group above. The Reference column holds the citation keys of the manuscript, for example `[@pmid:28091601]`. Table `software_versions` writes them as PMID, DOI or URL. A version in brackets, for example `[version]`, is a placeholder that the authors filled in later |
 | `sctype_pfal_stage_markers_mca.csv` | One row per stage and marker gene, from differential expression between the annotated stages of the Malaria Cell Atlas. `stage` is the stage (the cnd group), compared with the other cells (the ref group). `pct_expr_*`, `num_expr_*`, `tot_expr_*` and `mean_*` give for each group the fraction of cells that express the gene, their number, the total UMI count and the mean count per expressing cell. `DE` is 1 for a positive marker (higher in the stage) and -1 for a negative marker |
 
 ## Columns of the pooled DE tables
 
 The tables in `data/de/pooled20/` have one row per gene and contrast. The time tables have 24 window contrasts. The bulk tables have one contrast over all cells. The contrast is KD minus WT. A positive `Qbar` means higher expression in the knockdown.
 
+### How the tables were made
+
+Each knockdown library and the WT library are one sample each. For each contrast, the cells of each arm (KD and WT) were split at random into 5 pseudo-replicates, and the counts of each pseudo-replicate were added. limma-voom fitted these pseudo-replicates (`replicas_per_group=5`). The random split was done 20 times, with seeds 0 to 19. Each seed gives one estimate of each gene. Rubin's rules pool the 20 estimates, as 20 imputations of the split. The pooled t statistic uses the Barnard-Rubin degrees of freedom. These are smaller when the estimates of the seeds differ more. See the Methods, "Differential expression within time windows".
+
+### Preamble
+
+Each table starts with `#` lines:
+
+| Term | Meaning |
+|---|---|
+| `sample`, `de_version`, `kind` | The KD library, the label of the cell-cycle annotation, and `time` or `bulk` |
+| `pooling=rubin` | The 20 seeds are pooled with Rubin's rules |
+| `m=20`, `m_min=20`, `seeds` | The number of seeds, the smallest number of seeds in which a gene must be tested, and the seeds |
+| `variant=intersection` | Only the genes that were tested in all 20 seeds are kept. The expression filter runs on each fit, so a gene can be tested in some seeds only |
+| `replicas_per_group=5`, `min_cells_per_group=1` | The number of pseudo-replicates of each arm in each contrast, and the smallest number of cells of a group |
+| Contrast cell | One contrast of one table: one window, or the bulk contrast. It is one value of the column `contrast`. The term is not a biological cell. The Benjamini-Hochberg adjustment runs over the genes of one contrast cell. The line "cells not re-adjusted" means that no adjustment runs across contrasts |
+| `code_hash`, `inputs` | The code and the input files of the original run (short hashes) |
+
+### Columns
+
+Rubin's notation: B is `V_between`, T is `V_total`, W is `V_within` and m is `m_g`.
+
 | Column | Meaning |
 |---|---|
-| `Qbar` | The pooled log2 fold change |
-| `t_pooled` | The pooled t statistic, `Qbar` divided by the square root of `V_total` |
-| `p`, `p_adj` | The P value and its Benjamini-Hochberg adjustment within one contrast |
-| `V_within`, `V_between`, `V_total` | The variance within the pseudo-replicate partitions, between the partitions and in total |
-| `V_between_frac` | The share of `V_total` that is between partitions |
-| `df_BR` | The degrees of freedom of the t distribution |
+| `sample` | The KD library |
+| `interval` | The contrast label of a window (the same as `contrast`), or `bulk` |
+| `contrast` | The contrast cell: `interval_<set>:<start>m_to_<end>m\|KD_vs_WT` for a window, `KD_vs_WT` for bulk (see below) |
+| `gene_ids` | The gene ID |
 | `m_g` | The number of seeds in which the gene was tested (20 in all rows) |
-| `pct_expr_cnd`, `pct_expr_ref` | The fraction of KD cells and of WT cells with a count above 0 for the gene |
-| `num_expr_*`, `tot_expr_*`, `mean_*` | For each arm (`cnd` is KD, `ref` is WT): the number of cells that express the gene, their total count and their mean count |
+| `Qbar` | The pooled log2 fold change: the mean of the log2 fold changes of the seeds |
+| `V_within` | W: the mean over the seeds of the squared standard error of the log2 fold change. The standard error of a seed is the log2 fold change divided by the moderated t |
+| `V_between` | B: the variance of the log2 fold change over the seeds (denominator m - 1) |
+| `df_com` | The degrees of freedom of one fit (limma residual df + prior df), mean over the seeds |
+| `df_com_min`, `df_com_max` | The smallest and the largest `df_com` of the seeds |
+| `n_t_zero_dropped` | The number of seeds with t = 0 for the gene. These seeds give no standard error, so the pooling drops them (0 in all rows) |
+| `V_total` | T = W + (1 + 1/m) B, the total variance |
+| `t_pooled` | The pooled t statistic, `Qbar` divided by the square root of `V_total` |
+| `V_riv` | r = (1 + 1/m) B / W, the relative increase of the variance from the differences between seeds |
+| `df_old` | (m - 1) (1 + 1/r)^2, the degrees of freedom of Rubin (1987) |
+| `df_obs` | df_com (df_com + 1) / (df_com + 3) / (1 + r), the degrees of freedom of the observed data |
+| `df_BR` | The Barnard-Rubin degrees of freedom of the t distribution: df_old df_obs / (df_old + df_obs) |
+| `V_between_frac` | B / T: the share of `V_total` that comes from the differences between seeds |
+| `p` | The two-sided P value of `t_pooled` with `df_BR` degrees of freedom |
+| `p_adj` | The Benjamini-Hochberg adjustment of `p` over the genes of one contrast cell |
+| `V_between_zero_guard` | True when B = 0. Then `df_BR` is set to `df_com` (False in all rows) |
+| `m_lt_expected` | True when the gene was tested in fewer than 20 seeds (False in all rows) |
+| `p_adj_note` | Always `ranking_stability_score__NOT_a_calibrated_condition_level_p`: a short form of the note under the table |
+| `pct_expr_cnd`, `pct_expr_ref` | The fraction of KD cells and of WT cells in the contrast with a count above 0 for the gene |
+| `num_expr_cnd`, `num_expr_ref` | The number of KD cells and of WT cells in the contrast with a count above 0 |
+| `tot_expr_cnd`, `tot_expr_ref` | The total count of the gene in the KD cells and in the WT cells of the contrast |
+| `mean_cnd`, `mean_ref` | The mean count in the cells that express the gene: `tot_expr` / `num_expr` |
+
+The contrast label gives the window in minutes on the 0 to 360 min cycle. The center of the window in hours is ((start + 30) mod 360) / 60. For example, `interval_1:000m_to_060m|KD_vs_WT` is the window with its center at 0.5 h. A window can wrap past 360 min: `interval_4:345m_to_045m|KD_vs_WT` runs from 345 min to 45 min of the next cycle, and its center is 0.25 h. `<set>` is the window set (1 to 4). The table `de_windows` lists the 24 windows with their set, start, end, center and phase.
 
 A gene is a DE gene in a contrast when `p_adj` < 0.05 and the absolute `Qbar` is above 1. Its detection fraction must also be above 0.05. The detection fraction is the larger of `pct_expr_cnd` and `pct_expr_ref`.
+
+The table `de_summary` gives the median of `V_between_frac` over the genes as "Median B/T", for the bulk contrast and for the windows.
 
 The P values rank the genes. They are not calibrated P values, because the pseudo-replicates are random partitions of the cells of one library. They overstate significance between conditions. The preamble of each table states this.
 

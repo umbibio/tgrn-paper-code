@@ -40,7 +40,8 @@ def make_fig4a() -> None:
     import fig4a_profiles as P
     P.FIG5B_FAE_BASE = "fig4a"
     timing = P.load_row_order()
-    r = P.build_fig5b(timing, P.compute_row_cycle(timing), budding=True, fa_enrich=True)
+    cyc = P.compute_row_cycle(timing)
+    r = P.build_fig5b(timing, cyc, budding=True, fa_enrich=True)
     write_tsv(r["heat"], "fig4a_heat.tsv", [
         "Fig 4A, gray block: hyperLOPIT compartment enrichment of each community, one row per community in the row order of the panel.",
         "row: the row (1 = top). One column per compartment with at least one significant community, in the column order of the panel.",
@@ -51,12 +52,39 @@ def make_fig4a() -> None:
         "Columns: the 8 teal columns, as 'compartment (term of the column)', and the budding (curated) column.",
         "Value: -log10 q of the one-sided hypergeometric test (BH over 108 x 9 = 972 tests). Empty: q >= 0.05 (not drawn). The color is capped at 10.",
     ])
+    write_tsv(fig4a_timeline(P, timing, cyc["order"]), "fig4a_timeline.tsv", [
+        "Fig 4A, timeline: one row per community, in the row order of the panel (row 1 = top).",
+        "rise_h, peak_h, fall_h: the rise, peak and fall times of the mean expression profile, in cycle hours (0 to 6). They are the columns E rise, E peak and E fall of the table gene_communities.",
+        "The panel draws them on an unrolled axis of two cycles (3 to 15 h, ticks 3, 0, 3, 0, 3): the cycle hour t is drawn at t + 6 k. When fall_h < rise_h, the on time wraps past 6 h.",
+        "markers: the regulator markers of the row, as 'window mode factor' items, separated by '; '. window: the window center (h, 0 to 5.75). mode: activation (up triangle) or repression (down triangle).",
+        "A marker shows a window in which at least 70% of the significant regulator tests of the community (fdr < 1e-10) have the same mode. factor: the factor of that mode with the smallest fdr. Empty: no marker.",
+    ], quote_text=True)
     write_tsv(P.fa_enrichment_table(), "fig4a_fa_enrichment.tsv", [
-        "Fig 4A: the FA enrichment test of all 972 cells (108 communities x 9 columns), from stage 17e.",
+        "Fig 4A: all 972 FA enrichment tests (108 communities x 9 columns), from stage 17e.",
         "k: members with the term imputed. n: community size. K: analysis genes with the term imputed. N: 4,619 analysis genes.",
         "fold = (k / n) / (K / N). p = P(X >= k), hypergeometric. q: BH over the 972 tests. These are computed again from k, n, K and N.",
         "column: the Fig 4A column (apical complex = the conoid term GO:0020010). bucket: the header of the column.",
     ])
+
+
+def fig4a_timeline(P, timing: pd.DataFrame, order: list[str]) -> pd.DataFrame:
+    """Fig 4A, the timeline in cycle hours: rise, peak and fall of each row, and its regulator markers.
+
+    The values are those that the panel draws (fig4a_profiles.build_main_traces with reg_mode="vote").
+    The panel shifts them by whole cycles onto its axis of 3 to 15 h. verify.py checks the table against
+    the figure JSON and against the published table gene_communities.
+    """
+    t = timing.set_index("cluster_id")
+    markers = P.load_regulation_overlay_vote(order)
+    rows = []
+    for i, cid in enumerate(order, start=1):
+        hits = sorted(markers.get(cid, []), key=lambda h: h["time_h"])
+        rows.append({"row": i, "community": cid,
+                     "rise_h": float(t.at[cid, "expr_rise_time"]),
+                     "peak_h": float(t.at[cid, "expr_peak_time"]),
+                     "fall_h": float(t.at[cid, "expr_fall_time"]),
+                     "markers": "; ".join(f"{h['time_h']:.2f} {h['mode']} {h['factor']}" for h in hits)})
+    return pd.DataFrame(rows)
 
 
 def make_fig4b() -> None:

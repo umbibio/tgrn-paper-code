@@ -52,7 +52,7 @@ def main() -> int:
     if bad:
         print(f"FAIL: {len(bad)} difference(s)")
         return 1
-    print(f"PASS: the {len(FILES)} network caches match the references")
+    print(f"PASS: the {len(FILES)} source data files match the stored source data")
     return 0
 
 

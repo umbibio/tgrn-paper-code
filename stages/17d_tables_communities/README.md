@@ -76,7 +76,7 @@ Only `verify.py` reads the published workbooks in `reference/`.
 
 ## Method
 
-See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network" and the sections on the gene communities. A community is named `rea###` in the tables and `ml###` in the clustering files, with the same number.
+See the Methods, "Parameter sweep", "Consensus networks", "Gene communities" and "Enrichment analysis". A community is named `rea###` in the tables and `ml###` in the clustering files, with the same number.
 
 1. `consensus_sensitivity`. For each front and threshold, the minimum support is the threshold times the number of members, rounded up. An edge is in the consensus network when its support is at least the minimum support. Edges, Genes and Factors count the edges, the target genes and the factors of that network. The community numbers are the rows of `clusters.csv` of each clustering. Clustered genes and Committed genes count the genes of the REA labels and the genes in a community. The `REA support curve` sheet comes from stage 18a. Support % is the minimum support as a percentage of the 61 members.
 2. `gene_communities`. The `Per community` sheet comes from `clusters_annotated.csv`. The stage checks its values against `clusters.csv` of the clustering. The `Per gene` sheet lists the 4,619 clustered genes with their community and support from the REA labels, their name and description from `genes.tsv.gz` and their status from `gene_support.csv`. The assigned genes come first, by community and gene ID. The unassigned genes follow, by gene ID.

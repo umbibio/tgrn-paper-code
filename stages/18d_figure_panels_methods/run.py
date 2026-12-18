@@ -2,9 +2,9 @@
 
 Figures and panels (outputs/18d_figure_panels_methods/):
 
-  supp_window_de        "Time-course DE windows": panels A, B, C and D
-  supp_cutrun_edges     "CUT&RUN edges": panels A, C and E
-  supp_sweep_consensus  "Parameter sweep, Pareto front and consensus network": panels A, B, E, F and G
+  supp_window_de        "Differential expression within time windows": panels A, B, C and D
+  supp_cutrun_edges     "CUT&RUN processing, peak calling, peak-gene assignment and the edge rule": panels A, C and E
+  supp_sweep_consensus  "Parameter sweep and consensus networks": panels A, B, E, F and G
 
 Each panel gives <figure>_<panel>.pdf, <figure>_<panel>.png and one or more TSV files of the plotted
 values, with "#" lines that describe the columns. Panels A and G of supp_sweep_consensus have two
@@ -49,9 +49,9 @@ DATA = ROOT / "data"
 OUT = ROOT / "outputs" / "18d_figure_panels_methods"
 OUT17B = ROOT / "outputs" / "17b_tables_cutrun"
 FIGURES = {
-    "supp_window_de": "Time-course DE windows",
-    "supp_cutrun_edges": "CUT&RUN edges",
-    "supp_sweep_consensus": "Parameter sweep, Pareto front and consensus network",
+    "supp_window_de": "Differential expression within time windows",
+    "supp_cutrun_edges": "CUT&RUN processing, peak calling, peak-gene assignment and the edge rule",
+    "supp_sweep_consensus": "Parameter sweep and consensus networks",
 }
 # panel -> (item of the original build, region in mm from the top-left corner or None for the whole
 # figure, PNG dpi, PDF dpi of the rasterized layers). The regions are those of the page layout.
@@ -142,22 +142,22 @@ def window_de_ab(state: dict) -> None:
     print(f"supp_window_de A, B: cells KD {c['n1']:,}, WT {c['n2']:,} (checked against "
           f"{c['check'].relative_to(ROOT)}); window 150-210 min: {c['ex'].n_kd} KD, {c['ex'].n_wt} WT")
     write_tsv(t["segments"], "supp_window_de_A.tsv", [
-        "supp_window_de (Time-course DE windows), panel A, top: cells per 15 min segment of transferred time, AP2XII-8 (KD) and WT.",
+        "supp_window_de (Differential expression within time windows), panel A, top: cells per 15 min segment of transferred time, AP2XII-8 (KD) and WT.",
         "Cells: singlets with time error < 0.25 h (2,891 KD and 6,924 WT cells). The 150-210 min window is shaded.",
         "segment_start_min, segment_end_min: the segment (min). n_kd, n_wt: KD and WT cells in the segment.",
     ])
     write_tsv(t["windows"], "supp_window_de_A_windows.tsv", [
-        "supp_window_de (Time-course DE windows), panel A, bottom: the 24 windows of 60 min, as four sets of six windows. Set s starts at 15 (s - 1) min.",
+        "supp_window_de (Differential expression within time windows), panel A, bottom: the 24 windows of 60 min, as four sets of six windows. Set s starts at 15 (s - 1) min.",
         "window_set: set 1 to 4. start_min, end_min: the window (min, wraps at 360). n_kd, n_wt: KD and WT cells in the window.",
         "center_h: window center (h). example: the 150-210 min window of set 3 (highlighted).",
     ])
     write_tsv(t["window_cells_umap"], "supp_window_de_B.tsv", [
-        "supp_window_de (Time-course DE windows), panel B: the cells of WT and of AP2XII-8 in the shared UMAP of Fig 2, with the cells of the 150-210 min window highlighted.",
+        "supp_window_de (Differential expression within time windows), panel B: the cells of WT and of AP2XII-8 in the shared UMAP of Fig 2, with the cells of the 150-210 min window highlighted.",
         "condition: WT or AP2XII-8. barcode: cell barcode. time_h: transferred time (h). in_window: the cell is in the 150-210 min window.",
         "umap1, umap2: UMAP coordinates. Cells with no coordinates in the shared UMAP are not drawn and not listed.",
     ])
     write_tsv(t["counts"], "supp_window_de_B_counts.tsv", [
-        "supp_window_de (Time-course DE windows), panel B: the cell counts of the titles.",
+        "supp_window_de (Differential expression within time windows), panel B: the cell counts of the titles.",
         "n_cells: cells of the DE cell set. n_with_umap: cells with UMAP coordinates (drawn). n_window: cells of the 150-210 min window. n_window_with_umap: those with coordinates (orange).",
     ])
 
@@ -187,7 +187,7 @@ def window_de_c(state: dict) -> None:
     tot = wc.n_deg_up + wc.n_deg_down
     print(f"supp_window_de C: 21 factors x 24 windows, {tot.min():,} to {tot.max():,} DEGs per window")
     write_tsv(wc, "supp_window_de_C.tsv", [
-        "supp_window_de (Time-course DE windows), panel C: time-course DEGs of each factor in each of the 24 windows, down (blue) and up (red) in the KD.",
+        "supp_window_de (Differential expression within time windows), panel C: time-course DEGs of each factor in each of the 24 windows, down (blue) and up (red) in the KD.",
         "DEG: p_adj < 0.05, |Qbar| > 1, detection fraction > 0.05, in the pooled time-window table of the factor.",
         "Rows of the panel: the factors in the order of the sample names (as listed here). dataset: the sample. window_set, start_min, end_min, window_center_h: the window. phase: WT phase of the window center.",
         "n_deg_up, n_deg_down: DEGs up and down in the KD.",
@@ -252,13 +252,13 @@ def window_de_d(state: dict) -> None:
         ("fdr_and_L_passed_pi_below_P", int((fdr_ok & lfc_ok & ~pi_ok).sum()))], columns=["step", "genes"])
     print(f"supp_window_de D: {len(w):,} genes tested, {int(w.de_gate.sum()):,} pass the DE gate")
     write_tsv(w, "supp_window_de_D.tsv", [
-        "supp_window_de (Time-course DE windows), panel D: the DE gate of the edge rule for AP2XII-8 in the 150-210 min window, at the representative setting (q = 0.075, L = 0.25, P = 0.05, c = 95).",
+        "supp_window_de (Differential expression within time windows), panel D: the DE gate of the edge rule for AP2XII-8 in the 150-210 min window, at the representative setting (q = 0.075, L = 0.25, P = 0.05, c = 95).",
         "One row per gene tested in the window. qbar: pooled log2 FC (KD vs WT). fdr: p_adj. detection_fraction_pi: max of the KD and WT detection fractions. t_pooled: pooled t.",
         "de_gate: fdr <= 0.05, |qbar| >= L, pi >= P and |t_pooled| >= 2 (the |t| cut removes no gene). bound: CUT&RUN gate passed. edge: de_gate and bound.",
         "Volcano: x qbar, y -log10 fdr (capped at 30). Histogram: pi of the genes that pass the FDR and L floors.",
     ])
     write_tsv(funnel, "supp_window_de_D_counts.tsv", [
-        "supp_window_de (Time-course DE windows), panel D: the counts of the gate (right) and of the labels.",
+        "supp_window_de (Differential expression within time windows), panel D: the counts of the gate (right) and of the labels.",
     ])
 
 
@@ -301,7 +301,7 @@ def cutrun_a(state: dict) -> None:
     print(f"supp_cutrun_edges A: {int((t.kind == 'chosen').sum())} network libraries, "
           f"{int((t.kind != 'chosen').sum())} other libraries")
     write_tsv(t, "supp_cutrun_edges_A.tsv", [
-        "supp_cutrun_edges (CUT&RUN edges), panel A: QC of each CUT&RUN library at peak-call q = 0.075 against IgG, from the tables cutrun_samples, cutrun_not_selected and cutrun_selection_check (stage 17b).",
+        "supp_cutrun_edges (CUT&RUN processing, peak calling, peak-gene assignment and the edge rule), panel A: QC of each CUT&RUN library at peak-call q = 0.075 against IgG, from the tables cutrun_samples, cutrun_not_selected and cutrun_selection_check (stage 17b).",
         "x: column of the factor (0 at the left; factors by the peaks of the network library, most first). library: library name. kind: chosen (the library of the network) or the kind of the other library.",
         "fragments: unique fragments. frip: fraction of reads in peaks. snr_ratio: SNR of the library divided by the SNR of its control. peaks: peaks called at q = 0.075.",
         "candidate: the library is a candidate for the network. marker: the symbol in the panel. The dotted line is the IgG_CnR control (772,541 fragments).",
@@ -317,12 +317,12 @@ def cutrun_c(state: dict) -> None:
     m = s[s.factor == "MYB3"]
     print(f"supp_cutrun_edges C: MYB3 {len(m)} target genes, {int(m.trimmed.sum())} trimmed")
     write_tsv(m, "supp_cutrun_edges_C.tsv", [
-        "supp_cutrun_edges (CUT&RUN edges), panel C: MYB3 at peak-call q = 0.075. One row per target gene: the fold enrichment x of the assigned peak (histogram), its robust z and the normalized signal s.",
+        "supp_cutrun_edges (CUT&RUN processing, peak calling, peak-gene assignment and the edge rule), panel C: MYB3 at peak-call q = 0.075. One row per target gene: the fold enrichment x of the assigned peak (histogram), its robust z and the normalized signal s.",
         "trimmed: z <= -1.645, removed by the low-signal trim c = 95 (dark bars, listed at the right). edges_removed_by_trim: edges of the representative network that the trim removes (c = 95 against c = 100).",
         "gene_name: name in the gene annotation (empty when none). The panel lists the trimmed genes by name, else by gene ID.",
     ])
     write_tsv(t["peak_file_summary"][t["peak_file_summary"].factor == "MYB3"], "supp_cutrun_edges_C_summary.tsv", [
-        "supp_cutrun_edges (CUT&RUN edges), panel C: the statistics of the MYB3 peak file. median_x: median line. trim_x: dashed line (x at z = -1.645).",
+        "supp_cutrun_edges (CUT&RUN processing, peak calling, peak-gene assignment and the edge rule), panel C: the statistics of the MYB3 peak file. median_x: median line. trim_x: dashed line (x at z = -1.645).",
         "robust_sd_x: 1.4826 x MAD of x. cap_u: median + 2 robust SD (not drawn in this panel). genes_trimmed: trimmed target genes.",
     ])
 
@@ -335,7 +335,7 @@ def cutrun_e(state: dict) -> None:
     print(f"supp_cutrun_edges E: {tab.tested:,} genes tested, {tab.edges} edges "
           f"({tab.edges_positive} positive, {tab.edges_negative} negative)")
     write_tsv(tab.to_frame().T, "supp_cutrun_edges_E.tsv", [
-        "supp_cutrun_edges (CUT&RUN edges), panel E: AP2XII-8, the genes tested in the 150-210 min window (center 3.00 h), bound or not (CUT&RUN gate) against passing the DE gate or not, at the representative setting.",
+        "supp_cutrun_edges (CUT&RUN processing, peak calling, peak-gene assignment and the edge rule), panel E: AP2XII-8, the genes tested in the 150-210 min window (center 3.00 h), bound or not (CUT&RUN gate) against passing the DE gate or not, at the representative setting.",
         "edges: bound and DE. edges_positive, edges_negative: edges with a gene down (activation) and up (repression) in the KD. bound_no_response: bound, not DE. de_only: DE, not bound. neither: not bound, not DE.",
         "assigned_genes: genes with an AP2XII-8 peak in their promoter window (q = 0.075). bound_genes: those that pass the low-signal trim.",
     ])
@@ -350,20 +350,20 @@ def sweep_a(state: dict) -> None:
     emit("parameter-grid", PG.figure(d))
     lv = t["edges_per_level"][["threshold", "level", "representative_level"]]
     write_tsv(lv, "supp_sweep_consensus_A_grid.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel A, top: the levels of the four thresholds (5 x 7 x 9 x 2 = 630 networks).",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel A, top: the levels of the four thresholds (5 x 7 x 9 x 2 = 630 networks).",
         "threshold: peak-call q, effect-size floor L, detection floor P, low-signal trim c. representative_level: the level of the representative setting (black box).",
     ])
     o, g = TN.load()
     tt = TN.tables(o, g)
     emit("threshold-network-size", TN.figure(o, g))
     write_tsv(tt["one_at_a_time"], "supp_sweep_consensus_A_size.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel A, bottom: edges of the network when one threshold moves and the other three stay at the representative setting (q = 0.075, L = 0.25, P = 0.05, c = 95).",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel A, bottom: edges of the network when one threshold moves and the other three stay at the representative setting (q = 0.075, L = 0.25, P = 0.05, c = 95).",
         "threshold, level: the threshold that moves and its level. representative_setting: the ring. edges, target_genes, factors: size of the network.",
     ])
     a = tt["all_settings"].copy()
     a["x_jitter"] = np.random.default_rng(0).uniform(-0.32, 0.32, len(g))
     write_tsv(a, "supp_sweep_consensus_A_size_all.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel A, bottom right: the edges of all 630 settings of the grid.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel A, bottom right: the edges of all 630 settings of the grid.",
         "x_jitter: horizontal position of the point (uniform, numpy seed 0). representative_setting: the ring.",
     ])
     print(f"supp_sweep_consensus A: {len(lv)} levels, {len(o)} one-at-a-time networks, {len(a)} settings")
@@ -377,7 +377,7 @@ def sweep_b(state: dict) -> None:
     t = PG.tables(d)["grid_networks"]
     print(f"supp_sweep_consensus B: {len(t)} networks, {t.edges.min():,} to {t.edges.max():,} edges")
     write_tsv(t, "supp_sweep_consensus_B.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel B: target genes against edges of the 630 networks of the grid, colored by the effect-size floor L.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel B: target genes against edges of the 630 networks of the grid, colored by the effect-size floor L.",
         "The dotted line is the union of the target genes over all 630 networks (5,373 genes). representative_setting: the ring.",
     ])
 
@@ -389,7 +389,7 @@ def sweep_e(state: dict) -> None:
     emit("pareto-front", PF.figure(d))
     print(f"supp_sweep_consensus E: {len(t)} networks, {int(t.on_front.sum())} on the front")
     write_tsv(t, "supp_sweep_consensus_E.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel E: the 630 networks in the three pairwise views of the objectives reach, one-step stability and GO recall.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel E: the 630 networks in the three pairwise views of the objectives reach, one-step stability and GO recall.",
         "on_front: front member (orange), else dominated (gray). n_dominating_networks: networks that dominate this one (0 on the front). representative_setting: the ring.",
     ])
 
@@ -401,7 +401,7 @@ def sweep_f(state: dict) -> None:
     emit("front-parameter-space", FP.figure(d))
     print(f"supp_sweep_consensus F: {len(t)} levels")
     write_tsv(t, "supp_sweep_consensus_F.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel F: front members at each level of each threshold (bars).",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel F: front members at each level of each threshold (bars).",
         "expected: 61 / number of levels of the threshold (black line). grid_networks: networks of the grid at the level. representative_level: boxed on the axis.",
     ])
 
@@ -413,27 +413,27 @@ def sweep_g(state: dict) -> None:
     t = CV.tables(c)
     emit("consensus-vote", CV.figure(c))
     write_tsv(t["example_edges"], "supp_sweep_consensus_G_vote.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel G, top: six AP2XII-8 edges in the window 120-180 min (center 2.50 h) against the 61 front members.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel G, top: six AP2XII-8 edges in the window 120-180 min (center 2.50 h) against the 61 front members.",
         "support_of_61: front members that carry the edge. verdict: kept when the support is at least 31. consensus_weight: mean weight over the carrying members (kept edges only).",
         "member_weight_min, member_weight_max: range of the weights. present_*: the members that carry the edge are those with q >= present_from_peak_call_q, L <= present_up_to_L, P <= present_up_to_P and c in present_at_c.",
         "qbar, detection_fraction_pi: the DE values of the gene in the window. reason: the text under the gene name.",
     ])
     write_tsv(t["example_edges_by_member"], "supp_sweep_consensus_G_vote_members.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel G, top: the cells of the six rows. carries_edge: the member carries the edge (filled cell). member_weight: its weight.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel G, top: the tiles of the six rows. carries_edge: the member carries the edge (filled tile). member_weight: its weight.",
     ])
     write_tsv(t["front_members_order"], "supp_sweep_consensus_G_vote_order.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel G, top: the 61 front members (columns), ordered by q, then L, P and c. The four strips show the thresholds of each member.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel G, top: the 61 front members (columns), ordered by q, then L, P and c. The four strips show the thresholds of each member.",
         "representative_setting: the boxed column.",
     ])
     S, hist, curve, m, ws = CS.load()
     ts = CS.tables(S, hist, curve, m, ws)
     emit("consensus-support-threshold", CS.figure(S, hist, curve, m, ws))
     write_tsv(ts["support_histogram"], "supp_sweep_consensus_G_support.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel G, bottom left: support (of 61 front members) of the 442,326 candidate edges.",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel G, bottom left: support (of 61 front members) of the 442,326 candidate edges.",
         "kept_at_50pct: support >= 31 (orange). The dotted lines are the 33% and 67% thresholds (support 21 and 41).",
     ])
     write_tsv(ts["support_threshold_curve"], "supp_sweep_consensus_G_support_curve.tsv", [
-        "supp_sweep_consensus (Parameter sweep, Pareto front and consensus network), panel G, bottom middle and right: edges and target genes kept against the minimum support. The points mark 33%, 50% and 67% (support 21, 31 and 41).",
+        "supp_sweep_consensus (Parameter sweep and consensus networks), panel G, bottom middle and right: edges and target genes kept against the minimum support. The points mark 33%, 50% and 67% (support 21, 31 and 41).",
     ])
     print(f"supp_sweep_consensus G: {len(t['example_edges'])} example edges; "
           f"{int(hist[hist.support >= 31].edges.sum()):,} edges kept at 50%")

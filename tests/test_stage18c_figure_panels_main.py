@@ -1,9 +1,10 @@
 """Stage 18c (data panels of the main figures): run the stage and compare its outputs with the references.
 
 Run: uv run python -m unittest discover -s tests
-The test is skipped when the inputs are not in data/ (core bundle), when the uv environment is not
-active, or when kaleido cannot start Chrome. The test runs stage 11 first when its output is not
-there. It takes about 5 minutes.
+The test is skipped when the inputs are not in data/ (core bundle) or when the uv environment is not
+active. When kaleido cannot start Chrome, the test runs the stage and its check with --no-images (the
+TSV files only). The test runs stage 11 first when its output is not there. It takes about 2 minutes,
+plus up to 1 minute for the Chrome probe when kaleido cannot start Chrome.
 """
 from __future__ import annotations
 
@@ -46,18 +47,15 @@ def chrome_problem() -> str:
 @unittest.skipIf(SKIP, SKIP)
 @unittest.skipIf(NO_ENV, f"not in the uv environment (missing {', '.join(NO_ENV)})")
 class Stage18cTest(unittest.TestCase):
-    def setUp(self):
-        reason = chrome_problem()
-        if reason:
-            self.skipTest(f"{reason} (run: uv run kaleido_get_chrome)")
-
     def test_outputs_match_references(self):
         self.assertEqual(sum(p.startswith("data/scrna/embedding/") for p in INPUTS), 22)
-        scripts = ["18c_figure_panels_main/run.py", "18c_figure_panels_main/verify.py"]
+        flags = ["--no-images"] if chrome_problem() else []
+        scripts = [("18c_figure_panels_main/run.py", flags), ("18c_figure_panels_main/verify.py", flags)]
         if not FIG3C.is_file():
-            scripts.insert(0, "11_pareto_front/run.py")
-        for script in scripts:
-            r = subprocess.run([sys.executable, str(STAGES / script)], cwd=ROOT, capture_output=True, text=True)
+            scripts.insert(0, ("11_pareto_front/run.py", []))
+        for script, args in scripts:
+            r = subprocess.run([sys.executable, str(STAGES / script), *args], cwd=ROOT, capture_output=True,
+                               text=True)
             self.assertEqual(r.returncode, 0, f"{script}\n{r.stdout}\n{r.stderr}")
         self.assertIn("PASS", r.stdout)
 

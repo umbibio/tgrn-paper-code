@@ -94,7 +94,7 @@ def main() -> None:
                 k: diag[k] for k in ("df_residual", "genes_kept", "n_obs", "design_rank")}
         for cell, tt in tables.items():
             longs.append(tt.reset_index().assign(contrast=cell, seed=seed).loc[:, R.LONG_COLUMNS + EXTRA])
-        print(f"seed {seed}: {len(tables)} cells, {time.time() - ts:.1f}s", flush=True)
+        print(f"seed {seed}: {len(tables)} contrasts, {time.time() - ts:.1f}s", flush=True)
 
     long = pd.concat(longs, ignore_index=True)
     long.to_csv(OUT / f"{PRE}perseed.csv.gz", index=False)

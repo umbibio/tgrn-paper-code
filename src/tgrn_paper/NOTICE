@@ -39,7 +39,8 @@ figures/ (fonts.py, palette.py, kaleido_compat.py, pxcanvas.py)
     scripts/fig_fonts.py       6c7f008215551d67f095caea55dc43726666cfe4ef7bc6d0f3e4d4226fdd61b5
     scripts/de_palette.py      4155d767487e20cd06fa427e4c5671baef67142abc9f776040348f72468d3382
     fig1/scripts/pxcanvas.py   ced95ad5daa52368e3f61f9424033c2b89fba7533544962465aecb204755f67b
-  kaleido_compat.py is plotly_kaleido_compat.py, unchanged in function. fonts.py keeps the Arial
+  kaleido_compat.py is plotly_kaleido_compat.py, unchanged in function, plus a time limit on the
+  start of Chrome and the first export (TGRN_CHROME_TIMEOUT, 60 s). fonts.py keeps the Arial
   name of fig_fonts.py and finds the Arial file in the usual font folders, with Liberation Sans
   (the same character widths) as the second choice. palette.py keeps the colors of de_palette.py
   that the panels use, and the phase colors of fig1/scripts/build_panels.py. pxcanvas.py is

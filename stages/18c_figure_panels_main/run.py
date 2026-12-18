@@ -113,7 +113,7 @@ def fig2a(curves: pd.DataFrame, rows: pd.DataFrame, images: bool) -> None:
 
     import fig2a_polar_deviation as A
     from tgrn_paper.figures.pxcanvas import IMG_SCALE
-    fig, vec, stats, data = A.build(curves, rows)
+    fig, vec, stats, data = A.build(curves, rows, hybrid=images)
     if images:
         fig.write_image(str(OUT / "fig2a.png"), scale=IMG_SCALE)    # all vector
         vec.write_image(str(OUT / "fig2a.pdf"))                     # hybrid

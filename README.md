@@ -88,7 +88,7 @@ The stages rebuild 24 supplementary tables. They are in the order of the paper.
 | Sequencing libraries and accessions | `sequencing_accessions` | [`stages/17f_tables_curated`](stages/17f_tables_curated/README.md) | `uv run python stages/17f_tables_curated/run.py` |
 <!-- table_index:end -->
 
-The script `scripts/table_index.py` writes this table from the published workbooks and the stages. To write it again, run `uv run python scripts/table_index.py --write`.
+The titles are a list in the script `scripts/table_index.py`. The script checks the list against the stages and the published workbooks, and writes this table from it. To write the table again, run `uv run python scripts/table_index.py --write`. To check this table and the table lists of the stage READMEs, run it with `--check`.
 
 Stage 05 recomputes the 42 pooled DE tables that the table "Pooled differential expression tables" describes. The data also hold these tables (`data/de/pooled20/`), so the other stages do not need stage 05.
 
@@ -102,10 +102,8 @@ Zenodo DOI: to be added.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
-| `core` (required) | All stages. It holds 775 files | `tgrn-paper-code-data-core-7f627519.tar.gz` | about 1.27 GB | 1.41 GB |
-| `scrna` (optional) | Stages 05 and 18b only. It holds one file, `scrna/tgrn_scrna.h5ad`: the counts and the per-cell values of the 22 filtered scRNA-seq libraries | `tgrn-paper-code-data-scrna-bb601333.tar.gz` | about 0.23 GB | 0.26 GB |
-
-> Note: the bundles of this version are not packed yet. The download sizes are estimates.
+| `core` (required) | All stages. It holds 775 files | `tgrn-paper-code-data-core-7f627519.tar.gz` | 1.28 GB | 1.41 GB |
+| `scrna` (optional) | Stages 05 and 18b only. It holds one file, `scrna/tgrn_scrna.h5ad`: the counts and the per-cell values of the 22 filtered scRNA-seq libraries | `tgrn-paper-code-data-scrna-bb601333.tar.gz` | 0.23 GB | 0.26 GB |
 
 Take only the core bundle if you want the tables, the Pareto front and the figure panels. Add the scrna bundle to explore the single-cell counts or to rerun stages 05 and 18b.
 
@@ -187,7 +185,7 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `curated` | Fixed inputs with no upstream analysis in this repository: the software table of the manuscript (`software_versions.current.tsv`, curated by hand) and the *P. falciparum* stage-marker list from the Malaria Cell Atlas (`sctype_pfal_stage_markers_mca.csv`, external) | core |
 | `supp_figures` | Fixed inputs of the single-cell supplementary figures (stage 18h), one folder per figure: extracts of the work tables of the original figure builds (QC barcodes, clock rerun, label transfer to scATAC-seq, UMI profiles), each with a `manifest.json` of its sources | core |
 | `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors), `genes.tsv.gz` (gene annotation) and `gene_sets.tsv` (curated gene sets, of which the paper uses the budding set BUD) | core |
-| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images and the figure JSON of the plotly panels), the panel data of the supplementary figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the supplementary panels of stages 18a and 18b (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
+| `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images and the figure JSON of the plotly panels), the panel data of the supplementary figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the supplementary panels of stages 18a and 18b (folder `seminar`, a historical name: the files were first made for a seminar). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
 | `sra` | Table of the SRA accessions | core |
 
 ## Run
@@ -196,7 +194,7 @@ Requirements:
 
 - Linux or macOS.
 - [uv](https://docs.astral.sh/uv/). It installs Python 3.14 and the packages.
-- For stages 18c, 18e, 18f, 18g and 18h only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV (and JSON) files only.
+- For stages 18c, 18e, 18f, 18g and 18h only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV (and JSON) files only. Then check them with `verify.py --no-images`. If Chrome does not start in 60 seconds, the stage stops with the message "Chrome did not start". To wait longer, set `TGRN_CHROME_TIMEOUT` to a number of seconds.
 - For stages 05 and 18b only: R with the Bioconductor packages limma and edgeR. In R, run:
 
   ```r
@@ -225,9 +223,13 @@ Run the loop below. It runs the stages in a working order. These stages need onl
 
 ```bash
 for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods 18e_figure_panels_communities 18f_figure_panels_cutrun 18g_figure_panels_profiles 18h_figure_panels_scrna; do
-  uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
+  flags=""
+  case $s in 18c_*|18e_*|18f_*|18g_*|18h_*) [ "${NO_IMAGES:-0}" = 1 ] && flags="--no-images" ;; esac
+  uv run python stages/$s/run.py $flags && uv run python stages/$s/verify.py $flags || break
 done
 ```
+
+Without Chrome, run `export NO_IMAGES=1` before the loop. Then the stages 18c, 18e, 18f, 18g and 18h write and check their TSV and JSON files, but no images.
 
 Stages 05 and 18b also need the scrna part and R. They take about 75 minutes together:
 
@@ -258,7 +260,7 @@ Folders:
 uv run python -m unittest discover -s tests
 ```
 
-The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 18c is also skipped when kaleido cannot start Chrome. The tests of stages 18e, 18f, 18g and 18h then run with `--no-images`. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
+The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. When kaleido cannot start Chrome, the tests of stages 18c, 18e, 18f, 18g and 18h run with `--no-images`. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
 
 ## Raw data and related resources
 

@@ -1410,10 +1410,12 @@ def build_hybrid(fig, scales=None):
     return skel, info
 
 
-def build(curves, peaks):
+def build(curves, peaks, hybrid=True):
     """Fig 2A: (all-vector figure, hybrid figure, stats table, computed arrays).
 
-    curves and peaks are the Fig 2B tables of this stage (fig2b.tsv, fig2b_rows.tsv).
+    curves and peaks are the Fig 2B tables of this stage (fig2b.tsv, fig2b_rows.tsv). The hybrid
+    figure needs Chrome (kaleido renders its raster layers). With hybrid=False (run.py --no-images)
+    it is not made, and the second value is None.
     """
     ROW_ORDER[:] = list(peaks.sort_values("row")["raw_name"])
     data = compute()
@@ -1426,7 +1428,7 @@ def build(curves, peaks):
     fig, factors, scales, geoms = build_figure(data, order="panelb", phase_ring="key",
                                                phase_source="rh", phase_place="annulus",
                                                phase_arc=False)
-    vec, hinfo = build_hybrid(fig)
+    vec, hinfo = build_hybrid(fig) if hybrid else (None, None)
     stats = pd.DataFrame([
         # `factor` is the name of factors.csv (what the panel shows). `raw_name` is the name of
         # the data files.
@@ -1444,9 +1446,10 @@ def build(curves, peaks):
              de_up_total_padj_only=int(data["panels"][f]["de_up_padj_only"].sum()),
              de_dn_total_padj_only=int(data["panels"][f]["de_dn_padj_only"].sum()))
         for f in factors])
-    l, t, w, h = hinfo["plot_area"]
-    print(f"   pdf: hybrid, plot area l={l:g} t={t:g} w={w:g} h={h:g} px; "
-          f"{hinfo['n_edge_shapes']} band edges as shapes; built in {hinfo['seconds']:g}s")
+    if hinfo is not None:
+        l, t, w, h = hinfo["plot_area"]
+        print(f"   pdf: hybrid, plot area l={l:g} t={t:g} w={w:g} h={h:g} px; "
+              f"{hinfo['n_edge_shapes']} band edges as shapes; built in {hinfo['seconds']:g}s")
     return fig, vec, stats, data
 
 

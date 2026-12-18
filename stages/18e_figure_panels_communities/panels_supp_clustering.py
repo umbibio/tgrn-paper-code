@@ -40,7 +40,7 @@ H_AB = {
         "One row for each half (activation, repression), window (time_h, the window center) and factor.",
         "weight: the consensus edge weight w. half_weight: max(w, 0) for activation, max(-w, 0) for repression.",
         "fingerprint_value: the square root of half_weight divided by the length of the vector of the gene.",
-        "The panel colors the cells with fingerprint_value > 0.",
+        "The panel colors the heatmap tiles with fingerprint_value > 0.",
     ],
     "profiles_EA": [
         "supp_clustering A (gene fingerprint): the expression (E) and accessibility (A) embedding of ROP65 and ROP48.",

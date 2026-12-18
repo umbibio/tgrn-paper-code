@@ -544,7 +544,7 @@ def load_enrichment_matrix(order):
         aa = a.set_index(["cluster_id", "compartment"]).sort_index()
         assert list(sig.index) == list(aa.index), "asset != upstream significant set"
         assert np.allclose(sig["q_level"], aa["q"]) and (sig["k"].values == aa["k"].values).all()
-        print(f"  [fig5b] enrichment asset == upstream q<0.05 set ({len(aa)} cells; "
+        print(f"  [fig5b] enrichment asset == upstream q<0.05 set ({len(aa)} heatmap tiles; "
               f"{s['category'].nunique()} compartments x {s['cluster_id'].nunique()} communities tested)")
     a["score"] = -np.log10(a["q"])
     columns, split_cols = enrich_column_order(order, a)
@@ -1057,7 +1057,7 @@ def build_fig5b(timing, cyc, budding=False, fa_enrich=False):
           f"{FIG5B_FS_HEAD_PT:g} pt ({header_px:.1f} px tall); {len(ann_cells)} annotation cells; "
           f"teal key title shift {shift:.1f} px")
     r28 = fae[("rea028", FIG5B_BUD_LABEL)]
-    print(f"  [fig5b] FA enrichment: {len(ann_cells)} teal cells + {len(bud_cells)} budding cells with q < "
+    print(f"  [fig5b] FA enrichment: {len(ann_cells)} teal tiles + {len(bud_cells)} budding tiles with q < "
           f"{FIG5B_Q_ALPHA}; rea028 budding q = {r28['q']:.2g} -> {FIG5B_FAE_BASE}")
     return dict(heat=heat, annotation=annot, fig=fig)
 

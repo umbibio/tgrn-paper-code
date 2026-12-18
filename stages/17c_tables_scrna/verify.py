@@ -173,7 +173,7 @@ def main() -> int:
     if bad:
         print(f"FAIL: {len(bad)} difference line(s)")
         return 1
-    print(f"PASS: {', '.join(keys)} match the published workbooks in every sheet and cell, "
+    print(f"PASS: {', '.join(keys)} match the published workbooks in every sheet and value, "
           "and the TSV files byte for byte")
     return 0
 

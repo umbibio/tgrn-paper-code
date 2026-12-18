@@ -4,13 +4,13 @@ Stage folder: `stages/17a_tables_bundled/`
 
 This stage makes five supplementary tables from the processed files in the data.
 
-| Key | Title | Sheets |
-|---|---|---|
-| `de_windows` | Time windows of the differential-expression contrasts | `Info`, `Data` (24 rows) |
-| `pooled_de_files` | Pooled differential-expression results of the 21 factors | `Info`, `Data` (21 rows) |
-| `de_summary` | Differential-expression summary per factor | `Info`, `Data` (21 rows) |
-| `consensus_edges` | Consensus network, with a per-factor summary | `Info`, `Edges` (308,098 rows), `Summary` (22 rows) |
-| `binding_response` | Overlap between each factor's promoter-bound genes and the genes that decreased or increased in its knockdown, by cell-cycle phase | `Info`, `Data` (5,292 rows) |
+| Key | Title | Contents | Sheets |
+|---|---|---|---|
+| `de_windows` | Differential expression time windows | Time windows of the differential-expression contrasts | `Info`, `Data` (24 rows) |
+| `pooled_de_files` | Pooled differential expression tables | Pooled differential-expression results of the 21 factors | `Info`, `Data` (21 rows) |
+| `de_summary` | Differential expression summary | Differential-expression summary per factor | `Info`, `Data` (21 rows) |
+| `consensus_edges` | Consensus network edges | Consensus network, with a per-factor summary | `Info`, `Edges` (308,098 rows), `Summary` (22 rows) |
+| `binding_response` | Binding and knockdown response overlap | Overlap between each factor's promoter-bound genes and the genes that decreased or increased in its knockdown, by cell-cycle phase | `Info`, `Data` (5,292 rows) |
 
 ## Run
 
@@ -64,11 +64,11 @@ Only `verify.py` reads the published workbooks `reference/<key>.xlsx`.
 
 ## Method
 
-The DE gene rule of the paper applies throughout: `p_adj` < 0.05, absolute `Qbar` above 1, and a detection fraction above 0.05. The detection fraction is the larger of the KD and WT fractions of cells that express the gene. A gene is up when `Qbar` > 0. A window belongs to the WT phase that holds its center. The phases are G1a (0 to 1.6 h), G1b (1.6 to 3.7 h), S (3.7 to 4.9 h) and M/C (4.9 to 6 h). See the Supplementary Methods, "Time-course differential expression". The [data guide](../../docs/DATA.md#columns-of-the-pooled-de-tables) explains the columns.
+The DE gene rule of the paper applies throughout: `p_adj` < 0.05, absolute `Qbar` above 1, and a detection fraction above 0.05. The detection fraction is the larger of the KD and WT fractions of cells that express the gene. A gene is up when `Qbar` > 0. A window belongs to the WT phase that holds its center. The phases are G1a (0 to 1.6 h), G1b (1.6 to 3.7 h), S (3.7 to 4.9 h) and M/C (4.9 to 6 h). See the Methods, "Differential expression within time windows" and "Differentially expressed genes". The [data guide](../../docs/DATA.md#columns-of-the-pooled-de-tables) explains the columns.
 
-1. `de_windows`. Read the window label of each contrast, for example `interval_3:150m_to_210m`. The center is the start plus 30 min. The stage checks that the 24 windows are the same in the 21 time tables.
+1. `de_windows`. Read the window label of each contrast, for example `interval_3:150m_to_210m`. The center is the start plus 30 min, modulo 360 min. The stage checks that the 24 windows are the same in the 21 time tables.
 2. `pooled_de_files`. Read the seeds, the number of partitions, the cells and the rows of the two tables of each factor from its run record. The stage checks that each contrast kept only the genes tested under all 20 seeds. The SRA library ID of a factor is `<factor>_2hIAA_scRNA`.
-3. `de_summary`. For each factor, count the bulk DE genes, the DE genes and the tested genes in each window, and the union of the window DE genes. B/T is the column `V_between_frac`. Its median is given to four decimals in bulk and to three decimals per window. A bulk DE gene is direct when the factor binds its promoter, and indirect if not. The two percentages have one decimal.
+3. `de_summary`. For each factor, count the bulk DE genes, the DE genes and the tested genes in each window, and the union of the window DE genes. B/T is the column `V_between_frac`: B is the variance between the 20 seeds (`V_between`) and T the total variance (`V_total`). Its median is given to four decimals in bulk and to three decimals per window. A bulk DE gene is direct when the factor binds its promoter, and indirect if not. The two percentages have one decimal.
 4. `consensus_edges`. Each value in the consensus network is an edge. Its support is the number of front networks that carry it. The weight has five decimals, and its sign gives the effect. The edges are sorted by window, factor and gene. The summary has one row for each factor, sorted by the number of edges, and a last row for all factors. The median absolute weight uses the weights at five decimals.
 5. `binding_response`. The universe is the 8,178 genes with a promoter window. Keep only the genes of the universe in each set. For each knockdown and phase, a gene is a DE gene when it is a DE gene in one or more windows of the phase. Its direction is the sign of `Qbar` in its DE window with the largest absolute `Qbar`. The set `any` is the union of `down` and `up`. For each pair of factors, phase and direction, calculate the overlap, the Jaccard index, the overlap coefficient, the expected overlap, the log2 enrichment and the one-sided hypergeometric P. Adj. P is min(1, 168 x P) for the 168 same-factor `down` and `up` rows. Significant is yes when Adj. P < 0.05.
 

@@ -1,8 +1,8 @@
-# Data panels of the Supplementary Methods figures (first set)
+# Data panels of supplementary figures (first set)
 
 Stage folder: `stages/18d_figure_panels_methods/`
 
-This stage draws the data panels of three Supplementary Methods figures again from the data. For each panel it writes the image (PDF and PNG) and the plotted values (TSV). The page layout of the figures (panel letters, placement, scale) is not in this repository. The drawn schematics are not in it either.
+This stage draws the data panels of three supplementary figures again from the data. For each panel it writes the image (PDF and PNG) and the plotted values (TSV). The page layout of the figures (panel letters, placement, scale) is not in this repository. The drawn schematics are not in it either.
 
 | Figure | Title | Panels made | Panels not made |
 |---|---|---|---|
@@ -34,7 +34,7 @@ uv run python stages/18d_figure_panels_methods/verify.py
 
 - Counts, flags, names and the row order are identical.
 - Other numbers agree to a relative difference of 1e-12. The UMAP coordinates and the cell times of `supp_window_de` B are identical after rounding to 6 significant digits, because the reference file has 6 digits.
-- `supp_cutrun_edges` A: the original panel read the CUT&RUN tables of 2026-10-25. This stage reads the tables of stage 17b. FRiP agrees to an absolute difference of 5e-5, because stage 17b gives 4 decimals. `verify.py` lists the known changes of stage 17b and does not fail on them: 12 library names, the kind texts, one library that now belongs to AP2IX-5 (see below), and two rows with a tag-matched IgG1 control that the tables no longer have. Any other difference is a failure.
+- `supp_cutrun_edges` A: the original panel read an earlier version of the CUT&RUN tables. This stage reads the tables of stage 17b. FRiP agrees to an absolute difference of 5e-5, because stage 17b gives 4 decimals. `verify.py` lists the known changes of stage 17b and does not fail on them: 12 library names, the kind texts, one library that now belongs to AP2IX-5 (see below), and two rows with a tag-matched IgG1 control that the tables no longer have. Any other difference is a failure.
 
 The script also checks that each PDF and PNG file is there and that each PNG has the size of its panel.
 
@@ -103,6 +103,6 @@ The panels are those of the original figure code. Most panels are a region of a 
 ## Notes for readers
 
 - The images use the font Arial. When Arial is not installed, the panels use Liberation Sans or DejaVu Sans. `run.py` prints the font that it uses.
-- `supp_cutrun_edges` A has two library points fewer than the panel of the draft of 2026-10-25. The tables of stage 17b do not list the two libraries with a tag-matched IgG1 control. Also, the library `AP2XI-5_CnR_rep2` is a library of AP2IX-5 (see [stage 17b](../17b_tables_cutrun/README.md)). The panel shows it in the AP2IX-5 column, and not in the AP2XI-5 column.
+- `supp_cutrun_edges` A has two library points fewer than the panel of an earlier draft. The tables of stage 17b do not list the two libraries with a tag-matched IgG1 control. Also, the library `AP2XI-5_CnR_rep2` is a library of AP2IX-5 (see [stage 17b](../17b_tables_cutrun/README.md)). The panel shows it in the AP2IX-5 column, and not in the AP2XI-5 column.
 - `supp_sweep_consensus` C and D (the GO recall example) are not made. They need GO recall data of the sweep that no stage makes yet.
 - Some text in the panels comes unchanged from the original figure code. In `supp_window_de` C, the note "Rows in the Fig. 1B order" comes from the original code. The rows are in the order of the sample names (the names of the DE files), and not in the row order of Fig 1G. In `supp_cutrun_edges` C, the note "per gene in peak_gene_signal.csv" refers to the file of the original build. In this stage, the same values are in `supp_cutrun_edges_C.tsv`.

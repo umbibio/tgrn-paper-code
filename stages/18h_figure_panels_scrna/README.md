@@ -1,8 +1,8 @@
-# Data panels of the single-cell Supplementary Methods figures
+# Data panels of the single-cell supplementary figures
 
 Stage folder: `stages/18h_figure_panels_scrna/`
 
-This stage draws the data panels of four Supplementary Methods figures again from the data. For each panel it writes the image (PDF and PNG) and the plotted values (TSV). The page layout of the figures (panel letters, placement, scale) is not in this repository.
+This stage draws the data panels of four supplementary figures again from the data. For each panel it writes the image (PDF and PNG) and the plotted values (TSV). The page layout of the figures (panel letters, placement, scale) is not in this repository.
 
 | Figure | Title | Panels made | Panels not made |
 |---|---|---|---|
@@ -25,7 +25,7 @@ uv run python stages/18h_figure_panels_scrna/verify.py
 - Needs: the core part of the data and the tables of stage 17c. No other stage. No R. The scrna part (`scrna/tgrn_scrna.h5ad`, the counts of the filtered objects) is not necessary. When it is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the counts of the WT library.
 - `supp_density` A is a plotly figure. Its images need Chrome (see the [README of the repository](../../README.md)). The other panels use matplotlib only.
 - To make some panels only, add `--panel NAME` one or more times. NAME is a panel, for example `supp_clock_F`, or a figure, for example `supp_density`. `supp_scrna_qc_C` makes the two parts of panel C.
-- To write the TSV (and JSON) files only, with no images, add `--no-images`. Then run `verify.py --no-images`.
+- To write the TSV (and JSON) files only, with no images, add `--no-images`. Then run `verify.py --no-images`. Use this when Chrome cannot start. If Chrome does not start in 60 seconds, `run.py` stops with the message "Chrome did not start". To wait longer, set `TGRN_CHROME_TIMEOUT` to a number of seconds.
 
 ## Expected
 

@@ -63,7 +63,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `7f627519` (not packed yet, download about 1.27 GB, an estimate from the gzip size of each file), scrna `bb601333` (not packed yet, download about 0.23 GB, an estimate from the gzip size of `tgrn_scrna.h5ad`). The last packed core bundle was `296e2223` (1.16 GB). The last packed scrna bundle was `54c3018f` (2.07 GB), with the 22 filtered objects in place of `tgrn_scrna.h5ad`.
+Current bundles: core `7f627519` (1,277,635,150 bytes, 1.28 GB), scrna `bb601333` (226,400,475 bytes, 0.23 GB). Both were packed on 2026-12-18. The last packed core bundle was `296e2223` (1.16 GB). The last packed scrna bundle was `54c3018f` (2.07 GB), with the 22 filtered objects in place of `tgrn_scrna.h5ad`.
 
 The members of the bundle are in this order:
 
@@ -180,13 +180,22 @@ Three inputs of the core part are copies, not hard links: `data/common/gene_sets
 ## Release steps (Zenodo)
 
 1. Check that `python3 scripts/inputs.py check` passes and that the manifests are committed.
-2. Make the bundles with `python3 scripts/inputs.py pack`. Then, in the bundle table of `README.md`, set the bundle names (`python3 scripts/inputs.py id`) and the download sizes, and delete the line "Note: the bundles of this version are not packed yet. The download sizes are estimates."
+2. Make the bundles with `python3 scripts/inputs.py pack`. Then, in the bundle table of `README.md`, set the bundle names (`python3 scripts/inputs.py id`) and the download sizes. If the table has a note that the bundles are not packed yet, delete it.
 3. Upload the bundle of each part to the Zenodo record of the repository. When the id of a part does not change, do not upload its bundle again.
 4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles. Replace the text "Data terms: to be added with the Zenodo record" with the terms of the record.
 5. When the paper has a DOI or a preprint DOI, replace the text "Citation: to be added" in `README.md`.
 6. When the table numbering of the manuscript changes, change `stages/17f_tables_curated/decisions/table_numbers.tsv` and the reference workbook of `sequencing_accessions`. That table prints table numbers in its Tables column.
 7. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
 8. Run `uv run python scripts/table_index.py --check`. If a table was added or its title changed, edit `TITLES` in the script and run it with `--write`.
+9. At publication, replace "version 8" of the manuscript with the published version, and check that the panel letters still hold. The reader text names version 8 in these places (find them with `git grep -n "version 8"`):
+   - `README.md`, Main figures: "The panel letters follow version 8 of the manuscript."
+   - `stages/README.md`, the row of stage 18f.
+   - `stages/18e_figure_panels_communities/README.md`: the panel names (under the figure table) and three notes for readers.
+   - `stages/18f_figure_panels_cutrun/README.md`: the panel table and the panel letters.
+   - `stages/18g_figure_panels_profiles/README.md`: the panel letters.
+   - This page, Roadmap, the row of stage 18f ("not placed in v8"), and the docstring of `stages/18f_figure_panels_cutrun/run.py`.
+
+   The NOTES files and the docstrings of the copied figure code name "v8" as history. Leave them.
 
 ## How `deploy` works
 
@@ -239,11 +248,11 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
 | 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Counts of RH and AP2XII-8 (combined scRNA-seq object), annotations, published DE table |
 | 18c | Main-figure data panels, first set (Fig 1G, 1H, 2A, 2B, 3C, 3D) | Ready. Rerun and compare the plotted values with the published panel data. Renders PDF and PNG with plotly and kaleido (Chrome) | Pooled DE tables, CUT&RUN targets, annotations, doublet calls, shared scVI embedding and stored phase scores (fixed inputs), consensus network, front points of stage 11, published panel data and images |
-| 18d | Supplementary Methods data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
+| 18d | Supplementary figure data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
 | 18e | Gene-community data panels (Fig 3E, 3F, Fig 4A to 4D, 4F, 4H, Fig 5A, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 4E, 4G, 4I) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 4D and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |
 | 18f | CUT&RUN signal panels (Fig 3A, and the CUT&RUN peaks and target genes per factor of an earlier layout of Fig 3, not placed in v8) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 3B (drawn flow diagram) is not in it | TSS matrices (`computeMatrix`, duplicate-free reads) and peak files of the 21 factors at q = 0.075, CUT&RUN peak-gene table, promoter windows, peak-calling QC, panel data and images of the original build |
 | 18g | Cell-cycle profile panels of Fig 1 (Fig 1A, 1B and the UMAP elements of Fig 1F) | Ready. Rerun and compare the figure JSON (with the embedded raster images) and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 1C to 1E (data and images of the experimental team) and the drawing of Fig 1F are not in it | Stored phase scores (also read by 18c), an extract of the expression profiles, the UMAP cache of the Fig 1F elements (fixed input), panel data and images of the original build |
-| 18h | Single-cell Supplementary Methods data panels (`supp_scrna_qc`, `supp_clock`, `supp_density`, `supp_profiles`) | Ready. Rerun and compare the plotted values (and the figure JSON of `supp_density` A) with the panel data of the item builds. Renders PDF and PNG with matplotlib, and with plotly and kaleido (Chrome) for `supp_density` A. The clock rerun (sclab) and the QC mixture fit (scikit-learn) are fixed inputs | Stage 17c tables, BAM-QC tables, doublet calls, annotations, shared scVI embedding, scaled profiles, extracts of the QC, clock and label-transfer work tables |
+| 18h | Single-cell supplementary figure data panels (`supp_scrna_qc`, `supp_clock`, `supp_density`, `supp_profiles`) | Ready. Rerun and compare the plotted values (and the figure JSON of `supp_density` A) with the panel data of the item builds. Renders PDF and PNG with matplotlib, and with plotly and kaleido (Chrome) for `supp_density` A. The clock rerun (sclab) and the QC mixture fit (scikit-learn) are fixed inputs | Stage 17c tables, BAM-QC tables, doublet calls, annotations, shared scVI embedding, scaled profiles, extracts of the QC, clock and label-transfer work tables |
 | 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests

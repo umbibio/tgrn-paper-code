@@ -22,12 +22,14 @@ Panel data (the main check):
                        stored consensus summary (data/reference/seminar/grn_s6_summary.json).
 Images (secondary): each PDF and PNG exists and has the right type, and each PNG has the pixel size
 of the panel at scale 3.2. The script also reports which PNG files have the same bytes as the
-published panel images. A difference there is not a failure.
+published panel images. A difference there is not a failure. With --no-images the images are not
+checked (use it after run.py --no-images).
 
-Run: uv run python stages/18c_figure_panels_main/verify.py
+Run: uv run python stages/18c_figure_panels_main/verify.py [--no-images]
 """
 from __future__ import annotations
 
+import argparse
 import filecmp
 import json
 import math
@@ -266,7 +268,10 @@ def check_images() -> tuple[list[str], list[str]]:
     return bad, notes
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-images", action="store_true", help="do not check the PDF and PNG files")
+    args = ap.parse_args(argv)
     bad, notes = [], []
     bad += check_fig1()
     b, n = check_fig2a()
@@ -276,15 +281,17 @@ def main() -> int:
     bad += b
     notes += n
     bad += check_fig3()
-    b, n = check_images()
-    bad += b
-    notes += n
+    if not args.no_images:
+        b, n = check_images()
+        bad += b
+        notes += n
     for line in notes + bad:
         print(line)
     if bad:
         print(f"FAIL: {len(bad)} difference(s)")
         return 1
-    print("PASS: the data of Fig 1G, 1H, 2A, 2B, 3C and 3D match the published panel data, and the images are there")
+    print("PASS: the data of Fig 1G, 1H, 2A, 2B, 3C and 3D match the published panel data"
+          + ("" if args.no_images else ", and the images are there"))
     return 0
 
 

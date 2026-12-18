@@ -2,7 +2,7 @@
 
 Stage folder: `stages/18a_seminar_grn_caches/`
 
-This stage makes the source data of the Supplementary Methods panels on functional-network construction and on the parameter sweep, the Pareto front and the consensus network. The data are small tables, one set for each section. The stage reads the stored grid networks, the stored consensus networks and the score tables. It does not build the networks again. It checks some numbers against the stored results. The folder name and the file prefix `grn_` are historical names for these source data.
+This stage makes the source data of the supplementary figure panels on functional-network construction (`supp_cutrun_edges`) and on the parameter sweep, the Pareto front and the consensus network (`supp_sweep_consensus`). The data are small tables, one set for each section. The stage reads the stored grid networks, the stored consensus networks and the score tables. It does not build the networks again. It checks some numbers against the stored results. The word "seminar" in the folder names (`stages/18a_seminar_grn_caches/`, `data/reference/seminar/`) is historical: the files were first made for a seminar. It has no other meaning. The file prefix `grn_` is also historical.
 
 ## Run
 
@@ -31,7 +31,7 @@ The script lists the files with identical content and the files that differ only
 
 The stage writes to `outputs/18a_seminar_grn_caches/`. The file names are historical.
 
-| File | Paper item | Contents |
+| File | Methods section | Contents |
 |---|---|---|
 | `grn_oat_sweep.csv` | "Functional-network construction" | Network size at each level of each threshold, with the other thresholds at the representative values |
 | `grn_rep_tf_per_window.csv` | "Functional-network construction" | AP2XII-8 positive and negative edges in each window |
@@ -40,9 +40,9 @@ The stage writes to `outputs/18a_seminar_grn_caches/`. The file names are histor
 | `grn_tf_cnr_q0.075.csv.gz` | "Functional-network construction" | AP2XII-8 peak-gene table |
 | `grn_tf_peaks_q0.075.csv.gz` | "Functional-network construction" | AP2XII-8 peaks |
 | `grn_trim_MYB3_q0.075.csv` | "Functional-network construction" | MYB3 peak-gene table with the low-signal trim |
-| `grn_s3_grid5.csv` | "Parameter sweep, Pareto front and consensus network" | The 630 networks of the grid, with the front flag |
-| `grn_s4_nb_rep.csv` | "Parameter sweep, Pareto front and consensus network" | Agreement of the representative network with each grid neighbor (AMI) |
-| `grn_s6_cons50_factor_window.csv`, `grn_s6_members.csv`, `grn_s6_summary.json`, `grn_s6_support_curve.csv`, `grn_s6_support_hist.csv`, `grn_s6_tf_window.npz`, `grn_s6_weight_sample.csv.gz` | "Parameter sweep, Pareto front and consensus network" | Consensus support, weights and summary |
+| `grn_s3_grid5.csv` | "Parameter sweep" | The 630 networks of the grid, with the front flag |
+| `grn_s4_nb_rep.csv` | "Parameter sweep" | Agreement of the representative network with each grid neighbor (AMI) |
+| `grn_s6_cons50_factor_window.csv`, `grn_s6_members.csv`, `grn_s6_summary.json`, `grn_s6_support_curve.csv`, `grn_s6_support_hist.csv`, `grn_s6_tf_window.npz`, `grn_s6_weight_sample.csv.gz` | "Consensus networks" | Consensus support, weights and summary |
 
 ## Inputs
 
@@ -66,7 +66,7 @@ Only `verify.py` reads the stored source data in `reference/seminar/`.
 
 ## Method
 
-The representative setting is q = 0.075, L = 0.25, P = 0.05 and c = 95. The [data guide](../../docs/DATA.md#network-thresholds) explains the thresholds. See the Supplementary Methods sections "Functional-network construction" and "Parameter sweep, Pareto front and consensus network".
+The representative setting is q = 0.075, L = 0.25, P = 0.05 and c = 95. The [data guide](../../docs/DATA.md#network-thresholds) explains the thresholds. See the Methods, "Functional-network construction", "Parameter sweep" and "Consensus networks".
 
 1. Network construction.
    1. For each level of each threshold, with the other thresholds at the representative values, count the edges, genes and factors of the stored network.
