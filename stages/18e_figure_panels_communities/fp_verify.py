@@ -16,15 +16,20 @@ EXTRACT = REF.parents[1] / "communities" / "fingerprint_extract"
 
 
 def read_tsv(name: str, **kw) -> pd.DataFrame:
-    """OUT/name without its leading "#" lines. (verify_common.read_tsv uses comment="#", which also cuts
-    color values such as #e69f00.)"""
+    """OUT/name, read as docs/DATA.md tells the readers (comment="#"). The read must give the same
+    table as a read that skips only the leading "#" lines: a "#" inside a cell, such as a hex color,
+    must be in quotes."""
     with open(OUT / name) as fh:
         n = 0
         for line in fh:
             if not line.startswith("#"):
                 break
             n += 1
-    return pd.read_csv(OUT / name, sep="\t", skiprows=n, **kw)
+    df = pd.read_csv(OUT / name, sep="\t", comment="#", **kw)
+    raw = pd.read_csv(OUT / name, sep="\t", skiprows=n, **kw)
+    if not df.equals(raw):
+        raise AssertionError(f"{name}: the read with comment='#' differs from the read of all lines (an unquoted '#')")
+    return df
 
 
 def max_abs(got: pd.DataFrame, ref: pd.DataFrame, cols) -> float:

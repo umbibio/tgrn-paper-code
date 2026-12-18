@@ -70,7 +70,7 @@ def make_fig4b() -> None:
         "known_imputed, new_imputed, known_not_imputed, other_call, no_call_segment: the bar segments (known = curated annotation with the term).",
         "new_hypothetical: new imputed members with a 'hypothetical protein' description.",
         "hl_flag, go_flag, fa_flag: the three squares (pass = q < 0.05, fail = not significant, na = no hyperLOPIT analog). hl_q, go_q, fa_q: the q values.",
-    ])
+    ], quote_text=True)
     write_tsv(r["counts"], "fig4b_fa_counts.tsv", [
         "Fig 4B: all card numbers and test values (the FA-final fa_imputation_counts.csv), one row per card.",
         "fa_k, fa_n, fa_K, fa_N, fa_fold, fa_p, fa_q: the FA test (hypergeometric, BH over 108 communities x 7 card terms = 756 tests).",

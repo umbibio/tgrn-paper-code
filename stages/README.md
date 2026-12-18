@@ -29,6 +29,7 @@ Run `run.py` and then `verify.py`, with `uv run python stages/<folder>/run.py`. 
 | [`18e_figure_panels_communities`](18e_figure_panels_communities/README.md) | Fig 3E, 3F, 4A to 4D, 4F, 4H and 5A, and the Supplementary Methods figures `supp_clustering`, `supp_annotator` (D, E) and `supp_regulator_similarity`: the data panels and their plotted values | 30 seconds | core, stage 17e, Chrome |
 | [`18f_figure_panels_cutrun`](18f_figure_panels_cutrun/README.md) | Fig 3A and the CUT&RUN peaks and target genes per factor (not placed in the manuscript version 8): the data panels and their plotted values | 10 seconds | core, Chrome |
 | [`18g_figure_panels_profiles`](18g_figure_panels_profiles/README.md) | Fig 1A, 1B and the UMAP elements of Fig 1F: the panels and their plotted values | 25 seconds | core, Chrome |
+| [`18h_figure_panels_scrna`](18h_figure_panels_scrna/README.md) | Supplementary Methods figures `supp_scrna_qc`, `supp_clock`, `supp_density` and `supp_profiles`: the data panels and their plotted values | 35 seconds | core, stage 17c, Chrome |
 | [`18b_de_perseed_ap2xii8`](18b_de_perseed_ap2xii8/README.md) | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | 4 minutes | core, scrna, R |
 
 ## Planned
@@ -43,4 +44,4 @@ These parts of the paper are not covered yet. The plan can change.
 - Consensus networks, consensus clustering and gene communities.
 - GO enrichment, functional annotation and gene-community compositions.
 - Regulator similarity and the integrated network.
-- The remaining supplementary tables and the supplementary figure panels.
+- The remaining supplementary tables. Panels C and D of `supp_sweep_consensus` (the GO recall example).

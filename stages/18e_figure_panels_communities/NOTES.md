@@ -62,3 +62,7 @@ The origin files and their sha256 are in `src/tgrn_paper/NOTICE`. Each module do
 - The Proximity Recall example of the first strip of Fig 3F (not drawn in v3 or rearr), the `community_sizes` part of the `gene-fingerprint-schematic` item (not on the page).
 - Label fixes that only the page layout applies (the redrawn last text line of `supp_clustering` A and B, the legend title "side bars in D, colors in E").
 - The page layout (letters, captions, placement), and the standalone layout of the Fig 5A circles.
+
+## Colors in the TSV files (2026-12-18)
+
+`fig3e_calls.tsv`, `fig3e_circle_edges.tsv`, `fig3f_genes.tsv` and `fig4b_cards.tsv` have hex colors. The documented read (`comment="#"`) cut these rows at the `#`. `common.write_tsv(..., quote_text=True)` now puts the text fields of these four files in quotes, and refuses an unquoted text cell that starts with `#`. `verify_common.read_tsv` and `fp_verify.read_tsv` read with `comment="#"` and fail when that read differs from a read of all lines. The values did not change.

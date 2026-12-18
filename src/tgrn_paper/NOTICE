@@ -203,3 +203,48 @@ stages/18g_figure_panels_profiles/ (fig1_af.py, fig1b_mrna.py)
   print of the PDF are removed. The CSV inputs are read as pandas 3.0 read them (legacy_csv.py, a copy
   of the module of stage 18e, LICENSE-pandas in the stage folder). Each module docstring lists its
   changes. run.py, verify.py and extract_inputs.py are written for this repository.
+
+stages/18h_figure_panels_scrna/ (the modules scrna_qc_*.py, clock_*.py, density_*.py, profiles_*.py)
+  From the figure code of the paper (tgrn-figures). This code has no version control. The files
+  and their sha256 at the time of the copy (2026-12-18):
+    supp/scripts/sm1qc_common.py                        deab0182c62e7b85ef5290a6550f5cff19c52d39e1fb0e084036c93c6c9c4aef
+    supp/scripts/build_qc_filter_overview.py            a8d127ab36be8b5ea450c1f6b1575959d468c33fd3b031e27e56927d513d5808
+    supp/scripts/build_qc_quality_score.py              0b7e4666810c1ee9afadb4f9d1082be196ee978c5146ce9cd24c8465387c4fa2
+    supp/scripts/build_qc_mixture_final_cut.py          5e29f5fb49b241f5ce307489fbb0b0dcb8bf0409aea0cc863b0cd52494510a3d
+    supp/scripts/build_qc_doublet_removal.py            291b39458f0ce65935d8ba7d8b4345dadae577312165287b60cdd725c93952fa
+    supp/scripts/build_scrna_qc_filtering.py            2b38e20ef0ad01dcc56ddd5c1f1cacf7cd66114602fe1458af5db2b782113f7c (load_dataset, the doublet thresholds, the formats of cell_scores.csv.gz)
+    supp/scripts/scqc_rescore.py                        3716ad2cf5af2af90d205285f649b2f13ff53dd66c54c78e9230d68362ebf801 (bam_qc_score, in extract_scrna_qc.py)
+    supp/scripts/sm2clock_common.py                     7bf578916b884720151bcad5cb78ceb5cdd0a2dd626848b23edc441fc00db4c2
+    supp/scripts/build_cc_clock_overview.py             df96dbda936a0bd2a3adef81e5b12f439746eca9e92f8acd524791aaa79bd832
+    supp/scripts/build_cc_clock_periodic_genes.py       7580cdc524f8d2deaec12c25ab941ae5466234a5ddc8d6ed1465c95854cde74d
+    supp/scripts/build_cc_clock_reference_trajectory.py 754b3998089358b87a479f9ac7c8b803d20cd47d926773f47b021fade34a8182 (build_tables)
+    supp/scripts/build_cc_clock_hours_phase.py          e6d4881b113654797cb1bcc3bf86b0be569301a7aa0825f19887ed767b49e3ae (build_tables)
+    supp/scripts/build_cc_clock_transfer.py             a4c58e87a524f66ce7414284042a7c505e1afcb257f3b00a04bdc711a5bcc69e (build_tables)
+    supp/scripts/ccdens_core.py                         0ae5323b190eab47a867725ef789bb4db0b97653551596c33b84d8752401cdba
+    supp/scripts/build_cc_density_vs_wt_examples.py     2f4d5b9c5313a8561856c63e5cc0b1000132f811300a4916d0c1b76d5f7168d1
+    supp/scripts/build_qc_threshold_occupancy.py        990ef05366a0af8325ec6e7736f6aa36b971ad03236d3344fceefc6c8794a5c6 (compute, write_tables)
+    supp/scripts/ccdev_core.py                          c88c24cf49e49d0c8d0a336d20729fb9f33331d2f7701bac1aa5e56e63b09b2e (load_sample, periodic_reference_spline, x_shift)
+    supp/scripts/build_cc_deviation_definition.py       57dd0420e240f6fa126c61989a7dd977676b93b339489e82b03c224a67bedcab (delta, histogram, summary)
+    supp/scripts/build_factor_expr_imputed.py           758a407fc2cda6b4cec76fb5ce2210c718f48da67c00daf523ac953bbee26f52 (the plot of the variant umi)
+    supp/scripts/build_factor_expr_profile.py           9ee2637885bce481c5d2b2ae593c64f5a2f1d79ad22879262f680e0f21c1656a (phase_bar, title, constants, rc)
+    supp/scripts/factor_expr_fit.py                     0eeeb692c7c0308893944a01dc0008db8c20a9a4c0043b44c7db7a0598fa6a8f (not copied: checks_profiles.py follows its window rule)
+    planning/methods_supp_2026-10-25/scripts/render_common.py         da815438e8b407a0f17456193636d449a94a0eae74e870b5060198bb3b52d261
+    planning/methods_supp_2026-10-25/scripts/render_new.py            6d973c2bcf3acb4721d1f412b28ef510799b986c8508fc648b96bc2bb4b02dea (clock_phase_loop, clock_validation, density_delta, profiles_atac_transfer, profiles_one_gene, profiles_heatmaps)
+    planning/methods_supp_2026-10-25/scripts/render_reused.py         aaf8c7b0eb4f09e8770919611fac51a186e9d5fc72801719c3dcaead392f09c3 (setup, build_scrna_qc, build_heatmap, build_threshold_grid)
+    planning/supp_first_drafts_2026-10-21/scripts/render_rerenders.py a04abbddda643a870a87cb138d2202945e5ad2d9cef63609a080efda56f0a732 (Page, s4_funnel, s4_feature_space, s4_mixture, outcome_key, s4_doublets, build_s5_heatmap)
+  The calculations, the drawing code and the asserts are unchanged. The absolute paths are replaced by
+  paths in data/ and outputs/. The panel letters are drawn only with --items. The item sub-panels that
+  the page layout does not place are not drawn (cc-clock-overview b and c, cc-clock-periodic-genes b
+  and c). Checks against other item builds are removed (cc-density-bands, the Fig 2A JSON and cache).
+  The CSV inputs are read as pandas 3.0 read them (legacy_csv.py, a copy of the module of stage 18g,
+  LICENSE-pandas in the stage folder). Each module docstring lists its changes. The clock rerun with
+  sclab (sm2clock_compute.py) and the mixture fit with scikit-learn are not ported: their results are
+  fixed inputs in data/supp_figures/ (extract_scrna_qc.py, extract_clock.py, manifest.json).
+  run.py, verify.py, common.py, the fig_*.py and checks_*.py modules and the extract_*.py scripts are
+  written for this repository.
+
+data/supp_figures/supp_profiles/atac_*.csv.gz (stage 18h)
+  Derived from the label tables of the cell-cycle label transfer from scRNA-seq to the multiome and to
+  scATAC-seq, made by the authors (a recovered copy, tgrn-methods/methods_hunter/
+  cell_cycle_label_transfer_rna_to_atac/seed_data/). That folder has no license file. Only derived
+  label values (barcode, phase, time, time error, feature counts) are bundled. No code of it is copied.

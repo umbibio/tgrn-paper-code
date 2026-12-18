@@ -1,6 +1,7 @@
 """Paths and writers shared by the panel modules of stage 18e."""
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -18,14 +19,24 @@ IMG_SCALE = 3.2          # PNG px per layout px of the plotly panels (307 dpi)
 RUN: dict = {"images": True, "items": None}
 
 
-def write_tsv(df: pd.DataFrame, name: str, header: list[str]) -> Path:
-    """The table as OUT/name (TSV), after "#" lines with the header text."""
+def write_tsv(df: pd.DataFrame, name: str, header: list[str], quote_text: bool = False) -> Path:
+    """The table as OUT/name (TSV), after "#" lines with the header text. quote_text: put the text
+    fields in quotes, so that the documented read (comment="#") does not take the "#" of a color for a
+    comment. Without quote_text, a text cell that starts with "#" is an error."""
+    if not quote_text:
+        for col in df.columns:
+            if df[col].dtype == object or str(df[col].dtype).startswith(("str", "string")):
+                if df[col].astype(str).str.startswith("#").any():
+                    raise ValueError(f"{name}: column {col} has cells that start with '#', use quote_text=True")
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / name
     with open(path, "w", newline="") as fh:
         for line in header:
             fh.write(f"# {line}\n")
-        df.to_csv(fh, sep="\t", index=False, lineterminator="\n")
+        if quote_text:
+            fh.write("# The text fields are in quotes, so that the readers do not take the \"#\" of a color for a comment.\n")
+        df.to_csv(fh, sep="\t", index=False, lineterminator="\n",
+                  quoting=csv.QUOTE_NONNUMERIC if quote_text else csv.QUOTE_MINIMAL)
     return path
 
 

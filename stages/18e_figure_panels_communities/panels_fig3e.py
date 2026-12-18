@@ -42,7 +42,7 @@ def make_fig3e() -> None:
         "active: the window is called (all four gates hold). block: the 1 h block of the window.",
         "block_called: the number of called windows in the block. block_edge_solid: block_called is 2 or more.",
         "label, color: the row label and the row color of the original build.",
-    ])
+    ], quote_text=True)
     s = pd.Series(d["s"], name="value").rename_axis("key").reset_index()
     write_tsv(s, "fig3e_summary.tsv", [
         f"Fig 3E: the numbers of the worked pair HDAC3 and MORC in the window at {w:.2f} h, and of the circle of step 4.",
@@ -59,7 +59,7 @@ def make_fig3e() -> None:
         "highlighted: the worked pair (magenta). drawn: fraction is 0.5 or more, or the pair is highlighted.",
         "color, opacity: the drawn line (gray for the other pairs, opacity from 0.35 at fraction 0.5 to 1 at fraction 1).",
         f"Circle radius: {d['circle']['radius']:g} px (1 px = 0.75 pt).",
-    ])
+    ], quote_text=True)
 
 
 def make(names: set[str]) -> None:

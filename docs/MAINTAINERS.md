@@ -11,7 +11,7 @@ This page is for people who change the repository. It covers the folder rules, t
 ## Folder rules
 
 - `stages/NN_name/` contains the code of one stage. A letter after the number marks a part of a stage, for example `18a`.
-- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 18d reads outputs of stages 11, 17b and 18a. Stage 18e reads an output of stage 17e. Stages 18f and 18g read only `data/`. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
+- Each stage reads only from `data/` and from `outputs/` of earlier stages. Stages 18a and 18c read an output of stage 11. Stage 17d reads an output of stage 18a. Stage 18d reads outputs of stages 11, 17b and 18a. Stage 18e reads an output of stage 17e. Stages 18f and 18g read only `data/`. Stage 18h reads outputs of stage 17c. Stage 17f reads the TSV files of stages 11 and 17a to 17e.
 - Each stage writes its results to `outputs/NN_name/`.
 - `src/tgrn_paper/` contains code that more than one stage uses. `src/tgrn_paper/NOTICE` gives the origin of the code that comes from other projects.
 - Git ignores `data/` (except the manifests and the example provenance table), `outputs/`, `bundles/` and `.env`.
@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 710 | 1.37 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 775 | 1.41 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -44,6 +44,7 @@ Stages and parts:
 | 18e | yes | no |
 | 18f | yes | no |
 | 18g | yes | no. When the scrna part is in `data/`, `extract_inputs.py --check` also checks the UMAP input of Fig 1F against the filtered objects |
+| 18h | yes | no. When the scrna part is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the WT object, and `extract_scrna_qc.py --check` compares q with the filtered objects |
 
 The test of a stage is skipped when a part that the stage needs is not in `data/`. The skip message names the bundle, for example "needs the scrna bundle".
 
@@ -62,7 +63,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `ab31a593` (not packed yet, download about 1.23 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
+Current bundles: core `7f627519` (not packed yet, download about 1.27 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
 
 The members of the bundle are in this order:
 
@@ -87,6 +88,8 @@ Developers who have the source files on their computer can use hard links. A har
 The command checks the size and sha256 of each source. Then it makes a hard link in `data/` to each source. If a source is on a different file system, the command copies the file. It reports each copy.
 
 Do not change a file in `data/` in place. A change to a hard link also changes the source file.
+
+Run `link` on a normal shell of the computer that has the sources. Do not run it in a sandbox or a container that mounts `data/` or the sources from another file system. There a hard link is not possible, so the command copies each file. The copies use disk space, and `link` reports them as "copied, not linked (cross-device)". To get hard links, run `link` again outside the sandbox. A source file that another user owns can also fail to link when the system protects hard links (`fs.protected_hardlinks`).
 
 ## Add or change an input
 
@@ -144,11 +147,24 @@ Four folders and two files of the core part come from this repository. In the pr
 
   DIR holds `rnaexpr_scaled_v2.csv.gz`. The script writes the same bytes each time. `--check` also checks the UMAP input of Fig 1F (`data/scrna/umap/fig1f/`, a byte copy of the cache of the figure build) against the annotations and, when the scrna part is in `data/`, against the filtered objects.
 
+- `data/supp_figures/`: the fixed inputs of the four figures of stage 18h. Three scripts make the extracts and write a `manifest.json` (sources, sizes and sha256). The other files are copies of tables of the figure workspace. To make the extracts again and to check them, run:
+
+  ```bash
+  uv run python stages/18h_figure_panels_scrna/extract_scrna_qc.py --nb00 DIR
+  uv run python stages/18h_figure_panels_scrna/extract_scrna_qc.py --check --nb00 DIR
+  uv run python stages/18h_figure_panels_scrna/extract_clock.py --figures DIR --scrna-csv DIR
+  uv run python stages/18h_figure_panels_scrna/extract_clock.py --check --figures DIR --scrna-csv DIR
+  uv run python stages/18h_figure_panels_scrna/extract_profiles.py --hunter DIR --figures DIR --profiles DIR
+  uv run python stages/18h_figure_panels_scrna/extract_profiles.py --check --hunter DIR --figures DIR --profiles DIR
+  ```
+
+  The stage [NOTES](../stages/18h_figure_panels_scrna/NOTES.md) give the source folders. Without the source folders, `--check` compares the files with their manifest and with the bundled data.
+
 - `data/reference/figures/gene-fingerprint-schematic/gene-fingerprint-schematic.regenerated.json`: the figure JSON of the item, made on 2026-12-17 with the original script and environment (the item build wrote no JSON).
 
 After a change to one of these inputs, write the manifests and make the core bundle again.
 
-One input of the core part is a copy, not a hard link: `data/common/gene_sets.tsv` (the curated gene sets of stage 17d). Its source belongs to another user, so the system does not allow a hard link (protected_hardlinks). The source in the provenance table is the file in `data/` itself. To replace it, copy the source file to `data/common/gene_sets.tsv`, then write the manifests.
+Three inputs of the core part are copies, not hard links: `data/common/gene_sets.tsv` (the curated gene sets of stage 17d), and `data/profiles/rnaexpr_scaled_v2.csv.gz` and `data/profiles/chraccs_scaled_v2.csv.gz` (stage 18h). Their sources belong to another user, so the system does not allow a hard link (protected_hardlinks). The source in the provenance table is the file in `data/` itself. To replace one, copy the source file to its path in `data/`, then write the manifests.
 
 ## Release steps (Zenodo)
 
@@ -215,6 +231,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 18e | Gene-community data panels (Fig 3E, 3F, Fig 4A to 4D, 4F, 4H, Fig 5A, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 4E, 4G, 4I) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 4D and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |
 | 18f | CUT&RUN signal panels (Fig 3A, and the CUT&RUN peaks and target genes per factor of an earlier layout of Fig 3, not placed in v8) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 3B (drawn flow diagram) is not in it | TSS matrices (`computeMatrix`, duplicate-free reads) and peak files of the 21 factors at q = 0.075, CUT&RUN peak-gene table, promoter windows, peak-calling QC, panel data and images of the original build |
 | 18g | Cell-cycle profile panels of Fig 1 (Fig 1A, 1B and the UMAP elements of Fig 1F) | Ready. Rerun and compare the figure JSON (with the embedded raster images) and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 1C to 1E (data and images of the experimental team) and the drawing of Fig 1F are not in it | Stored phase scores (also read by 18c), an extract of the expression profiles, the UMAP cache of the Fig 1F elements (fixed input), panel data and images of the original build |
+| 18h | Single-cell Supplementary Methods data panels (`supp_scrna_qc`, `supp_clock`, `supp_density`, `supp_profiles`) | Ready. Rerun and compare the plotted values (and the figure JSON of `supp_density` A) with the panel data of the item builds. Renders PDF and PNG with matplotlib, and with plotly and kaleido (Chrome) for `supp_density` A. The clock rerun (sclab) and the QC mixture fit (scikit-learn) are fixed inputs | Stage 17c tables, BAM-QC tables, doublet calls, annotations, shared scVI embedding, scaled profiles, extracts of the QC, clock and label-transfer work tables |
 | 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests

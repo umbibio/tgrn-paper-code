@@ -45,7 +45,7 @@ The script also checks that each PDF and PNG file is there and that each PNG has
 
 ## Outputs
 
-The stage writes to `outputs/18e_figure_panels_communities/`. Each TSV file starts with `#` lines that describe its columns. Read it with `pd.read_csv(path, sep="\t", comment="#")`. A plotly panel also has a JSON file: the full figure (traces, shapes, text and layout). Open it with `plotly.io.read_json(path)`.
+The stage writes to `outputs/18e_figure_panels_communities/`. Each TSV file starts with `#` lines that describe its columns. Read it with `pd.read_csv(path, sep="\t", comment="#")`. In `fig3e_calls.tsv`, `fig3e_circle_edges.tsv`, `fig3f_genes.tsv` and `fig4b_cards.tsv` the text fields are in quotes, because the colors start with `#`. A plotly panel also has a JSON file: the full figure (traces, shapes, text and layout). Open it with `plotly.io.read_json(path)`.
 
 | Files | Figure, panel | Contents |
 |---|---|---|

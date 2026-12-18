@@ -31,6 +31,7 @@ Tables are named by their key. The key is the file name of the workbook, `data/r
 | Supplementary Methods figures `supp_window_de` (Time-course DE windows), `supp_cutrun_edges` (CUT&RUN edges) and `supp_sweep_consensus` (Parameter sweep, Pareto front and consensus network): the data panels (PDF and PNG) and their plotted values (TSV). Run stages 11, 17b and 18a first | `stages/18d_figure_panels_methods` | `uv run python stages/18d_figure_panels_methods/run.py` | 20 seconds | core, stages 11, 17b and 18a |
 | Fig 3E, 3F, 4A to 4D, 4F, 4H and 5A, and the Supplementary Methods figures `supp_clustering` (Clustering), `supp_annotator` (Functional annotator, panels D and E) and `supp_regulator_similarity` (Regulator similarity): the data panels (PDF and PNG) and their plotted values (TSV and figure JSON). Run stage 17e first | `stages/18e_figure_panels_communities` | `uv run python stages/18e_figure_panels_communities/run.py` | 30 seconds | core, stage 17e, Chrome |
 | Fig 1A (wild-type cell-cycle phase scores), Fig 1B (mRNA profiles of the 21 factors) and the UMAP elements of Fig 1F (wild-type and AP2XII-8 knockdown cells by phase): the panels (PDF and PNG) and their plotted values (TSV and figure JSON) | `stages/18g_figure_panels_profiles` | `uv run python stages/18g_figure_panels_profiles/run.py` | 25 seconds | core, Chrome |
+| Supplementary Methods figures `supp_scrna_qc` (Single-cell RNA-seq processing), `supp_clock` (Cell-cycle clock), `supp_density` (Cell-cycle density and deviation from WT) and `supp_profiles` (Expression and accessibility profiles): the data panels (PDF and PNG) and their plotted values (TSV and figure JSON). Run stage 17c first | `stages/18h_figure_panels_scrna` | `uv run python stages/18h_figure_panels_scrna/run.py` | 35 seconds | core, stage 17c, Chrome |
 | Fig 3A (CUT&RUN signal around the TSS of the 21 factors) and the CUT&RUN peaks and target genes per factor (a panel of an earlier layout of Fig 3, not placed in the manuscript version 8): the panels (PDF and PNG) and their plotted values (TSV and figure JSON) | `stages/18f_figure_panels_cutrun` | `uv run python stages/18f_figure_panels_cutrun/run.py` | 10 seconds | core, Chrome |
 | The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
 | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
@@ -39,7 +40,7 @@ The Time column is for `run.py`. The check takes less than a minute, except for 
 
 "core" and "scrna" are the two parts of the data (see [Get the data](#get-the-data)). "R" means R with limma and edgeR (see [Run](#run)). "Chrome" means a Chrome browser for the image export (see [Run](#run)).
 
-Stages 18c to 18g draw the data panels only. The page layout of the figures is not in this repository. The other tables and the supplementary figure panels are not covered yet. They are planned. The other main-figure panels are drawings, microscopy images or figures of the collaborating teams. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
+Stages 18c to 18h draw the data panels only. The page layout of the figures is not in this repository. The other tables are not covered yet. They are planned. The supplementary figures that are not in a stage are drawings, experimental figures or figures of the collaborating teams, except two panels of `supp_sweep_consensus` (see [stage 18d](stages/18d_figure_panels_methods/README.md)). The other main-figure panels are drawings, microscopy images or figures of the collaborating teams. The folder [`stages/`](stages/README.md) lists the ready stages and the planned ones.
 
 ## Get the data
 
@@ -49,7 +50,7 @@ Zenodo DOI: to be added.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
-| `core` (required) | All stages. It holds 710 files | `tgrn-paper-code-data-core-ab31a593.tar.gz` | about 1.23 GB (estimate) | 1.37 GB |
+| `core` (required) | All stages. It holds 775 files | `tgrn-paper-code-data-core-7f627519.tar.gz` | about 1.27 GB (estimate) | 1.41 GB |
 | `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
 
 The core bundle of this version is not packed yet. Its download size is an estimate.
@@ -87,7 +88,7 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `scrna/phase_scores` | Stored arrays of Fig 1A and 2A: the cell-cycle phase scores of RH and of each knockdown (a fixed input), and the arrays that stage 18c compares | core |
 | `scrna/h5ad_extract` | Small extract of the filtered objects (obs columns and gene-count values). Stage 17c reads it in place of the objects | core |
 | `scrna/doublets`, `umap`, `cellranger`, `processing` | Doublet calls, UMAP coordinates, Cell Ranger metrics, per-cell alignment QC and filter summaries. `umap/fig1f` holds the UMAPs of the Fig 1F elements (a fixed input) | core |
-| `profiles` | The wild-type expression profiles of the 25 factor genes of `common/factors.csv` (257 time points from 0 to 6 h), an extract of the profile table of the paper. A fixed input of Fig 1B | core |
+| `profiles` | The scaled wild-type expression and accessibility profiles of the paper (`rnaexpr_scaled_v2.csv.gz`, 9,185 genes, and `chraccs_scaled_v2.csv.gz`, 8,761 promoter windows, 257 time points from 0 to 6 h), and an extract with the 25 factor genes of `common/factors.csv`. Fixed inputs of Fig 1B and of `supp_profiles` | core |
 | `de/pooled20` | The 42 pooled DE tables: for each knockdown, 24 time windows and bulk | core |
 | `de/pooled20_runs` | The 21 run records of the pooled DE (cells, seeds, row counts) | core |
 | `cnr` | The CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables, library metadata, FastQC reports, promoter windows, the peak files of the 21 factors at q = 0.075 and their TSS matrices (signal from 2 kb upstream to 2 kb downstream of each TSS) | core |
@@ -98,6 +99,7 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `annotation` | The functional annotation of the genes and the communities (variant "final" of the analysis): the calls of the Functional Annotator, the gene-level calls, the community compositions, the tightness summaries with their matched null, the run settings and the GO ancestor closure | core |
 | `coregulation` | The regulator-similarity outputs of the Functional Annotator Suite (variant "final"): closeness of each factor pair in each window, its null and call, and the pairs of the integrated network | core |
 | `curated` | Fixed inputs with no upstream analysis in this repository: the software table of the manuscript (`software_versions.current.tsv`, curated by hand) and the *P. falciparum* stage-marker list from the Malaria Cell Atlas (`sctype_pfal_stage_markers_mca.csv`, external) | core |
+| `supp_figures` | Fixed inputs of the single-cell Supplementary Methods figures (stage 18h), one folder per figure: extracts of the work tables of the original figure builds (QC barcodes, clock rerun, label transfer to scATAC-seq, UMI profiles), each with a `manifest.json` of its sources | core |
 | `common` | `factors.csv` (25 factors with their gene IDs and aliases, including the 21 knockdown factors), `genes.tsv.gz` (gene annotation) and `gene_sets.tsv` (curated gene sets, of which the paper uses the budding set BUD) | core |
 | `reference` | The published workbooks (`.xlsx`) of the 24 tables that the stages rebuild. TSV copies of the tables of stages 17b and 17c only. The data of the published main-figure panels (folder `figures`, with the panel images and the figure JSON of the plotly panels), the panel data of the Supplementary Methods figure builds (one subfolder of `figures` per build) and the Fig 3C data. The stored source data of the Supplementary Methods panels (folder `seminar`). Open the `.xlsx` files in a spreadsheet program. The `verify.py` scripts compare with these files | core |
 | `sra` | Table of the SRA accessions | core |
@@ -131,7 +133,7 @@ Requirements:
 
 - Linux or macOS.
 - [uv](https://docs.astral.sh/uv/). It installs Python 3.14 and the packages.
-- For stages 18c, 18e, 18f and 18g only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV (and JSON) files only.
+- For stages 18c, 18e, 18f, 18g and 18h only: Chrome, for the image export (kaleido starts it headless). If kaleido does not find Chrome, run `uv run kaleido_get_chrome`. Without Chrome, `run.py --no-images` writes the TSV (and JSON) files only.
 - For stages 05 and 18b only: R with the Bioconductor packages limma and edgeR. In R, run:
 
   ```r
@@ -157,16 +159,16 @@ Steps:
 To run every stage that needs only the core part (about 15 minutes):
 
 ```bash
-for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods 18e_figure_panels_communities 18f_figure_panels_cutrun 18g_figure_panels_profiles; do
+for s in 11_pareto_front 17a_tables_bundled 17b_tables_cutrun 17c_tables_scrna 18a_seminar_grn_caches 17d_tables_communities 17e_tables_annotation 17f_tables_curated 18c_figure_panels_main 18d_figure_panels_methods 18e_figure_panels_communities 18f_figure_panels_cutrun 18g_figure_panels_profiles 18h_figure_panels_scrna; do
   uv run python stages/$s/run.py && uv run python stages/$s/verify.py || break
 done
 ```
 
-Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. Stage 18d reads results of stages 11, 17b and 18a. Stage 18e reads a result of stage 17e. The stages do not depend on each other otherwise.
+Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a. Run them in this order: 11, 18a, 17d. Stage 17f reads the tables of stages 11 and 17a to 17e. Run it after them. Stage 18c reads a result of stage 11. Stage 18d reads results of stages 11, 17b and 18a. Stage 18e reads a result of stage 17e. Stage 18h reads results of stage 17c. The stages do not depend on each other otherwise.
 
 Resources:
 
-- Disk: 1.37 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
+- Disk: 1.41 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
 - Memory: about 2.4 GB at most (stage 18a). A laptop with 8 GB is enough.
 - Time: about 15 minutes for the stages without R. Stages 05 and 18b add about 75 minutes together.
 
@@ -185,7 +187,7 @@ Folders:
 uv run python -m unittest discover -s tests
 ```
 
-The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 18c is also skipped when kaleido cannot start Chrome. The tests of stages 18e, 18f and 18g then run with `--no-images`. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
+The test of a stage runs the stage and its check. It is skipped when the data of the stage or R are missing. The test of stage 18c is also skipped when kaleido cannot start Chrome. The tests of stages 18e, 18f, 18g and 18h then run with `--no-images`. The test of stage 05 runs one factor and takes about 4 minutes. Set `TGRN_TEST_FULL=1` to run all 21 factors (about 1.5 hours).
 
 ## Raw data and related resources
 

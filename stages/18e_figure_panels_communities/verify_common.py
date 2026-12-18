@@ -16,15 +16,20 @@ RTOL = 1e-12
 
 
 def read_tsv(name: str) -> pd.DataFrame:
-    """A TSV file of this stage, after its leading "#" header lines (a "#" inside a cell, such as a
-    hex color, is kept)."""
+    """A TSV file of this stage, read as docs/DATA.md tells the readers (comment="#"). The read must
+    give the same table as a read that skips only the leading "#" header lines: a "#" inside a cell,
+    such as a hex color, must be in quotes."""
     with open(OUT / name) as fh:
         n = 0
         for line in fh:
             if not line.startswith("#"):
                 break
             n += 1
-    return pd.read_csv(OUT / name, sep="\t", skiprows=n)
+    df = pd.read_csv(OUT / name, sep="\t", comment="#")
+    raw = pd.read_csv(OUT / name, sep="\t", skiprows=n)
+    if not df.equals(raw):
+        raise AssertionError(f"{name}: the read with comment='#' differs from the read of all lines (an unquoted '#')")
+    return df
 
 
 def check_spec(base: str, ref: Path, rtol: float = RTOL, atol: float = 0.0, ignore: tuple[str, ...] = ()

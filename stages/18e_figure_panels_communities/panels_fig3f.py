@@ -45,6 +45,9 @@ HEADERS = {
     ],
 }
 
+#: The tables with hex colors (bar_color). Their text fields are written in quotes.
+QUOTED = {"genes"}
+
 
 def make(names: set[str]) -> None:
     if "fig3f" not in names:
@@ -53,4 +56,4 @@ def make(names: set[str]) -> None:
     fig, tables = F.make()
     common.export_plotly(fig, "fig3f")
     for key, df in tables.items():
-        common.write_tsv(df, f"fig3f_{key}.tsv", HEADERS[key])
+        common.write_tsv(df, f"fig3f_{key}.tsv", HEADERS[key], quote_text=key in QUOTED)
