@@ -1,8 +1,9 @@
-"""Fig 5C card numbers: the functional-annotation (FA) imputation of each card's term.
+"""Fig 4B (Fig 5C before the v8 manuscript) card numbers: the functional-annotation (FA) imputation of
+each card's term.
 
 A copy of tgrn-figures planning/fig5c_annotation_cards_2026-10-28_fa4619/fa_imputation_counts.py
 (FA "final" variant), with the GO part of card_terms_check.py from the same folder (go_row), see
-NOTICE. For each of the 8 Fig 5C cards (community, card term) it counts the members whose FA calls
+NOTICE. For each of the 8 Fig 4B cards (community, card term) it counts the members whose FA calls
 include the term ("imputed"), splits them by prior curated annotation ("known"), and gives three
 "test passed" flags:
 

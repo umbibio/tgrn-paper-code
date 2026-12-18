@@ -6,7 +6,7 @@ PfCdc5-cKD_minusATc_scRNA	pfcdc5_ring_degs	Manuscript text (2026-12-07). Collabo
 PfCdc5-cKD_plusATc_scRNA	pfcdc5_ring_degs	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
 PfCdc5-cKD_minusATc_scRNA	pfcdc5_schizont_degs	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
 PfCdc5-cKD_plusATc_scRNA	pfcdc5_schizont_degs	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
-Cdc5-mAID_SNIP1-Myc_2hIAA_CnR	cdc5_snip1_cnr_go_venn	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
-SNIP1-mAID_Cdc5_2hIAA_CnR	cdc5_snip1_cnr_go_venn	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
-AAF1-mAID_AP2XI-5-Myc_2hIAA_CnR	aaf1_ap2xi5_cnr_go_venn	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
-AP2XI-5-mAID_AAF1-V5_2hIAA_CnR	aaf1_ap2xi5_cnr_go_venn	Manuscript text (2026-12-07). Collaborator table, not in this repository and not searched
+Cdc5-mAID_SNIP1-Myc_2hIAA_CnR	cdc5_snip1_targets	Manuscript text (2026-12-07), changed from the CUT&RUN GO and Venn table to the target table on 2026-12-18 (v8). Collaborator table, not in this repository and not searched
+SNIP1-mAID_Cdc5_2hIAA_CnR	cdc5_snip1_targets	Manuscript text (2026-12-07), changed from the CUT&RUN GO and Venn table to the target table on 2026-12-18 (v8). Collaborator table, not in this repository and not searched
+AAF1-mAID_AP2XI-5-Myc_2hIAA_CnR	aaf1_ap2xi5_targets	Manuscript text (2026-12-07), changed from the CUT&RUN GO and Venn table to the target table on 2026-12-18 (v8). Collaborator table, not in this repository and not searched
+AP2XI-5-mAID_AAF1-V5_2hIAA_CnR	aaf1_ap2xi5_targets	Manuscript text (2026-12-07), changed from the CUT&RUN GO and Venn table to the target table on 2026-12-18 (v8). Collaborator table, not in this repository and not searched

@@ -2,9 +2,11 @@
 
 Panels (outputs/18e_figure_panels_communities/), by group module (panels_*.py):
 
-  Fig 5   the gene communities: A (gene fingerprint), B (community timing and enrichment),
-          C (peak wheel and annotation cards), D, G, I (community details), E (ROP65 network)
-  Fig 3E  regulator similarity: the fingerprint overview and the similarity networks
+  Fig 3E  regulator similarity: the fingerprint overview of HDAC3 and MORC, with one similarity circle
+  Fig 3F  the gene fingerprint schematic
+  Fig 4   the gene communities: A (community timing and enrichment), B (peak wheel and annotation
+          cards), C, F, H (community details), D (ROP65 network)
+  Fig 5A  regulator similarity over time: the similarity networks of the six 1 h blocks
   supp_clustering, supp_annotator, supp_regulator_similarity: the data panels of these
           Supplementary Methods figures
 
@@ -51,7 +53,7 @@ def all_panels(mods) -> dict[str, object]:
 
 
 def expand(names: list[str] | None, panels: dict) -> list[str]:
-    """Panel names from panel names or prefixes (fig5, supp_clustering)."""
+    """Panel names from panel names or prefixes (fig4, supp_clustering)."""
     if not names:
         return list(panels)
     out = []
@@ -67,7 +69,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--panel", action="append", metavar="NAME",
                     help="make only this panel, or the panels that start with NAME (repeat for more), "
-                         "for example fig5b or supp_clustering")
+                         "for example fig4b or supp_clustering")
     ap.add_argument("--no-images", action="store_true", help="write the JSON and TSV files only, no PDF or PNG")
     ap.add_argument("--items", metavar="DIR", help=argparse.SUPPRESS)   # maintainers: full figures, see NOTES.md
     args = ap.parse_args(argv)

@@ -1,4 +1,4 @@
-"""Maintainers: make (or check) the small extract of the clustering rerun cache that the panels Fig 5A and
+"""Maintainers: make (or check) the small extract of the clustering rerun cache that the panels Fig 3F and
 supp_clustering (C, D, E) read, and the rows of the scaled profiles that they read.
 
 The per-layer distance matrices and the co-association matrix of the 4,619 clustered genes are not
@@ -8,9 +8,9 @@ coassoc.npy (4,619 x 4,619, float32, 85 MB each), genes.txt, rerun_labels.csv an
 The cache is 408 MB. It is not in the repository. This script keeps only what the panels plot:
 
   genes.txt                       the 4,619 genes of the cache, in matrix order (as the cache file)
-  fp_anchor_rows.npy.gz           co-association and fused distance of the 3 tracked genes of Fig 5A
+  fp_anchor_rows.npy.gz           co-association and fused distance of the 3 tracked genes of Fig 3F
                                   (ROP65, ROP67, ACM1) to all 4,619 genes: float32, 2 x 3 x 4,619
-  fp_block.npy.gz                 d_R, d_E, d_A, d_fused and co-association of the 15 genes of Fig 5A
+  fp_block.npy.gz                 d_R, d_E, d_A, d_fused and co-association of the 15 genes of Fig 3F
                                   and ROP48: float32, 5 x 16 x 16
   fp_block_genes.txt              the 16 genes of fp_block, in order
   coassoc_block.npy.gz            co-association of the 392 genes of supp_clustering D: float32
@@ -93,7 +93,7 @@ def npy_bytes(a: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
-# ------------------------------------------------------------------ Fig 5A: the 15 genes
+# ------------------------------------------------- Fig 3F (Fig 5A before v8): the 15 genes
 def fig5a_part(cache: Path, genes: list[str], labels: pd.DataFrame) -> tuple[dict, dict]:
     """The selection of build_fingerprint_schematic.build_redesign_tables (unchanged), then the rows and
     the blocks that the panel reads."""
@@ -272,7 +272,7 @@ def distance_part(cache: Path, genes: list[str], labels: pd.DataFrame) -> tuple[
 def profile_part(prof: Path, genes: list[str], labels: pd.DataFrame, fp_ids: list[str],
                  network_genes: list[str]) -> tuple[dict, dict]:
     """The header and the lines of the genes that the panels read, unchanged. Also two checks that need
-    all rows: (1) Fig 5A: the 4,619 clustered genes are the target genes whose E and A profiles are not
+    all rows: (1) Fig 3F: the 4,619 clustered genes are the target genes whose E and A profiles are not
     flat; (2) supp_clustering F (build_community_profile_timing.build_tables): the stored mean and SD
     profile of the community of ROP65 (profiles_long.csv.gz) equal the mean and population SD of its
     176 member profiles (atol 1e-9)."""

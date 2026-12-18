@@ -1,4 +1,4 @@
-"""Inputs of the gene-fingerprint and clustering panels (Fig 5A and supp_clustering), from data/.
+"""Inputs of the gene-fingerprint and clustering panels (Fig 3F and supp_clustering), from data/.
 
 The float columns of the CSV files are parsed as pandas 3.0 parsed them (legacy_csv), as in the original
 build. The figure JSON files of the original build are then reproduced exactly.

@@ -1,7 +1,8 @@
-"""Fig 5D, 5G and 5I: the regulatory detail of communities rea002, rea009 and rea028.
+"""Fig 4C, 4F and 4H (Fig 5D, 5G and 5I before the v8 manuscript): the regulatory detail of communities
+rea002, rea009 and rea028.
 
 A copy of the parts of tgrn-figures fig4/scripts/build_community_detail.py that the placed panels
-use (build_rop65_narrow for rea002, Fig 5D, and build_onepage for rea009 and rea028, Fig 5G and 5I),
+use (build_rop65_narrow for rea002, Fig 4C, and build_onepage for rea009 and rea028, Fig 4F and 4H),
 see NOTICE. Each panel: the significant regulator tests (factor x time, fdr < 0.05) of the
 community, its mean expression profile as a strip, and a header with the size, the gene and the top
 GO or hyperLOPIT term. Changes to the copy:

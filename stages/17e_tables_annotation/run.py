@@ -5,7 +5,7 @@ Writes outputs/17e_tables_annotation/<key>.xlsx and one TSV for each data sheet:
   annotator_calls         the retained calls of the Functional Annotator (FA) for each gene (REA geometry):
                           all calls of the dual-statistic run, and the gene-level top-three calls
   community_compositions  the functional composition of each community, and the enrichment of the FA calls
-                          in the nine annotation columns of Fig 5B
+                          in the nine annotation columns of Fig 4A
   community_summaries     the functional tightness of each community with its matched null, the leading
                           terms, and the GO and cluster-quality summaries
 

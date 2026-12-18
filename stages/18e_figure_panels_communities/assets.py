@@ -1,5 +1,5 @@
-"""The community tables of the original Fig 5 build (fig4/assets/community_*.csv), made again from
-the bundled community data. Only the REA rows (clustering "rea"), which are the rows that the panels use.
+"""The community tables of the original build of the community figure (fig4/assets/community_*.csv,
+Fig 4, Fig 5 before v8), made again from the bundled community data. Only the REA rows (clustering "rea"), which are the rows that the panels use.
 
 The original tables were exported on 2026-09-15 from the gene-communities run front_rea__cons50 with
 pandas 3.0, so their numbers are the numbers of the source files as pandas 3.0 read them. The

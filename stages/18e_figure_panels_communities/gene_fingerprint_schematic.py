@@ -4,8 +4,8 @@ Code from the figure scripts of the paper: supp/scripts/build_gene_fingerprint_s
 NOTICE.txt of this stage). The data function and the drawing code are unchanged. The changes:
 
 - The inputs are files in data/ (fingerprint_inputs.py). r_fingerprints() and temporal_embedding() are
-  those of fingerprint_schematic.py (the original copied them from the Fig 5A script).
-- The original checked its tables against the tables of the Fig 5A build (fig4/out). Here verify.py
+  those of fingerprint_schematic.py (the original copied them from the Fig 3F script).
+- The original checked its tables against the tables of the Fig 3F build (fig4/out). Here verify.py
   compares the tables with the tables of the original build of this item.
 - The tables are returned (the panel module writes them as TSV files), not written to supp/.
 """
@@ -29,7 +29,7 @@ IMG_SCALE = 600 / PX_PER_IN      # PNG at 600 dpi
 
 GENE, GENE_NAME = "TGME49_305270", "ROP65"
 PARTNER, PARTNER_NAME = "TGME49_218270", "ROP48"
-COMMUNITY = "ml002"              # community of ROP65 (rea002 in Fig 5; identifier not drawn)
+COMMUNITY = "ml002"              # community of ROP65 (rea002 in Fig 4; identifier not drawn)
 
 
 def pt_px(points):
@@ -40,7 +40,7 @@ FS_HEAD = pt_px(7.0)
 FS_BODY = pt_px(6.0)
 FS_LET = pt_px(10.0)
 
-# palette (Fig 5A)
+# palette (Fig 3F)
 COL_TEXT = "#0b0b0b"
 COL_TEXT_SEC = "#52514e"
 COL_RULE = "#9a9a9a"
@@ -133,7 +133,7 @@ def build_tables():
 
 
 # ===========================================================================
-# drawing helpers (copied from the Fig 5A script)
+# drawing helpers (copied from the Fig 3F script)
 # ===========================================================================
 class Canvas:
     def __init__(self):

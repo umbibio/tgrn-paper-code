@@ -1,54 +1,38 @@
-"""Fig 5A: the gene fingerprint schematic (plotly). See fingerprint_schematic.py."""
+"""Fig 5A, regulator similarity over time: the similarity networks of the six 1 h blocks.
+
+  fig5a   one circle per 1 h block. An edge joins two factors of the similarity family when the pair
+          is called in at least 2 of the 4 windows of the block. Three pairs are highlighted in their
+          own colors (AAF1 and AP2XI-5, Cdc5 and SNIP1, DMAP1 and EPL1). Drawing code: coreg_networks.py.
+
+This strip was the lower part of Fig 3E before the v8 manuscript. The v8 manuscript places the same
+circles in Fig 5A, in a later layout of the original script (a title, a key and the per-window call
+rows, 180 mm wide). See NOTES.md.
+
+Reads data/coregulation/ (Functional Annotator Suite, variant "final") and data/cnr/ (CUT&RUN peak
+counts, for the node order).
+"""
 from __future__ import annotations
 
-import common
+import coreg_networks as CN
+from common import export_plotly, write_tsv
 
-ORDER = 10
-PANELS = {"fig5a": "Fig 5A, gene fingerprint schematic"}
+ORDER = 30
+PANELS = {"fig5a": "Fig 5A, similarity networks of the six 1 h blocks"}
 
-HEADERS = {
-    "fingerprint_R": [
-        "Fig 5A, step 2 (R+ and R- rows): the R fingerprint of ROP65 (TGME49_305270).",
-        "One row for each half (activation, repression), window (time_h, the window center) and factor.",
-        "row_in_network: the network has a row for this window and factor.",
-        "weight: the consensus edge weight w. half_weight: max(w, 0) for activation, max(-w, 0) for repression.",
-        "sqrt_half_weight: the square root of half_weight.",
-        "fingerprint_value: sqrt_half_weight divided by the length of the vector of the gene (all halves).",
-        "The panel colors the cells with fingerprint_value > 0.",
-    ],
-    "profiles_EA": [
-        "Fig 5A, step 2 (E and A rows): the expression (E) and accessibility (A) embedding of ROP65 and ROP48.",
-        "sample: 0 to 255 (the 6 h end point is not used). time_h: the time of the sample.",
-        "profile_scaled: the scaled profile. derivative: its periodic central difference.",
-        "profile_unit, derivative_unit: the two after centering and scaling to unit length.",
-        "The panel draws profile_unit (solid line) and derivative_unit (dashed line) of ROP65 only.",
-    ],
-    "genes": [
-        "Fig 5A, steps 3 and 4: the 15 genes of the heatmaps, in the order of the rows and columns.",
-        "For each tracked gene (anchor: ROP65, ROP67, ACM1): the anchor and the 4 genes with the highest",
-        "co-association to it (120 resamples, 4,619 genes). Ties go to the smaller fused distance d_REA.",
-        "community: the gene community (unassigned: no community). support: the support of the gene.",
-        "anchor_cutoff_coassoc and anchor_n_tied_at_cutoff: the co-association of the last gene taken and",
-        "the number of genes with that value. bar_color: the color of the side bar.",
-    ],
-    "distances": [
-        "Fig 5A, steps 3 and 4: the matrices of the heatmaps, one row for each pair of the 15 genes.",
-        "layer: R, E, A (the per-view distances), fused (d_REA, their mean) or coassoc (the co-association).",
-        "The panel scales each distance map to its off-diagonal range. The co-association scale is 0 to 1.",
-    ],
-    "summary": [
-        "Fig 5A, step 4: the numbers of the consensus clustering and of the selection of the 15 genes.",
-        "recompute_max_abs_diff: the largest difference between the distances of the clustering rerun and",
-        "the distances computed again here from the fingerprints (R, E, A).",
-    ],
-}
+
+def make_fig5a() -> None:
+    fig, edges, radius = CN.build_strip()
+    export_plotly(fig, "fig5a")
+    write_tsv(edges, "fig5a_edges.tsv", [
+        "Fig 5A: the edges of the similarity networks, one row for each similarity-family pair and 1 h block.",
+        "n_active: the number of called windows of the pair in the block. n_windows: the windows in the block (4).",
+        "fraction_active = n_active / n_windows.",
+        "drawn: the edge is in the plot (fraction_active is 0.5 or more, or the pair is highlighted).",
+        "highlighted: one of the three pairs in their own colors. A highlighted pair with fraction_active below 0.5 is a dotted line.",
+        f"Circle radius: {radius:g} px (1 px = 0.75 pt).",
+    ])
 
 
 def make(names: set[str]) -> None:
-    if "fig5a" not in names:
-        return
-    import fingerprint_schematic as F
-    fig, tables = F.make()
-    common.export_plotly(fig, "fig5a")
-    for key, df in tables.items():
-        common.write_tsv(df, f"fig5a_{key}.tsv", HEADERS[key])
+    if "fig5a" in names:
+        make_fig5a()

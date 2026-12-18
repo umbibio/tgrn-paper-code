@@ -148,14 +148,14 @@ stages/18e_figure_panels_communities/
   and from planning/fig5c_annotation_cards_2026-10-28_fa4619/:
     fa_imputation_counts.py   3b4e2da55292dcb3bd2f41b2eba069947ba5c5462420f70d4f61c942e5767f6d
     card_terms_check.py       ddea2574922dbf702e1854798928d67060aa30f1931661eb67216be1948c1823 (go_row only)
-  Module and origin: fig5b_profiles.py (build_profiles.py), fig5c_peak_wheel.py (build_peak_wheel.py,
-  with the link colors of build_assembled_pdf.py), fig5c_fa_counts.py (fa_imputation_counts.py and
-  card_terms_check.go_row), fig5dgi_community_detail.py (build_community_detail.py, with the colors of
-  de_palette.py), fig5e_rop65_network.py (build_rop65_network.py), fingerprint_schematic.py,
+  Module and origin: fig4a_profiles.py (build_profiles.py), fig4b_peak_wheel.py (build_peak_wheel.py,
+  with the link colors of build_assembled_pdf.py), fig4b_fa_counts.py (fa_imputation_counts.py and
+  card_terms_check.go_row), fig4cfh_community_detail.py (build_community_detail.py, with the colors of
+  de_palette.py), fig4d_rop65_network.py (build_rop65_network.py), fingerprint_schematic.py,
   gene_fingerprint_schematic.py, layer_distance_distributions.py, ensemble_clustering_commitment.py,
   community_profile_timing.py and sm8_style.py (the scripts of the same names, sm8_style.py from
   sm67_common.py), extract_sm8.py (selection, tree, support and histogram code of the three supp
-  build scripts above), fig3e_fingerprint_overview.py and fig3e_coreg_networks.py (build_fingerprint_
+  build scripts above), fig3e_fingerprint_overview.py and coreg_networks.py (build_fingerprint_
   overview.py and build_coreg_networks.py), supp_render_common.py and supp_render_panels.py
   (render_common.py through the stage 18d copy, and five functions of render_new.py), fig4_layout.py
   and shared_cube.py (unchanged).
@@ -168,7 +168,7 @@ stages/18e_figure_panels_communities/
   precise_xstrtod port of stage 17f, LICENSE-pandas in the stage folder). Each module docstring
   lists its changes. The other modules of the stage folder are written for this repository.
 
-stages/18e_figure_panels_communities/fig5e_rop65_network.py and data/communities/rea002_neighborhood/
+stages/18e_figure_panels_communities/fig4d_rop65_network.py and data/communities/rea002_neighborhood/
   The graph, layer, layout and profile logic follows the talk script of the collaborator project
   ToxoMap_Cell (penn_talk/talk/schematics/S04_fisher_nlbayes/s04_rop65_network.py, sha256
   bc2e13703eb3d2b9127ad6508c32fb955149f9253be08b1cb8b2f30effc0d830, repository commit c72c7d5). The

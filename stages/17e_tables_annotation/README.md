@@ -59,7 +59,7 @@ The FA files come from the variant "final" of the functional analysis: the R lay
 | `<run>/clusters/<arm>/clusters.csv` | Within distance, separation and silhouette of each community | `community_summaries` |
 | `<run>/go/<arm>/enrichment.csv.gz` | All GO tests of the communities | `community_summaries` |
 | `common/gene_sets.tsv` | The curated gene sets (the set BUD has 45 genes) | `annotator_calls` |
-| `decisions/*.tsv` (in this stage folder) | Choices of the authors that the processed files do not hold: the FA variant, the filters, the columns, the dropped columns, the published form of some values, the significance limits and the nine annotation columns of Fig 5B | All tables |
+| `decisions/*.tsv` (in this stage folder) | Choices of the authors that the processed files do not hold: the FA variant, the filters, the columns, the dropped columns, the published form of some values, the significance limits and the nine annotation columns of Fig 4A | All tables |
 
 Only `verify.py` reads the published workbooks in `reference/`.
 
@@ -68,7 +68,7 @@ Only `verify.py` reads the published workbooks in `reference/`.
 See the Supplementary Methods, the sections on the functional annotation of the gene communities. All three tables use the REA geometry only. A community is named `rea###` in the tables and `ml###` in the FA files, with the same number.
 
 1. `annotator_calls`. The `Calls` sheet has the REA rows of `dual_gene_calls.csv.gz`, by gene, statistic (raw_global first), catalog (curated GO first) and rank. The catalog value `mj_manual` of the BUD rows is published as `curated_bud`. The `Gene level` sheet has the REA rows of `gene_functional_assignments.csv.gz`, by gene and rank.
-2. `community_compositions`. The `Composition` sheet has the REA rows of `community_composition.csv`, by community and rank. The stage checks the masses against the gene-level calls of the members. The `FA enrichment` sheet is calculated by the stage, for each community and each of the nine annotation columns of Fig 5B:
+2. `community_compositions`. The `Composition` sheet has the REA rows of `community_composition.csv`, by community and rank. The stage checks the masses against the gene-level calls of the members. The `FA enrichment` sheet is calculated by the stage, for each community and each of the nine annotation columns of Fig 4A:
    - A gene has a GO column when one of its gene-level calls is the term of the column or a GO descendant of it. A gene has the budding column when it has a raw_global BUD call.
    - N is the number of analysis genes (4,619). n is the size of the community. K and k are the numbers of genes with the column in all analysis genes and in the community.
    - Fold is k / (n × K / N). P is the one-sided hypergeometric P(X ≥ k). q is the Benjamini-Hochberg adjustment over all 972 tests. Significant is yes when q < 0.05.

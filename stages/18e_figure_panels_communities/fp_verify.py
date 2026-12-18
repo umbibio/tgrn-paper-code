@@ -1,4 +1,4 @@
-"""Helpers of checks_fig5a.py and checks_supp_clustering.py: table comparisons with the largest
+"""Helpers of checks_fig3f.py and checks_supp_clustering.py: table comparisons with the largest
 differences, and the integrity of the fingerprint extract."""
 from __future__ import annotations
 

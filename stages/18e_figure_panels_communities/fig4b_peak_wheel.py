@@ -1,6 +1,7 @@
-"""Fig 5C: the 108 communities at their expression peak (wheel) and the FA annotation cards.
+"""Fig 4B (Fig 5C before the v8 manuscript): the 108 communities at their expression peak (wheel) and
+the FA annotation cards.
 
-A copy of the parts of tgrn-figures fig4/scripts/build_peak_wheel.py that the placed Fig 5C uses
+A copy of the parts of tgrn-figures fig4/scripts/build_peak_wheel.py that the placed panel uses
 (the run --fa-cards --fa-final: build_cards8(fa_cards=True)), see NOTICE. Changes to the copy:
 
   * The community tables come from assets.py (made again from data/communities), the members from
@@ -9,7 +10,7 @@ A copy of the parts of tgrn-figures fig4/scripts/build_peak_wheel.py that the pl
     of the gene-communities run and not from the sqrt v5_payload.json. The calls are the same. A gene
     without a row counts as "not measured": this changes the "no call" and "not detected" counts of
     20 measured genes with probability < 0.99, which the FA cards do not show.
-  * The card numbers come from fig5c_fa_counts.py (the copy of fa_imputation_counts.py), not from
+  * The card numbers come from fig4b_fa_counts.py (the copy of fa_imputation_counts.py), not from
     its CSV file. The table is written and read again first, as the original script read it.
   * The link colors and badge size of the page assembler (build_assembled_pdf.py) are copied here.
   * The cross-check against the superseded 8-card panel table is not made.
@@ -25,7 +26,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 import assets as A
 import fig4_layout as L1
 from common import DATA, export_plotly
-from fig5c_fa_counts import fa_imputation_counts
+from fig4b_fa_counts import fa_imputation_counts
 from legacy_csv import read_csv, roundtrip
 
 BASE = f"fig4_peak_wheel{L1.SUFFIX}"                   # Figure 5 C (build_cards8)
@@ -477,7 +478,7 @@ def build_cards8(fa_cards=True):
 # other FA call | no FA call.  Two-row key above the cards.  Writes NEW files
 # only (FA_BASE.*, FA_BASE_cards.csv).
 FA_BASE = "fig4_peak_wheel_fa_fa4619_provisional"   # --fa-final
-FA_CSV = "fig5c_fa_counts.fa_imputation_counts()"     # the FA-final fa_imputation_counts.csv
+FA_CSV = "fig4b_fa_counts.fa_imputation_counts()"     # the FA-final fa_imputation_counts.csv
 FA_KEY_H = 17.0
 FA_KEY_Y = (4.25, 12.75)      # key row centres
 FA_PITCH1 = 8.4               # name -> second line baseline

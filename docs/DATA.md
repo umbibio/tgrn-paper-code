@@ -77,8 +77,8 @@ Other files of `data/communities/` (read by the figure panels of stage 18e):
 | `members_long.csv.gz`, `unassigned_members.csv` | One row per assigned gene (community, name, product description, hyperLOPIT call, support, timing), and the 781 unassigned genes |
 | `profiles_long.csv.gz` | The mean and SD of the z-scored expression and accessibility profiles of each community, at 257 times from 0 to 6 h |
 | `gene_localization.csv` | The hyperLOPIT call of each network gene with a call row: class, compartment and probability (`joint_prob`). A call counts at a probability of at least 0.99 |
-| `fingerprint_extract/` | A small extract of the consensus clustering: the per-layer distances (d_R, d_E, d_A), the fused distance and the co-association for the genes that Fig 5A and `supp_clustering` show, the support of all 4,619 genes, the pairs per 0.02 bin of the four distances, and the scaled profiles of these genes. The full 4,619 x 4,619 matrices are not in the repository. `manifest.json` gives the sha256 of the sources and of each file, and the checks that need the full matrices. Read the `.npy.gz` files with `numpy.load(gzip.open(path))` |
-| `rea002_neighborhood/` | Fixed inputs of Fig 5E, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
+| `fingerprint_extract/` | A small extract of the consensus clustering: the per-layer distances (d_R, d_E, d_A), the fused distance and the co-association for the genes that Fig 3F and `supp_clustering` show, the support of all 4,619 genes, the pairs per 0.02 bin of the four distances, and the scaled profiles of these genes. The full 4,619 x 4,619 matrices are not in the repository. `manifest.json` gives the sha256 of the sources and of each file, and the checks that need the full matrices. Read the `.npy.gz` files with `numpy.load(gzip.open(path))` |
+| `rea002_neighborhood/` | Fixed inputs of Fig 4D, from the talk data of a collaborating project: the 176 members of rea002 (community `ml002`) with their hyperLOPIT class (`ml002_nodes.csv`), their REA distances (`ml002_dREA.csv`, 176 x 176), and their WT expression and accessibility profiles (`ml002_E_members.csv`, `ml002_A_members.csv`, min-max scaled per gene, 256 points over 0 to 6 h) |
 
 ## Functional annotation
 
@@ -120,7 +120,7 @@ The folder `coregulation/` holds the regulator-similarity outputs of the Functio
 | Scoreable | At least 100 shared accepted cells (`shared_accepted_n`) |
 | Null | 1,000 randomizations of the accepted-edge mask per window (Curveball): `null_mean`, `null_sd`, `null_q99`, `null_max` |
 | Active | A frame with closeness at or above the null q99, at or above 0.30, at least 0.10 above the null mean and at least 0.02 above the support trend |
-| Similarity family | The pairs of `pairs.csv.gz` with `similarity_family`: the pairs that the Fig 3E circles can show |
+| Similarity family | The pairs of `pairs.csv.gz` with `similarity_family`: the pairs that the similarity circles of Fig 3E and Fig 5A can show |
 
 The "sqrt" in `params.json` is the transform of the R layer of the network, not a variant of the annotator.
 

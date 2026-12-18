@@ -6,7 +6,8 @@ Panels (outputs/18f_figure_panels_cutrun/):
                            median and the interquartile range over the target genes of each factor,
                            and the median over all 8,178 genes, divided by the flank level
   fig3_cnr_counts          CUT&RUN peaks and target genes per factor (q < 0.075). Panel B of an
-                           earlier layout of Fig 3 (the artwork of 2026-10-20 in the manuscript)
+                           earlier layout of Fig 3 (the artwork of 2026-10-20). Not placed in the
+                           manuscript version 8
 
 Each panel gives <panel>.json (the full plotly figure: traces, shapes, text and layout), <panel>.pdf
 and <panel>.png (scale 3.2, 307 dpi; not with --no-images) and TSV files with the plotted values.

@@ -50,4 +50,4 @@
 
 ## Not in this stage
 
-- Other main-figure panels: Fig 1A and 1B, Fig 3A (CUT&RUN profiles), Fig 3B (selection flow), Fig 3E and the panels of Fig 5. They need inputs that are not in the bundle yet, or they are drawings.
+- Other main-figure panels: Fig 1A and 1B, Fig 3A (CUT&RUN profiles, stage 18f), Fig 3B (selection flow), Fig 3E and 3F, and the panels of Fig 4 and Fig 5. Stages 18e and 18f make some of them. The others need inputs that are not in the bundle yet, or they are drawings. The letters are those of the manuscript version 8.

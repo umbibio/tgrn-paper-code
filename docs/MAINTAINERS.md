@@ -22,7 +22,7 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 690 | 1.36 GB |
+| `core` | yes | All the inputs except the filtered scRNA-seq objects | 691 | 1.37 GB |
 | `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
 
 Stages and parts:
@@ -61,7 +61,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `124e87ef` (not packed yet, download about 1.23 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
+Current bundles: core `5a886448` (not packed yet, download about 1.23 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
 
 The members of the bundle are in this order:
 
@@ -125,7 +125,7 @@ Three folders and two files of the core part come from this repository. In the p
 
 - `data/sra/sra_accessions_PRJNA1573244.tsv`: a cleaned copy of the accession list of the SRA deposit. Its `#` preamble was rewritten for readers (BioProject, release note, column meanings, the two runs of PRJNA1002574). The data rows are byte-identical to the deposit list. Stages 17a, 17b and 17c skip the `#` lines, and their outputs did not change. Do not make a hard link to the deposit list, because its preamble holds internal notes.
 
-- `data/communities/fingerprint_extract/`: the extract of the clustering matrices of Fig 5A and `supp_clustering` (stage 18e). The full matrices (`supp/_cache/sm8` of the figure workspace, 408 MB, from `supp/scripts/sm8_rerun_consensus_clustering.py`) are not bundled. To make the extract again and to check it, run:
+- `data/communities/fingerprint_extract/`: the extract of the clustering matrices of Fig 3F and `supp_clustering` (stage 18e). The full matrices (`supp/_cache/sm8` of the figure workspace, 408 MB, from `supp/scripts/sm8_rerun_consensus_clustering.py`) are not bundled. To make the extract again and to check it, run:
 
   ```bash
   uv run python stages/18e_figure_panels_communities/extract_sm8.py --cache DIR --profiles DIR
@@ -202,8 +202,8 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |
 | 18c | Main-figure data panels, first set (Fig 1G, 1H, 2A, 2B, 3C, 3D) | Ready. Rerun and compare the plotted values with the published panel data. Renders PDF and PNG with plotly and kaleido (Chrome) | Pooled DE tables, CUT&RUN targets, annotations, doublet calls, shared scVI embedding and stored phase scores (fixed inputs), consensus network, front points of stage 11, published panel data and images |
 | 18d | Supplementary Methods data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
-| 18e | Gene-community data panels (Fig 5A to 5E, 5G, 5I, Fig 3E, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 5F, 5H, 5J) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 5E and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |
-| 18f | CUT&RUN signal panels (Fig 3A, and the CUT&RUN peaks and target genes per factor of an earlier layout of Fig 3) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 3B (drawn flow diagram) is not in it | TSS matrices (`computeMatrix`, duplicate-free reads) and peak files of the 21 factors at q = 0.075, CUT&RUN peak-gene table, promoter windows, peak-calling QC, panel data and images of the original build |
+| 18e | Gene-community data panels (Fig 3E, 3F, Fig 4A to 4D, 4F, 4H, Fig 5A, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 4E, 4G, 4I) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 4D and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |
+| 18f | CUT&RUN signal panels (Fig 3A, and the CUT&RUN peaks and target genes per factor of an earlier layout of Fig 3, not placed in v8) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original build. Renders PDF and PNG with plotly and kaleido (Chrome). Fig 3B (drawn flow diagram) is not in it | TSS matrices (`computeMatrix`, duplicate-free reads) and peak files of the 21 factors at q = 0.075, CUT&RUN peak-gene table, promoter windows, peak-calling QC, panel data and images of the original build |
 | 19 | *P. falciparum* stage marker table | Covered by stage 17f. The marker list is a fixed input | Stage marker list |
 
 ## Tests

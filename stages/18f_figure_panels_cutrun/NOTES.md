@@ -17,7 +17,9 @@
 
 A to D do not change. The Fig 3E circles leave the page in the rearr variants (standalone figure).
 
-The manuscript (msast, `fig:grn_construction`) still holds the artwork of the export of 2026-10-20 (`fig3/fig3_artwork.png`, sha256 c5ec44ce...): A = TSS profiles (from the `mtx` matrices with duplicates kept, md5 82dafe9a... of the panel, not the current panel), B = `fig3_cnr_counts`, C = `fig3_cnr_de_venn_stars` (CUT&RUN and DE overlap), D = `fig3_schematic`, E = `fig3_pareto_row`, F = `fig3_links_per_window`. Its caption describes these six panels. This stage follows the letters of the current page, as stages 18c and 18e do. `fig3_cnr_counts` is the B of that artwork. It is made here because it comes from the same script and the same inputs.
+The v8 manuscript (2026-12-17) places the rearr2 page of the export of 2026-12-15. Its caption letters the lower part of E as F. The six-block circles are in Fig 5A of v8. Fig 3A keeps its name here. `fig3_cnr_counts` is on no main page of v8. The v8 text cites the peaks and target genes of each factor in a supplementary figure. The supplementary figures of v8 were not available on 2026-12-18, so the panel keeps its own name and stays an unplaced panel. If a later version places it, rename it by its figure key.
+
+Before v8, the manuscript (msast, `fig:grn_construction`) held the artwork of the export of 2026-10-20 (`fig3/fig3_artwork.png`, sha256 c5ec44ce...): A = TSS profiles (from the `mtx` matrices with duplicates kept, md5 82dafe9a... of the panel, not the current panel), B = `fig3_cnr_counts`, C = `fig3_cnr_de_venn_stars` (CUT&RUN and DE overlap), D = `fig3_schematic`, E = `fig3_pareto_row`, F = `fig3_links_per_window`. Its caption describes these six panels. This stage follows the letters of the v8 page, as stages 18c and 18e do. `fig3_cnr_counts` is the B of that artwork. It is made here because it comes from the same script and the same inputs.
 
 ## Results on 2026-12-18
 

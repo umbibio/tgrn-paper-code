@@ -1,4 +1,4 @@
-"""Fig 5E (tgrn-figures folder fig4/, build_rop65_network.py), PROVISIONAL panel E: ROP65's neighborhood in its
+"""Fig 4D (Fig 5E before the v8 manuscript; tgrn-figures folder fig4/, build_rop65_network.py), PROVISIONAL panel E: ROP65's neighborhood in its
 community rea002, with the first- and second-layer neighbors' WT expression and
 accessibility profiles.  Print rebuild of the ToxoMap_Cell talk panel
 penn_talk/talk/schematics/S04_fisher_nlbayes/s04_rop65_network.py (S04.3 left

@@ -1,9 +1,13 @@
-"""Fig 3E, lower part: the regulator-similarity networks of the six 1 h blocks (one circle per block).
+"""Fig 5A: the regulator-similarity networks of the six 1 h blocks (one circle per block). Fig 3E step 4
+uses the same code for the circle of one block (fig3e_fingerprint_overview.py).
 
 Port of the "--fp3e-pairs" build of fig4/scripts/build_coreg_networks.py (see NOTICE.txt of this stage).
 Only the code of that build is kept: build_panel_f with six 1 h blocks in one row (624 x 142 px),
 labels of every factor with a drawn edge, stacked with leader lines ("relaxed" labels), and the three
-highlighted pairs in their own colors.
+highlighted pairs in their own colors. This strip was the lower part of Fig 3E before the v8
+manuscript. The v8 manuscript places the same circles in Fig 5A, in a later layout of the original
+script (--standalone-circles-rows-180mm: a title, a key and the call rows, 180 mm wide). That layout
+uses the same edges, colors and highlighted pairs. This stage makes the strip.
 
 Data (data/coregulation/, Functional Annotator Suite, variant "final"):
   integrated_regulator_network_v2_1/pairs.csv.gz
@@ -61,7 +65,7 @@ COL_NODE = "#3a3a3a"
 ACCENT = "#c2185b"
 COL_SIM_THICK = "#12805c"   # similarity-family edge
 
-# the three highlighted pairs, each in the color of its row of per-window calls (fig3e_fingerprint_overview)
+# the three highlighted pairs, each in the color of its row of per-window calls in the original layouts
 FP3E_PAIRS = [("AAF1", "AP2XI-5", "#c2185b"), ("Cdc5", "SNIP1", "#7a4800"), ("DMAP1", "EPL1", "#827fed")]
 
 

@@ -41,7 +41,7 @@ OUT_LAB = {"committed": "committed",
 OUT_COL = {"committed": "#0f6e5c",                 # community green
            "group_below_size_floor": "#c2a878",    # tan
            "below_support_floor": "#7b5ea7"}       # purple
-COL_GENE = "#e69f00"                               # ROP65 / its community, as in Fig 5
+COL_GENE = "#e69f00"                               # ROP65 / its community, as in Fig 4
 CMAP = "cividis"
 
 

@@ -3,7 +3,7 @@
 [null, null, null],
 ["Sheet", "Rows", "Description"],
 ["Calls", 30461, "One row per retained call of the dual-statistic run (REA geometry), for each gene, statistic, catalog and term, with up to three calls per gene and combination. Columns give AUC, P, q, Weight and Member. The sheet covers both statistics (raw_global, the primary statistic, and opportunity_balanced, an exploratory sensitivity analysis) and both catalogs (curated_go and curated_bud)."],
-["Gene level", 13681, "One row per gene and term (4,605 genes) for the final gated top-three calls per gene, which feed the community compositions and Figure 5. The sheet corresponds to the raw_global, curated GO rows of the Calls sheet with a broader ancestor pruning (see Notes), has no P, Statistic, Catalog or Member column, and adds Labels."],
+["Gene level", 13681, "One row per gene and term (4,605 genes) for the final gated top-three calls per gene, which feed the community compositions and Figure 4. The sheet corresponds to the raw_global, curated GO rows of the Calls sheet with a broader ancestor pruning (see Notes), has no P, Statistic, Catalog or Member column, and adds Labels."],
 [null, null, null],
 ["Sheet", "Column", "Definition"],
 ["Calls", "Gene ID", "ToxoDB gene ID."],
@@ -31,6 +31,6 @@
 ["Gene level", "Weight", "Allocation weight, 1 divided by Labels."],
 [null, null, null],
 ["Notes", null, "Calls (raw_global, curated GO) and Gene level share 13,391 of their 13,681 (gene, term) pairs, with identical AUC. The other 290 pairs differ by ancestor pruning: Gene level removes a qualifying term that is a GO ancestor of another qualifying term in any namespace, Calls only within the same namespace."],
-[null, null, "Figure 5 and the community compositions are built from the Gene level sheet (13,681 calls)."],
+[null, null, "Figure 4 and the community compositions are built from the Gene level sheet (13,681 calls)."],
 [null, null, "Significance: The table has no Significant column because it lists only retained calls (AUC > 0.5, q < 0.05, top three), and non-retained tests are not stored."]
 ]

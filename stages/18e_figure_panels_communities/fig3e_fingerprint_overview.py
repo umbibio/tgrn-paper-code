@@ -1,41 +1,53 @@
-"""Fig 3E, upper part: how a factor's regulatory fingerprint R is read from the consensus network and
-how two fingerprints give one edge of the regulator-similarity network.
+"""Fig 3E: how a factor's regulatory fingerprint R is read from the consensus network, how two
+fingerprints give one edge of the regulator-similarity network, and the network of one 1 h block.
 
-Port of the "--fp3e-pairs --kz-cube --kz-steps34" build (v3) of fig3/scripts/build_fingerprint_overview.py
-(see NOTICE.txt of this stage). Only the code of that build is kept.
+Port of the "--rearr2" build of fig3/scripts/build_fingerprint_overview.py (2026-12-10, see NOTICE.txt
+of this stage). The v8 manuscript places this build as the upper part of Fig 3E. Only the code of that
+build is kept. The flag sets the worked pair (HDAC3 and MORC), the cube of step 1, steps 3 and 4 of the
+v3 build and the circle of step 4.
 
-  1  Factor slice      the consensus map (factor x window x gene, R layer) as the cube of Fig 5A
+  1  Factor slice      the consensus map (factor x window x gene, R layer) as the cube of Fig 3F
                        (shared_cube.py), sliced by factor: the two factors of the worked pair.
-  2  R fingerprints    worked pair AAF1 and AP2XI-5 in one window (WINDOW, 3.25 h): each edge
-                       enters as sqrt(|w|) in its sign channel, activation up (blue), repression down
-                       (red). The product row is sqrt|w_a| x sqrt|w_b| for the genes that the two
-                       factors regulate in the same direction (genes with opposite signs or one
-                       factor only give 0). Genes: the union of the two factors' targets in that
-                       window, in groups (same sign, opposite sign, AAF1 only, AP2XI-5 only), sorted
-                       by size in each group.
+  2  R fingerprints    worked pair HDAC3 and MORC in one window (WINDOW, picked by WINDOW_RULE): each
+                       edge enters as sqrt(|w|) in its sign channel, activation up (blue), repression
+                       down (red). The product row is sqrt|w_a| x sqrt|w_b| for the genes that the two
+                       factors regulate in the same direction (genes with opposite signs or one factor
+                       only give 0). Genes: the union of the two factors' targets in that window, in
+                       groups (same sign, opposite sign, HDAC3 only, MORC only), sorted by size in each
+                       group.
   3  Compare by angle  cos(theta) = sum(product) / (|f_a| |f_b|), closeness = 1 - theta / (pi/2).
-  4  Calibrate, call   the null number line (null range, null mean, null 99th percentile, the 0.30
-                       floor, observed c) and the four gates of the call (method.json "active_snapshot").
-  rows                 the per-window calls of the three highlighted pairs, four cells under each of
-                       the six 1 h blocks of the circles below (fig3e_coreg_networks.py).
+  4  Similarity circle the regulator-similarity network of the 1 h block that holds the worked window.
+                       The construction is that of the six-block circles of Fig 5A (coreg_networks.py,
+                       one more module instance): similarity-family pairs, an edge when the pair is
+                       called in at least 2 of the 4 windows of the block, opacity by the fraction
+                       called, node order by CUT&RUN peaks. The worked pair is the only colored edge.
 
-The script derives dot and both squared norms of every window from the network again (assert, 1e-9).
-Every number in the panel is the stored pair_frames.csv.gz value.
+The worked window is not fixed: WINDOW_RULE picks the called window with the largest excess closeness.
+The rule must give 3.25 h for AAF1 and AP2XI-5 (the fixed window of the v3 build). The script derives
+dot and both squared norms of every window from the network again (assert, 1e-9). Every number in the
+panel is the stored pair_frames.csv.gz value.
+
+Changes to the copy:
+  * The original checked the drawn edges of the circle against the edge table of the six-block strip
+    (fig4/out). verify.py makes this check against the reference of that table.
+  * The second instance of the circle code is coreg_networks.py of this stage, not the original script.
 
 Data:
   data/consensus/front_rea__cons50/network_wide.csv.gz       consensus edges (308,098)
   data/consensus/front_rea__cons50/clusters/ml_rea_dtc_eunone_lkaverage_cons/labels.csv.gz   4,619 genes
   data/coregulation/support_adjusted_regulator_similarity_v1/{pair_frames.csv.gz, method.json, params.json}
   data/coregulation/integrated_regulator_network_v2_1/pairs.csv.gz   (similarity_family check)
+  data/cnr/ (CUT&RUN peak counts, for the node order of the circle)
 
 Geometry: px data coordinates (1 unit = 1 px, zero margins). The drawing functions measure y down
-from the top edge. The cells of the call rows sit under the block chips of the circles (cell
-c * 104 + 2 to + 100 px).
+from the top edge. The circle of step 4 uses the y-up px of the circle code.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -43,7 +55,7 @@ import plotly.graph_objects as go
 
 import shared_cube
 from common import DATA
-from fig_fonts import PLOTLY_FONT
+from fig_fonts import PLOTLY_FONT, RL_BOLD, RL_FONT, register_reportlab, rl_width
 from legacy_csv import legacy_float, read_csv
 from tgrn_paper.figures.palette import ACT, REP
 
@@ -51,13 +63,14 @@ RUN = DATA / "consensus" / "front_rea__cons50"
 SIM = DATA / "coregulation" / "support_adjusted_regulator_similarity_v1"
 PAIRS = DATA / "coregulation" / "integrated_regulator_network_v2_1" / "pairs.csv.gz"
 
-FA, FB = "AAF1", "AP2XI-5"
-PAIR_ID = "AAF1__AP2XI-5"
-WINDOW = 3.25                 # time (h) of the window of the worked angle
+FA, FB = "HDAC3", "MORC"      # REARR_PAIR of the original
+PAIR_ID = "HDAC3__MORC"
+WINDOW = None                 # time (h) of the window of the worked angle, set by load() (WINDOW_RULE)
+WINDOW_RULE = "called window with the largest excess closeness (c - null mean)"
+OLD_PAIR, OLD_WINDOW = "AAF1__AP2XI-5", 3.25   # the rule must give the fixed window of the v3 build
 
-W_PX = 624                    # = the width of the circles (fig4_layout.I_W)
-H_PX_V2 = 138
-STRIP_CELL_W = W_PX / 6.0     # block columns of the circles (chip x0 = c * cell_w + 2, width cell_w - 4)
+W_PX = 624                    # = the width of the six-block circles (fig4_layout.I_W)
+H_PX = 128                    # H_PX_REARR2 of the original
 
 
 def pt_px(points):
@@ -71,13 +84,79 @@ COL_TEXT_SEC = "#52514e"
 COL_RULE = "#9a9a9a"
 COL_GRID = "#d9d9d9"
 COL_ARROW = "#6b6b6b"
-ACCENT = "#c2185b"            # highlighted pair (fig3e_coreg_networks.ACCENT)
+ACCENT = "#c2185b"            # the worked pair (coreg_networks.ACCENT)
+EDGE_GRAY = "#6b6b6b"         # REARR2_EDGE_GRAY: the other drawn edges of the circle
+C4 = 496.0                    # step 4 column: x from here to W_PX - 1 (the step divider stays at 493)
+CIRCLE_TOP = 40.0             # circle region: y from here to the canvas bottom (below header + 3 key lines)
 
-PAIR_ROWS = [                 # (pair_id, label, color)
-    ("AAF1__AP2XI-5", "AAF1–AP2XI-5", "#c2185b"),
-    ("Cdc5__SNIP1", "Cdc5–SNIP1", "#7a4800"),
-    ("DMAP1__EPL1", "DMAP1–EPL1", "#827fed"),
-]
+PAIR_ROWS = [(PAIR_ID, f"{FA}–{FB}", ACCENT)]   # (pair_id, label, color)
+_CN = None
+
+
+def coreg():
+    """The circle code (coreg_networks.py) as a second module instance, with the worked pair as the only
+    highlighted pair. The instance of Fig 5A keeps its three pairs."""
+    global _CN
+    if _CN is None:
+        spec = importlib.util.spec_from_file_location("_coreg_networks_fig3e",
+                                                      Path(__file__).with_name("coreg_networks.py"))
+        _CN = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_CN)
+        _CN.HIGHLIGHT_EDGES = [(FA, FB)]
+        _CN.HIGHLIGHT_NODES = {FA, FB}
+        _CN.HIGHLIGHT_PIDS = {PAIR_ID}
+        _CN.NODE_COLORS = {FA: ACCENT, FB: ACCENT}
+        assert _CN.ACCENT == ACCENT and _CN._pid(FA, FB) == PAIR_ID
+    return _CN
+
+
+def load_circle():
+    """The block of the six-block circles that holds the worked window, and its edges (the rule of the
+    circles, computed again)."""
+    cn = coreg()
+    centre = WINDOW + 0.125                 # load_pair_frames: windows are 0.25 h apart, centre = start + 0.125
+    hits = [b for b in cn.BLOCKS_6EQUAL if b[1] <= centre < b[2]]
+    assert len(hits) == 1, hits             # the window lies in exactly one block (no tie to resolve)
+    name, lo, hi = hits[0]
+    assert cn.assign_block(centre, cn.BLOCKS_6EQUAL) == name
+    pairs = cn.load_pairs()
+    fam = set(pairs.pair_id[pairs.similarity_family])
+    assert PAIR_ID in fam
+    pf = cn.load_pair_frames()
+    pf = pf[pf.pair_id.isin(fam)].copy()
+    pf["block"] = pf["centre_h"].apply(lambda c: cn.assign_block(c, cn.BLOCKS_6EQUAL))
+    sub = pf[pf.block == name]
+    wins = sorted(sub.time.unique())
+    assert len(wins) == 4 and WINDOW in wins, wins
+    agg = sub.groupby(["pair_id", "regulator_a", "regulator_b"])["active"].agg(["sum", "count"]).reset_index()
+    assert (agg["count"] == 4).all()
+    agg["fraction"] = agg["sum"] / agg["count"]
+    agg["highlighted"] = agg.pair_id == PAIR_ID
+    agg["drawn"] = (agg.fraction >= 0.5) | agg.highlighted
+    hrow = agg[agg.highlighted].iloc[0]
+    assert hrow.fraction >= 0.5, "worked pair not called in >= 2 of the block's windows"
+    agg["color"] = np.where(agg.highlighted, ACCENT, np.where(agg.drawn, EDGE_GRAY, ""))
+    agg["opacity"] = [1.0 if h else (float(np.interp(f, [0.5, 1.0], [0.35, 1.0])) if d else 0.0)
+                      for h, d, f in zip(agg.highlighted, agg.drawn, agg.fraction)]
+    # no non-family pair reaches the rule in this block either (the key says "other pairs")
+    pa = cn.load_pair_frames()
+    pa = pa[(pa.centre_h >= lo) & (pa.centre_h < hi)]
+    fa = pa.groupby("pair_id").active.mean()
+    assert set(fa[fa >= 0.5].index) == set(agg.pair_id[agg.drawn])
+    nodes = {FA, FB}
+    for r in agg[agg.drawn].itertuples():
+        nodes.update((r.regulator_a, r.regulator_b))
+    agg.insert(0, "block", name)
+    return dict(block=name, windows=wins, edges=agg, nodes=nodes)
+
+
+def pick_window(fr):
+    """WINDOW_RULE on the 24 window rows of one pair (pair_frames.csv.gz)."""
+    called = fr[fr.active.astype(bool)]
+    assert len(called), "no called window"
+    best = called.excess_closeness.max()
+    assert (np.abs(called.excess_closeness - best) < 1e-12).sum() == 1, "tie in excess closeness"
+    return float(called.loc[called.excess_closeness.idxmax(), "time"])
 
 
 # ===========================================================================
@@ -99,6 +178,7 @@ def read_network():
 
 
 def load():
+    global WINDOW
     method = json.load(open(SIM / "method.json"))
     params = json.load(open(SIM / "params.json"))
     assert params["r_layer_transform"] == "sqrt" and params["network"] == "rea_cons50"
@@ -119,6 +199,9 @@ def load():
     pf = read_csv(SIM / "pair_frames.csv.gz")
     fr = pf[(pf.pair_id == PAIR_ID) & (pf.frame_id != "all")].sort_values("time").reset_index(drop=True)
     assert len(fr) == 24 and fr.scoreable.all()
+    old = pf[(pf.pair_id == OLD_PAIR) & (pf.frame_id != "all")].sort_values("time")
+    assert pick_window(old) == OLD_WINDOW, "WINDOW_RULE does not give the window of the v3 build"
+    WINDOW = pick_window(fr)
 
     # ---- stored dot / squared norms == the sqrt-weight two-channel products, every window
     sa, sb = np.sign(a.to_numpy()) * np.sqrt(np.abs(a.to_numpy())), np.sign(b.to_numpy()) * np.sqrt(np.abs(b.to_numpy()))
@@ -185,7 +268,7 @@ def load():
         r_layer_transform=params["r_layer_transform"], closeness_rule=method["closeness"],
         call_rule=method["active_snapshot"],
     )
-    # per-window calls of the three highlighted pairs (stored flags)
+    # per-window calls of the worked pair (stored flags)
     rows_ = []
     for pid, lab, col in PAIR_ROWS:
         fp = pf[(pf.pair_id == pid) & (pf.frame_id != "all")].sort_values("time")
@@ -199,12 +282,12 @@ def load():
         rows_.append(c_)
     pair_calls = pd.concat(rows_, ignore_index=True)
     n_called = pair_calls.groupby("pair_id").active.sum().to_dict()
-    assert n_called == {"AAF1__AP2XI-5": 18, "Cdc5__SNIP1": 3, "DMAP1__EPL1": 24}, n_called
-    cdc = pair_calls[(pair_calls.pair_id == "Cdc5__SNIP1") & pair_calls.active].time.tolist()
-    assert np.allclose(cdc, [0.25, 5.25, 5.50]), cdc
+    ip = pairs.set_index("pair_id")
+    assert n_called == {PAIR_ID: int(ip.active_windows[PAIR_ID])}, n_called
     assert (pair_calls[pair_calls.pair_id == PAIR_ID].active.to_numpy() == calls.active.to_numpy()).all()
     summary["pair_windows_called"] = ";".join(f"{k}:{v}/24" for k, v in n_called.items())
-    summary["cdc5_snip1_windows_h"] = ";".join(f"{t:.2f}" for t in cdc)
+    summary["window_rule"] = WINDOW_RULE
+    summary["windows_called_h"] = ";".join(f"{t:.2f}" for t in calls[calls.active].time)
     # steps 3 and 4: the null and the four gates of the worked window (stored values)
     gates = dict(closeness=0.30, excess=0.10, residual=0.02)
     assert method["active_snapshot"] == ("scoreable; observed closeness >= pair/time null q99; closeness>=0.30; "
@@ -221,7 +304,14 @@ def load():
                    excess_closeness=ex_, support_residual=res_, gate_closeness=gates["closeness"],
                    gate_excess=gates["excess"], gate_residual=gates["residual"],
                    unit_length_a=math.sqrt(float(row.norm_a)), unit_length_b=math.sqrt(float(row.norm_b)))
-    return dict(genes=g, calls=calls, s=summary, pair_calls=pair_calls)
+    # step 4: the circle of the block of the worked window
+    circ = load_circle()
+    e_ = circ["edges"]
+    summary.update(circle_block=circ["block"], circle_block_windows_h=";".join(f"{t:.2f}" for t in circ["windows"]),
+                   circle_pair_called_in_block=f"{int(e_[e_.highlighted]['sum'].iloc[0])}/4",
+                   circle_edges_drawn=int(e_.drawn.sum()), circle_edges_gray=int((e_.drawn & ~e_.highlighted).sum()),
+                   circle_nodes_labeled=len(circ["nodes"]))
+    return dict(genes=g, calls=calls, s=summary, pair_calls=pair_calls, circle=circ)
 
 
 # ===========================================================================
@@ -272,6 +362,12 @@ class Canvas:
         return self.fig
 
 
+def text_w(s_, bold=False, size_px=FS_BODY):
+    """Width (px) of a plain-text label in Arial at size_px (reportlab metrics)."""
+    register_reportlab()
+    return rl_width(s_, RL_BOLD if bold else RL_FONT, size_px)
+
+
 def head(cv, x, y, num, title):
     cv.text(x, y, f"<b>{num}</b>  <b>{title}</b>", size=FS_HEAD)
 
@@ -293,10 +389,10 @@ def signed_area(cv, xs, vals, y0, half, vmax):
 
 
 def draw(d):
-    cv = Canvas(W_PX, H_PX_V2)
+    cv = Canvas(W_PX, H_PX)
     s, g = d["s"], d["genes"]
 
-    # ---------------- 1  factor slice (the cube shared with Fig 5A step 1) ----------------
+    # ---------------- 1  factor slice (the cube shared with Fig 3F step 1) ----------------
     head(cv, 22, 3, "1", "Factor slice")
     cv.text(22, 13, "consensus map, R layer", color=COL_TEXT_SEC)
     fx0, fy0 = 22.0, 38.0
@@ -322,7 +418,8 @@ def draw(d):
         ry = row_y[f]
         signed_area(cv, xs, vals, ry, half, vmax)
         cv.text(gx0 - 3, ry, f"<b>{f}</b>", color=ACCENT, xanchor="right", yanchor="middle")
-        cv.arrow(fx0 + fw + dvx + 3, ry, gx0 - 3 - (27 if f == FA else 36), ry, lw=0.7, head=3.0)
+        # the arrow stops 6 px short of the label
+        cv.arrow(fx0 + fw + dvx + 3, ry, gx0 - 3 - (text_w(f, bold=True) + 6), ry, lw=0.7, head=3.0)
     py = 71.0
     pmax = float(g["product"].max())
     signed_area(cv, xs, g.product_signed.to_numpy(), py, 6.5, pmax)
@@ -333,6 +430,7 @@ def draw(d):
     grp = [("shared_activation", "shared_repression", "same sign"), ("shared_opposite",), (f"{FA}_only",),
            (f"{FB}_only",)]
     labels = {f"{FA}_only": f"{FA} only", f"{FB}_only": f"{FB} only ({s['only_b']})", "shared_opposite": None}
+    placed_lab = []                         # (x0, x1, tier) of the labels drawn so far
     for k, gg in enumerate(grp):
         idx = np.flatnonzero(g.group.isin(gg[:2] if len(gg) == 3 else gg).to_numpy())
         if not len(idx):
@@ -342,25 +440,27 @@ def draw(d):
         for xx in (xa, xb):
             cv.line(xx, by - 1.8, xx, by, color=COL_TEXT_SEC, lw=0.6)
         lab = gg[2] if len(gg) == 3 else labels[gg[0]]
-        if lab:
-            cv.text((xa + xb) / 2, by + 1.0, lab, color=COL_TEXT_SEC, xanchor="center")
+        if lab:                             # centred, kept inside the strip; a second line if it would collide
+            wl = text_w(lab)
+            lx0 = min(max((xa + xb) / 2 - wl / 2, gx0), gx1 - wl)
+            tier = 0
+            while any(t == tier and lx0 < q1 + 3 and lx0 + wl > q0 - 3 for q0, q1, t in placed_lab):
+                tier += 1
+            placed_lab.append((lx0, lx0 + wl, tier))
+            cv.text(lx0, by + 1.0 + 8.5 * tier, lab, color=COL_TEXT_SEC, xanchor="left")
     for gx in (gx0, gx1):
         cv.line(gx, 24, gx, by - 3, color=COL_GRID, lw=0.4)
 
-    draw_kz_steps34(cv, s, gx1)
-    return draw_pair_rows(cv, d["pair_calls"])
+    draw_step3(cv, s, gx1)
+    draw_circle(cv, d["circle"])
+    return cv.finish()
 
 
-def circle(cv, x, y, r, fill, n=24):
-    cv.poly([(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)],
-            fill=fill, line="white", lw=0.3)
-
-
-def draw_kz_steps34(cv, s, gx1):
-    """Steps 3 and 4. All numbers are the stored values of the worked window (load(): pair_frames.csv.gz,
-    params.json, method.json); theta from the stored dot and norms, = 90 (1 - closeness)."""
+def draw_step3(cv, s, gx1):
+    """Step 3 (draw_kz_steps34 of the original, which returns before its step 4 in this build). All numbers
+    are the stored values of the worked window (load(): pair_frames.csv.gz); theta from the stored dot and
+    norms, = 90 (1 - closeness)."""
     lp = 8.5
-    fs4 = pt_px(5.5)                        # step 4 body: 5.5 pt
     ua, ub = s["unit_length_a"], s["unit_length_b"]
 
     # ---------------- 3  compare by angle ----------------
@@ -378,8 +478,11 @@ def draw_kz_steps34(cv, s, gx1):
     arc = [(ox + 10 * math.cos(a_b + th * i / 16), oy - 10 * math.sin(a_b + th * i / 16)) for i in range(17)]
     cv.poly(arc, line=COL_TEXT, lw=0.5, closed=False)
     am = a_b + th / 2
-    cv.text(ox + 12 * math.cos(am), oy - 12 * math.sin(am) + 1, f"θ = {s['theta_deg']:.0f}°", color=COL_TEXT,
-            yanchor="bottom")
+    if s["theta_deg"] < 45:                 # the wedge is too narrow for the label at the arc: past the tips
+        cv.text(ox + ln + 1.5, oy - 11.5, f"θ = {s['theta_deg']:.0f}°", color=COL_TEXT, yanchor="middle")
+    else:
+        cv.text(ox + 12 * math.cos(am), oy - 12 * math.sin(am) + 1, f"θ = {s['theta_deg']:.0f}°", color=COL_TEXT,
+                yanchor="bottom")
     rx = c3 + 77
     for k, t_ in enumerate(["unit length:", "|f| = √Σ|w|", f"{FA}  {ua:.1f}", f"{FB}  {ub:.1f}"]):
         cv.text(rx, 21.5 + k * 9.5, t_, color=COL_TEXT_SEC)
@@ -390,74 +493,86 @@ def draw_kz_steps34(cv, s, gx1):
             f"<b><span style='color:{ACCENT}'>{s['closeness']:.2f}</span></b>", color=COL_TEXT)
     cv.text(c3, y3 + 3 * lp, "<i>c</i> = 0, none shared; <i>c</i> = 1, identical", color=COL_TEXT_SEC)
 
-    # ---------------- 4  calibrate and call ----------------
-    c4, x1 = 497.0, 622.0
-    cv.line(c4 - 4, 4, c4 - 4, 100, color=COL_GRID, lw=0.6)
-    head(cv, c4, 3, "4", "Calibrate and call")
-    cv.text(c4, 13, "per window, against the null", color=COL_TEXT_SEC)
-    # number line: labels above (null mean, observed c) and below (null 99th percentile, floor); 0 and 0.5
-    # at the ends of the axis
-    ax0, ax1, ay = c4 + 8, x1 - 13, 34.0
-    ax_max = 0.5
-    sc = (ax1 - ax0) / ax_max
 
-    def X(v):
-        return ax0 + v * sc
+def draw_circle(cv, circ):
+    """Step 4: the regulator-similarity circle of the 1 h block of the worked window (draw_rearr2_circle of
+    the original)."""
+    cn = coreg()
+    c4, x_r = C4, W_PX - 1.0
+    cv.line(493.0, 4, 493.0, cv.h - 4, color=COL_GRID, lw=0.6)     # the step divider, run to the bottom
+    title = f"Regulator similarity, {circ['block']}"
+    assert c4 + text_w(f"4  {title}", bold=True, size_px=FS_HEAD) <= x_r + 0.5
+    head(cv, c4, 3, "4", title)
+    gray = EDGE_GRAY
+    key = [(f"<span style='color:{ACCENT}'>magenta</span>, {FA}–{FB};", f"magenta, {FA}–{FB};"),
+           (f"<span style='color:{gray}'>gray</span>, other pairs called in ≥ 2", "gray, other pairs called in ≥ 2"),
+           ("of the block's 4 windows", "of the block's 4 windows")]
+    for k, (t_, plain) in enumerate(key):
+        assert c4 + text_w(plain) <= x_r, plain
+        cv.text(c4, 13 + 8.5 * k, t_, color=COL_TEXT_SEC)
+    assert 13 + 8.5 * 2 + FS_BODY + 1.0 <= CIRCLE_TOP
 
-    q99_dy = 0.0
-    cv.rect(X(0), ay - 2.5, X(s["null_max"]), ay + 2.5, fill="#e6e6e6")          # null range (0 .. null max)
-    cv.line(ax0, ay, ax1, ay, color=COL_TEXT_SEC, lw=0.6)
-    for v in (0, ax_max):
-        cv.line(X(v), ay - 1.5, X(v), ay + 1.5, color=COL_TEXT_SEC, lw=0.5)
-    cv.text(ax0 - 2, ay, "0", size=fs4, color=COL_TEXT_SEC, xanchor="right", yanchor="middle")
-    cv.text(ax1 + 2, ay, f"{ax_max:g}", size=fs4, color=COL_TEXT_SEC, yanchor="middle")
-    cv.line(X(s["null_mean"]), 29.0, X(s["null_mean"]), ay + 1.5, color=COL_TEXT, lw=0.8)
-    cv.line(X(s["null_q99"]), ay - 1.5, X(s["null_q99"]), ay + 4.5 + q99_dy, color=COL_TEXT, lw=0.8)
-    cv.line(X(s["gate_closeness"]), ay - 3.5, X(s["gate_closeness"]), ay + 4.5, color=COL_TEXT, lw=0.7, dash="dot")
-    cv.line(X(s["closeness"]), ay - 2.0, X(s["closeness"]), 29.0, color=ACCENT, lw=0.6)
-    circle(cv, X(s["closeness"]), ay, 2.0, ACCENT)
-    cv.text(X(s["null_mean"]) - 2, 21.0, f"null mean {s['null_mean']:.2f}", size=fs4, color=COL_TEXT_SEC,
-            xanchor="center")
-    cv.text(X(s["closeness"]) + 2, 21.0, f"<b><i>c</i> = {s['closeness']:.2f}</b>", size=fs4, color=ACCENT,
-            xanchor="center")
-    cv.text(X(s["null_q99"]), ay + 5.0 + q99_dy, f"99th pct {s['null_q99']:.2f}", size=fs4, color=COL_TEXT_SEC,
-            xanchor="center")
-    cv.text(X(s["gate_closeness"]) + 1, ay + 5.0, f"floor {s['gate_closeness']:.2f}", size=fs4,
-            color=COL_TEXT_SEC, xanchor="left")
-    rows4 = [(f"null: {s['null_B']:,} randomized networks", COL_TEXT_SEC),
-             ("keeping each factor's target count", COL_TEXT_SEC),
-             ("and each gene's regulator count", COL_TEXT_SEC),
-             ("called when all hold:", COL_TEXT),
-             (f"<i>c</i> ≥ null 99th pct;  <i>c</i> ≥ {s['gate_closeness']:.2f};", COL_TEXT),
-             (f"<i>c</i> − null mean ≥ {s['gate_excess']:.2f} (here {s['excess_closeness']:.2f});", COL_TEXT),
-             (f"support residual ≥ {s['gate_residual']:.2f} (here {s['support_residual']:.2f})", COL_TEXT)]
-    for k, (t_, col) in enumerate(rows4):
-        cv.text(c4, 46.5 + (q99_dy + 1.0 if q99_dy else 0.0) + 8.2 * k, t_, size=fs4, color=col)
+    # circle geometry in plotly's y-up px (the frame of the circle code); region = [CIRCLE_TOP, H] measured down
+    order = cn.load_factor_order()
+    fs_label = cn.pt_px(cn.FS_LABEL_PT)
+    gap = 3.0
+    reg_h = cv.h - CIRCLE_TOP
+    y_lo, y_hi = 4.5, reg_h - 4.5                                   # label centres
+    cy = reg_h / 2.0
+    labs = [f for f in order if f in circ["nodes"]]
+    avail = x_r - c4
+    fit = None
 
+    def place(pos_, cx_, r_):
+        """relaxed_labels of the circle code, then (this column is short, so the stacked labels run along the
+        rim) each label pushed outward until its box clears every other node marker; a pushed label gets a
+        leader line"""
+        pl_ = cn.relaxed_labels(labs, pos_, cx_, cy, r_, gap, fs_label, y_lo, y_hi)
+        for p in pl_:
+            sg = 1.0 if p["side"] == "right" else -1.0
+            need = max([sg * (nx - cx_) + 2.4 + 1.0 for f, (nx, ny) in pos_.items()
+                        if f != p["f"] and abs(ny - p["y"]) <= 4.0 + 2.4] + [sg * (p["x"] - cx_)])
+            if need > sg * (p["x"] - cx_) + 1e-9:
+                p["x"], p["moved"] = cx_ + sg * need, True
+        return pl_
 
-def draw_pair_rows(cv, pc):
-    """One row of 24 called / not-called cells per highlighted pair, in the pair's color, four cells
-    under each of the six 1 h blocks of the circles; a label line above each row."""
-    y0, pitch, lab_h, cell_h = 98.0, 13.4, 7.8, 5.0
-    fs = pt_px(5.0)
-    for k, (pid, lab, col) in enumerate(PAIR_ROWS):
-        sub = pc[pc.pair_id == pid].sort_values("time")
-        yl = y0 + k * pitch
-        cv.text(2, yl, f"<b>{lab}</b>  {int(sub.active.sum())}/24", size=fs, color=col)
-        legend = {0: "per-window calls (1 h windows, starting every 15 min)",
-                  1: "filled, called;  open, not called;  black outline, the 3.25 h window of steps 2–3"}
-        if k in legend:
-            cv.text(STRIP_CELL_W + 2, yl, legend[k], size=fs, color=COL_TEXT_SEC)
-        yc = yl + lab_h
-        for _, r in sub.iterrows():
-            blk = int(r.block)
-            j = int(round((r.time - blk) / 0.25))
-            x0 = blk * STRIP_CELL_W + 2 + j * (STRIP_CELL_W - 4) / 4 + 0.8
-            x1 = x0 + (STRIP_CELL_W - 4) / 4 - 1.6
-            if r.active:
-                cv.rect(x0, yc, x1, yc + cell_h, fill=col, line=col, lw=0.5, opacity=0.85)
-            else:
-                cv.rect(x0, yc, x1, yc + cell_h, fill="white", line=col, lw=0.6)
-            if pid == PAIR_ID and abs(r.time - WINDOW) < 1e-9:
-                cv.rect(x0 - 1.0, yc - 1.0, x1 + 1.0, yc + cell_h + 1.0, line=COL_TEXT, lw=0.9)
-    return cv.finish()
+    def leader_clear(pl_, pos_):
+        """no leader line passes over another node marker"""
+        for p in pl_:
+            if not p["moved"]:
+                continue
+            (ax, ay), bx = p["node"], p["x"] - (1.0 if p["side"] == "right" else -1.0)
+            for f, (nx, ny) in pos_.items():
+                if f == p["f"]:
+                    continue
+                vx, vy = bx - ax, p["y"] - ay
+                t = max(0.0, min(1.0, ((nx - ax) * vx + (ny - ay) * vy) / (vx * vx + vy * vy or 1.0)))
+                if math.hypot(ax + t * vx - nx, ay + t * vy - ny) < 2.4 + 0.6:
+                    return False
+        return True
+
+    for r_try in np.arange(math.floor(cy - 2.4 - 1.0), 8.0, -0.25):
+        pos0 = cn.node_positions(order, 0.0, cy, r_try)
+        pl = place(pos0, 0.0, r_try)
+        lo_x = min([-r_try - 2.4] + [p["x"] - p["width"] - 2.0 for p in pl if p["side"] == "left"])
+        hi_x = max([r_try + 2.4] + [p["x"] + p["width"] + 2.0 for p in pl if p["side"] == "right"])
+        if hi_x - lo_x <= avail and leader_clear(pl, pos0) and all(y_lo - 1e-6 <= p["y"] <= y_hi + 1e-6 for p in pl):
+            fit = (float(r_try), lo_x, hi_x)
+            break
+    assert fit is not None, "no radius fits the step 4 column"
+    radius, lo_x, hi_x = fit
+    cx = c4 + (avail - (hi_x - lo_x)) / 2.0 - lo_x
+    pos = cn.node_positions(order, cx, cy, radius)
+
+    e_ = circ["edges"]
+    for r in e_[e_.drawn & ~e_.highlighted].itertuples():          # other pairs: gray, opacity by the fraction
+        xs, ys = cn.curved_edge_xy([(r.regulator_a, r.regulator_b)], pos, cx, cy)
+        cv.fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", showlegend=False, hoverinfo="skip",
+                                    line=dict(width=1.3, color=EDGE_GRAY), opacity=r.opacity))
+    for r in e_[e_.highlighted].itertuples():                       # the worked pair (>= 2 of 4, asserted)
+        xs, ys = cn.curved_edge_xy([(r.regulator_a, r.regulator_b)], pos, cx, cy)
+        cv.fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", showlegend=False, hoverinfo="skip",
+                                    line=dict(width=2.4, color=ACCENT), opacity=1.0))
+    cn.add_nodes(cv.fig, order, pos)
+    cn.add_relaxed_labels(cv.fig, place(pos, cx, radius), fs_label)
+    circ["radius"] = radius

@@ -31,7 +31,7 @@ GENE, GENE_NAME = "TGME49_305270", "ROP65"
 PARTNER, PARTNER_NAME = "TGME49_218270", "ROP48"
 PERIOD = 6.0
 
-# Fig 5A layer colors and the ROP65 orange
+# Fig 3F layer colors and the ROP65 orange
 COL_LAYER = {"expression": "#4d4d4d", "accessibility": "#8c510a"}
 COL_GENE = "#e69f00"
 COL_PARTNER = "#009e73"

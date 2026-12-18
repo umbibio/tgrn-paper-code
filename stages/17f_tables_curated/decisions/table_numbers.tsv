@@ -1,8 +1,10 @@
 key	number	basis
 scrna_qc_summary	S2	Table numbers of the v5 staging set (2026-12-07). Change this file when the numbering of the manuscript changes
+cdc5_snip1_targets	S3	
 pfcdc5_ring_degs	S5	
 pfcdc5_schizont_degs	S6	
 budding_gene_set	S7	
+aaf1_ap2xi5_targets	S8	
 cutrun_samples	S16	
 software_versions	S18	
 scrna_filter_parameters	S19	
@@ -24,5 +26,3 @@ community_regulators	S34
 annotator_calls	S35	
 community_compositions	S36	
 community_summaries	S37	
-cdc5_snip1_cnr_go_venn	S40	
-aaf1_ap2xi5_cnr_go_venn	S42	

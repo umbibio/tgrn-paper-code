@@ -3,7 +3,8 @@
 ## References and verification
 
 - `verify.py` reads the published workbooks `data/reference/<key>.xlsx`. They are the workbooks of the table set of 2026-10-27, with the hand edits of 2026-10-28. They are identical byte for byte to the files of the v5 staging set (`MAPPING.tsv`).
-- `verify.py` compares each workbook cell by cell (value, type and number format) and each TSV file cell by cell with its sheet of the reference workbook. When `data/reference/` has a TSV file with the same name, the TSV file must also be identical to it byte for byte. It reports the workbooks that are identical byte for byte. Add `--bytes` to make a workbook with different bytes a failure. At the last check (2026-12-10), the three workbooks were identical byte for byte.
+- The v8 manuscript (2026-12-17) makes the gene communities Figure 4 (it was Figure 5). On 2026-12-18 the reference copies of `annotator_calls` and `community_compositions` were replaced by fixed copies with the new figure labels. Only four Info cells differ from the earlier copies: `annotator_calls` C5 and C33 ("Figure 5" to "Figure 4") and `community_compositions` C5 and C17 ("Fig 5B" to "Fig 4A"). The text files `text/<key>.info.json` have the same change. `community_summaries` did not change.
+- `verify.py` compares each workbook cell by cell (value, type and number format) and each TSV file cell by cell with its sheet of the reference workbook. When `data/reference/` has a TSV file with the same name, the TSV file must also be identical to it byte for byte. It reports the workbooks that are identical byte for byte. Add `--bytes` to make a workbook with different bytes a failure. At the last check (2026-12-18), the three workbooks were identical byte for byte.
 - The bundle has no reference TSV files for this stage. When the stage was built, its five TSV files were identical byte for byte to the TSV files of the table set of 2026-10-27 (`tsv/`). To check them again, copy those files into `data/reference/` for one run of `verify.py`, then remove them (they are not in the manifest).
 - `run.py` takes about 11 seconds and 330 MB. `verify.py` takes about 19 seconds and 140 MB.
 
@@ -31,7 +32,7 @@ The stage has new assemblers. They reproduce the three workbooks byte for byte f
 | `dropped.tsv` | The source columns that the tables drop. `run.py` checks that each has one value only. `community_compositions`: run_id, geometry, allocation_rule. `community_summaries`: run_id, geometry, n_protected_excluded (0) and n_unavailable (0, the column Unavail, decision 20 of 2026-10-28) |
 | `value_maps.tsv` | Decision 17 of 2026-10-28: the catalog value `mj_manual` (a person's initials) is published as `curated_bud` (3,376 cells). True and False are published as yes and no |
 | `significance.tsv` | Significant is yes when q < 0.05 (`community_compositions`, FA enrichment) or when the empirical P < 0.05 (`community_summaries`) |
-| `fa_columns.tsv` | The nine annotation columns of Fig 5B in table order, with their term IDs. The column apical complex of the figure is the term conoid (GO:0020010). The budding column uses the BUD calls |
+| `fa_columns.tsv` | The nine annotation columns of Fig 4A in table order, with their term IDs. The column apical complex of the figure is the term conoid (GO:0020010). The budding column uses the BUD calls |
 
 The sort orders are in `run.py`. They reproduce the published row order:
 
@@ -69,7 +70,7 @@ All inputs are in the core part. Size added to the core part: 8.44 MB (12 files)
 | `annotation/community_functional_tightness/community_tightness_summary.csv` | 174,553 B | Start point of `community_summaries` |
 | `annotation/community_functional_tightness/community_tightness_null_summary.csv` | 54,782 B | Check of the null columns |
 | `annotation/community_functional_tightness/params.json` | 339 B | Variant check, alpha, number of calls, null draws, seeds |
-| `annotation/foundation/ontology_closure.parquet` | 63,283 B | GO descendants of the Fig 5B terms. Needs pyarrow, added to the environment |
+| `annotation/foundation/ontology_closure.parquet` | 63,283 B | GO descendants of the Fig 4A terms. Needs pyarrow, added to the environment |
 | `reference/annotator_calls.xlsx` | 2,787,896 B | |
 | `reference/community_compositions.xlsx` | 115,040 B | |
 | `reference/community_summaries.xlsx` | 33,282 B | |
@@ -78,7 +79,7 @@ Differences from the first inventory:
 
 - `model_universe.csv.gz` is not in the bundle. Its REA genes are the genes of `gene_functional_states.csv.gz`, and the stage reads no other column of it.
 - The community members come from `consensus/front_rea__cons50/clusters/ml_rea_dtc_eunone_lkaverage_cons/labels.csv.gz` (bundled by stage 17d). They are identical to `members_long.csv` of the gene-communities deliverable and to the REA rows of `community_members.csv.gz` of the suite.
-- The v5 payload (`runs/sqrt_r_layer/phase2a/v5_payload/v5_payload.json`, 88 MB, sqrt variant only) is not in the bundle. `fa_enrichment_test.py` read it only for the GO descendants of the catalog terms. The stage takes them from `ontology_closure.parquet` of the variant "final". Among the called terms, the only descendant of a Fig 5B term is GO:0019773 (proteasome). The test results are the same.
+- The v5 payload (`runs/sqrt_r_layer/phase2a/v5_payload/v5_payload.json`, 88 MB, sqrt variant only) is not in the bundle. `fa_enrichment_test.py` read it only for the GO descendants of the catalog terms. The stage takes them from `ontology_closure.parquet` of the variant "final". Among the called terms, the only descendant of a Fig 4A term is GO:0019773 (proteasome). The test results are the same.
 - `catalog_curated_memberships.parquet`, `catalog_curated_sets.parquet` and `catalog_mj_manual_memberships.parquet` are not in the bundle. The test needs only the calls and the closure.
 - The two `params.json` files are in the bundle. The `provenance.json` files are not, because they hold local paths.
 

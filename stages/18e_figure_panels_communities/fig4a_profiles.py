@@ -1,6 +1,7 @@
-"""Fig 5B: community timing with the hyperLOPIT and FA enrichment blocks.
+"""Fig 4A (Fig 5B before the v8 manuscript): community timing with the hyperLOPIT and FA enrichment
+blocks. The names in the code (build_fig5b, FIG5B_*, the meta key "fig5b") are those of the original.
 
-A copy of the parts of tgrn-figures fig4/scripts/build_profiles.py that the placed Fig 5B uses
+A copy of the parts of tgrn-figures fig4/scripts/build_profiles.py that the placed panel uses
 (the run --fig5b-only --budding-col --fa-enrich --fa-final), see NOTICE. Changes to the copy:
 
   * The community tables come from assets.py (made again from data/communities) and not from
@@ -1133,7 +1134,7 @@ def bud_enrich_color(score):
 FIG5B_BUD_TXT = bud_enrich_color(FIG5B_Q_CAP)   # dark end (#736c04): budding header and key word
 
 
-FAE_TERMS = {"conoid": "apical complex"}   # 17e names the conoid column by its term, Fig 5B by its compartment
+FAE_TERMS = {"conoid": "apical complex"}   # 17e names the conoid column by its term, Fig 4A by its compartment
 
 
 def fa_enrichment_table():

@@ -51,7 +51,7 @@ KEYS = ["software_versions", "pf_stage_markers", "sequencing_accessions"]
 CREATED = {
     "software_versions": datetime.datetime(2026, 10, 28, 14, 49, 48),
     "pf_stage_markers": datetime.datetime(2026, 10, 28, 21, 42, 16),
-    "sequencing_accessions": datetime.datetime(2026, 12, 7, 22, 10, 8),
+    "sequencing_accessions": datetime.datetime(2026, 12, 18, 12, 53, 24),
 }
 #: software_versions was saved again by openpyxl after the edits of 2026-10-28: the time of that save
 #: (UTC, in docProps/core.xml), the time of the zip members (local time) and the creator field.

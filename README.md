@@ -29,8 +29,8 @@ Tables are named by their key. The key is the file name of the workbook, `data/r
 | Tables `software_versions`, `pf_stage_markers` and `sequencing_accessions` (software and versions, *P. falciparum* stage markers, sequencing libraries and accessions). The first two come from fixed inputs, curated by hand or external. Run stages 11, 17a to 17e and 18a first | `stages/17f_tables_curated` | `uv run python stages/17f_tables_curated/run.py` | 10 seconds | core, stages 11 and 17a to 17e |
 | Fig 1G, 1H, 2A, 2B, 3C and 3D: the panels (PDF and PNG) and their plotted values (TSV). Run stage 11 first | `stages/18c_figure_panels_main` | `uv run python stages/18c_figure_panels_main/run.py` | 5 minutes | core, stage 11, Chrome |
 | Supplementary Methods figures `supp_window_de` (Time-course DE windows), `supp_cutrun_edges` (CUT&RUN edges) and `supp_sweep_consensus` (Parameter sweep, Pareto front and consensus network): the data panels (PDF and PNG) and their plotted values (TSV). Run stages 11, 17b and 18a first | `stages/18d_figure_panels_methods` | `uv run python stages/18d_figure_panels_methods/run.py` | 20 seconds | core, stages 11, 17b and 18a |
-| Fig 5A to 5E, 5G, 5I and 3E, and the Supplementary Methods figures `supp_clustering` (Clustering), `supp_annotator` (Functional annotator, panels D and E) and `supp_regulator_similarity` (Regulator similarity): the data panels (PDF and PNG) and their plotted values (TSV and figure JSON). Run stage 17e first | `stages/18e_figure_panels_communities` | `uv run python stages/18e_figure_panels_communities/run.py` | 30 seconds | core, stage 17e, Chrome |
-| Fig 3A (CUT&RUN signal around the TSS of the 21 factors) and the CUT&RUN peaks and target genes per factor (a panel of an earlier layout of Fig 3): the panels (PDF and PNG) and their plotted values (TSV and figure JSON) | `stages/18f_figure_panels_cutrun` | `uv run python stages/18f_figure_panels_cutrun/run.py` | 10 seconds | core, Chrome |
+| Fig 3E, 3F, 4A to 4D, 4F, 4H and 5A, and the Supplementary Methods figures `supp_clustering` (Clustering), `supp_annotator` (Functional annotator, panels D and E) and `supp_regulator_similarity` (Regulator similarity): the data panels (PDF and PNG) and their plotted values (TSV and figure JSON). Run stage 17e first | `stages/18e_figure_panels_communities` | `uv run python stages/18e_figure_panels_communities/run.py` | 30 seconds | core, stage 17e, Chrome |
+| Fig 3A (CUT&RUN signal around the TSS of the 21 factors) and the CUT&RUN peaks and target genes per factor (a panel of an earlier layout of Fig 3, not placed in the manuscript version 8): the panels (PDF and PNG) and their plotted values (TSV and figure JSON) | `stages/18f_figure_panels_cutrun` | `uv run python stages/18f_figure_panels_cutrun/run.py` | 10 seconds | core, Chrome |
 | The 42 pooled DE tables (24 time windows and bulk, for each of the 21 knockdowns) | `stages/05_pooled_de` | `uv run python stages/05_pooled_de/run.py` | 70 minutes | core, scrna, R |
 | Source data of the Supplementary Methods panels on time-course DE (per-seed DE of AP2XII-8) | `stages/18b_de_perseed_ap2xii8` | `uv run python stages/18b_de_perseed_ap2xii8/run.py` | 4 minutes | core, scrna, R |
 
@@ -48,7 +48,7 @@ Zenodo DOI: to be added.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
-| `core` (required) | All stages. It holds 690 files | `tgrn-paper-code-data-core-124e87ef.tar.gz` | about 1.23 GB (estimate) | 1.36 GB |
+| `core` (required) | All stages. It holds 691 files | `tgrn-paper-code-data-core-5a886448.tar.gz` | about 1.23 GB (estimate) | 1.37 GB |
 | `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
 
 The core bundle of this version is not packed yet. Its download size is an estimate.
@@ -92,7 +92,7 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 | `grid5` | The parameter grid (630 networks): score tables and the network files of 76 networks | core |
 | `fronts` | The member networks of the five Pareto fronts: `front_rea.txt` (the 61 networks of the front of the paper), `front_r.txt`, `front_re.txt`, `front_inter.txt` and `front_union.txt` | core |
 | `consensus` | The consensus networks of the REA front at 33%, 50% and 67% support. The 50% network is the network of the paper. The support tables of the five fronts, the gene clusterings of the 15 consensus networks and the GO enrichment tests of the communities of the paper network | core |
-| `communities` | The gene communities of the paper network: per-community values, members and mean profiles, the status of each clustered gene, the hyperLOPIT and regulator enrichment tests, a small extract of the clustering matrices, and the fixed inputs of Fig 5E | core |
+| `communities` | The gene communities of the paper network: per-community values, members and mean profiles, the status of each clustered gene, the hyperLOPIT and regulator enrichment tests, a small extract of the clustering matrices, and the fixed inputs of Fig 4D | core |
 | `annotation` | The functional annotation of the genes and the communities (variant "final" of the analysis): the calls of the Functional Annotator, the gene-level calls, the community compositions, the tightness summaries with their matched null, the run settings and the GO ancestor closure | core |
 | `coregulation` | The regulator-similarity outputs of the Functional Annotator Suite (variant "final"): closeness of each factor pair in each window, its null and call, and the pairs of the integrated network | core |
 | `curated` | Fixed inputs with no upstream analysis in this repository: the software table of the manuscript (`software_versions.current.tsv`, curated by hand) and the *P. falciparum* stage-marker list from the Malaria Cell Atlas (`sctype_pfal_stage_markers_mca.csv`, external) | core |
@@ -164,7 +164,7 @@ Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a.
 
 Resources:
 
-- Disk: 1.36 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
+- Disk: 1.37 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
 - Memory: about 2.4 GB at most (stage 18a). A laptop with 8 GB is enough.
 - Time: about 15 minutes for the stages without R. Stages 05 and 18b add about 75 minutes together.
 
