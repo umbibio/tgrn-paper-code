@@ -4,7 +4,7 @@
 
 - `verify.py` reads the published workbooks and TSV files in `data/reference/`. They are the revision of 2026-12-05 with the SRA columns.
 - `verify.py` compares each workbook cell by cell (value, type and number format), and each TSV file cell by cell with its sheet of the reference workbook and byte for byte with the reference TSV file. It reads each file once, as a stream. It reports the workbooks that are identical byte for byte. Add `--bytes` to make a workbook with different bytes a failure. At the last check, the three workbooks and the four TSV files were identical byte for byte.
-- `run.py` uses the extract `data/scrna/h5ad_extract/` (core part), which `extract_h5ad.py` writes from the 22 filtered objects. When a filtered object is in `data/scrna/h5ad/`, `run.py` checks that the extract agrees with it exactly. To make the extract again, deploy or link the scrna part, then run `uv run python stages/17c_tables_scrna/extract_h5ad.py` and update the core manifest (see `docs/MAINTAINERS.md`).
+- `run.py` uses the extract `data/scrna/h5ad_extract/` (core part), which `extract_h5ad.py` writes from the 22 filtered objects. When the combined object `data/scrna/tgrn_scrna.h5ad` (scrna part) is in `data/`, `run.py` checks that the extract agrees exactly with the cells and counts of each library in it. These are the cells and counts of the filtered objects (`scripts/build_scrna_h5ad.py --check`). To make the extract again, deploy or link the scrna part, then run `uv run python stages/17c_tables_scrna/extract_h5ad.py` and update the core manifest (see `docs/MAINTAINERS.md`).
 - The test of this stage takes about 3 minutes.
 
 ## Decisions of the authors (`decisions/`)

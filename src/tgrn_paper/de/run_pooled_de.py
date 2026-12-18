@@ -13,10 +13,10 @@ import random
 from pathlib import Path
 
 import anndata as ad
-import h5py
 import numpy as np
 import pandas as pd
 
+from .. import scrna
 from ._intervals import make_interval_labels
 from .pseudobulk_fit import EBAYES_DF_COLUMNS
 
@@ -70,17 +70,17 @@ def stem(sample: str, version: str) -> str:
     return f"{sample}.filtered10.annotations.{version}"
 
 
-def load_dataset(h5ad_path: Path, annotations_path: Path) -> ad.AnnData:
-    """The counts layer of one sample with its annotations, filtered on time_error.
+def load_dataset(scrna_path: Path, sample: str, annotations_path: Path) -> ad.AnnData:
+    """The counts of one sample with its annotations, filtered on time_error.
 
-    Only the counts layer and the cell and gene names are read from the h5ad file. The original
-    read the full file and then kept the same three elements.
+    The counts come from the combined object (data/scrna/tgrn_scrna.h5ad): the cells and the genes of
+    the sample, as the float32 CSC counts layer of its filtered object, with the barcodes as cell names
+    and the gene IDs as gene names. The original read the filtered object of the sample and kept the
+    same three elements. scripts/build_scrna_h5ad.py --check shows that the arrays are identical.
     """
-    with h5py.File(h5ad_path, "r") as f:
-        counts = ad.io.read_elem(f["layers"][LAYER])
-        obs_names = ad.io.read_elem(f["obs"]).index
-        var_names = ad.io.read_elem(f["var"]).index
-    adata = ad.AnnData(counts, obs=pd.DataFrame(index=obs_names), var=pd.DataFrame(index=var_names))
+    counts, obs_names, var_names = scrna.library_counts(sample, scrna_path)
+    adata = ad.AnnData(counts, obs=pd.DataFrame(index=obs_names.rename(None)),
+                       var=pd.DataFrame(index=var_names.rename(None)))
     ann = pd.read_csv(annotations_path, index_col=0)
     adata.obs = adata.obs.join(ann)
     # A cell with no annotation row has a NaN time_error. The comparison below then removes it.

@@ -22,8 +22,8 @@ STAGE = ROOT / "stages" / "05_pooled_de"
 FULL = os.environ.get("TGRN_TEST_FULL") == "1"
 MODE = [] if FULL else ["--quick"]
 QUICK = "AP2X-7_RH.KD.2h.260110"
-INPUTS = manifest_inputs(("data/scrna/h5ad/", "data/scrna/annotations/", "data/de/pooled20/"),
-                         lambda p: FULL or "/RH_221220.WT." in p or f"/{QUICK}." in p)
+INPUTS = manifest_inputs(("data/scrna/tgrn_scrna.h5ad", "data/scrna/annotations/", "data/de/pooled20/"),
+                         lambda p: FULL or p.endswith("/tgrn_scrna.h5ad") or "/RH_221220.WT." in p or f"/{QUICK}." in p)
 SKIP = skip_reason(INPUTS)
 NO_ENV = [m for m in ("pandas", "scipy", "anndata") if importlib.util.find_spec(m) is None]
 

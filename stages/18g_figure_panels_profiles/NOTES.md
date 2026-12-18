@@ -51,7 +51,7 @@ The original build ran pandas 3.0.5, whose `read_csv` parses decimals with `prec
 
 - `fig1/scripts/fig1_umap_data.py` read the filtered objects (`X_pca`, `X_2Dumap`) and the annotations, kept the cells with a phase call, and ran scanpy `neighbors` and `umap` (seed 0) for five settings. The placed elements use `stored` (`X_2Dumap`) and `pcall_nn15_md0.5` (all 30 PCs, 15 neighbors, min_dist 0.5). The other four settings are in the file but not drawn.
 - scanpy and umap-learn are not in this repository, and a UMAP is not stable across versions. So the file is a fixed input, as the scVI embedding of stage 18c.
-- `extract_inputs.py --check` compares the cells, `cc_phase` and `time` with the annotations (core part). When the scrna part is in `data/`, it also compares `stored_x` and `stored_y` with `obsm["X_2Dumap"]` of the filtered objects (float32, exact). Both pass. The cache wrote the times with 16 significant digits, so the time check allows 1e-15 h.
+- `extract_inputs.py --check` compares the cells, `cc_phase` and `time` with the annotations (core part). When the scrna part is in `data/`, it also compares `stored_x` and `stored_y` with `obsm["X_2Dumap"]` of the filtered objects, which `data/scrna/tgrn_scrna.h5ad` holds (float32, exact). Both pass. The cache wrote the times with 16 significant digits, so the time check allows 1e-15 h.
 - The UMAPs of the stored PCA cannot be checked here. The run did not record its versions. The environment of the figure workspace has scanpy 1.12.4 and umap-learn 0.5.12 now.
 
 ## Code

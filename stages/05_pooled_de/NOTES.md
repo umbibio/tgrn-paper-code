@@ -3,6 +3,8 @@
 ## Inputs
 
 - `run.py` also reads the input manifests `data/INPUTS_MANIFEST.<part>.tsv`. It writes the sha256 of the inputs in the preamble of the tables.
+- Since 2026-12-18 the stage reads the counts from `data/scrna/tgrn_scrna.h5ad` (scrna part) with `tgrn_paper.scrna.library_counts()`, not from the 22 filtered objects. For each library it gives the same float32 CSC arrays, cell names and gene names as the counts layer of the filtered object (checked for all 22 libraries). The `inputs` line of the preamble still names the filtered objects and their sha256. The sha256 come from `uns["provenance"]` of the combined object, so the line is the same as before.
+- The full rerun of 2026-12-18 from `tgrn_scrna.h5ad` (21 factors, 63 min, 1.42 GB peak in Python) passed `verify.py` with the results below. Its 42 tables have the same text, preamble included, as the run from the filtered objects, and its 21 run records differ only in `elapsed_s`.
 - The `data/de/pooled20/` tables are the references. They are also the input of the stages 17a, 18a and 18b.
 - The stage writes `<stem>.run.json` into `outputs/05_pooled_de/`. The core part holds the 21 run records of the published run in `data/de/pooled20_runs/`, which stage 17a reads. See `docs/MAINTAINERS.md`.
 

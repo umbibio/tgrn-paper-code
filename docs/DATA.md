@@ -7,7 +7,7 @@ This page explains the file names, the key columns and the terms that you meet i
 | Name part | Meaning |
 |---|---|
 | `<sample>` | A library name. A knockdown library is `<factor>_RH.KD.2h`, for example `AP2XII-8_RH.KD.2h`. The wild-type library is `RH_221220.WT`. Some names end in a date tag, for example `AP2X-7_RH.KD.2h.260110` |
-| `filtered10` | The label of the quality-filtered scRNA-seq objects. They hold the cells with a quality score q > 0.9 (Supplementary Methods, "Cell quality control"). The objects still contain the doublets. The doublet calls are in `data/scrna/doublets/`. For example, the AP2XII-8 object has 3,503 cells, and its annotation has 3,056 rows |
+| `filtered10` | The label of the quality-filtered scRNA-seq libraries. They hold the cells with a quality score q > 0.9 (Supplementary Methods, "Cell quality control"), doublets included. `data/scrna/tgrn_scrna.h5ad` holds the cells and counts of the 22 filtered objects (see [below](#the-scrna-seq-object-tgrn_scrnah5ad)). The doublet calls are in `data/scrna/doublets/`. For example, the AP2XII-8 library has 3,503 cells, and its annotation has 3,056 rows (the singlets) |
 | `nodupsPureCCA` | The label of the cell-cycle annotation that the paper uses. It covers the singlets only (the doublets are removed): phase, pseudotime and time of each cell |
 | `pooled20` | DE pooled over 20 random pseudo-replicate partitions (seeds 0 to 19). See the Supplementary Methods, "Time-course differential expression" |
 | `grid5` | The parameter grid of 630 networks. See the Supplementary Methods, "Parameter sweep, Pareto front and consensus network" |
@@ -18,6 +18,135 @@ This page explains the file names, the key columns and the terms that you meet i
 | `ml_r_dtc_eunone_lkaverage_cons`, `ml_re_...`, `ml_rea_...` | The R, RE and REA consensus clusterings of the genes of a consensus network (folder `clusters/`) |
 
 The pooled DE tables have names of the form `<sample>.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz` (or `de_pooled_bulk`). The part `filtered10.annotations.nodupsPureCCA` is the same in all of them. Only the DE tables have this form. The WT library has no DE table.
+
+## The scRNA-seq object `tgrn_scrna.h5ad`
+
+The file `data/scrna/tgrn_scrna.h5ad` (scrna part, about 261 MB) holds the scRNA-seq data of the 22 libraries in one AnnData object: the 21 knockdowns and the RH wild type (WT). It has all 249,877 cells of the quality-filtered libraries (`filtered10`), with their raw counts. `obs` and `obsm` hold the per-cell values of the paper. The table `per_cell_tables` gives most of them too. The doublets are in the file. The column `singlet` flags them.
+
+Open the file in Python with anndata. With `backed="r"`, the counts stay on disk until you select cells:
+
+```python
+import anndata as ad
+
+adata = ad.read_h5ad("data/scrna/tgrn_scrna.h5ad", backed="r")
+lib = "AP2XII-8_RH.KD.2h"
+one = adata[adata.obs["library"] == lib].to_memory()     # the cells of one library
+one = one[:, one.varm["in_library"][lib].to_numpy()]    # the genes of the library
+```
+
+The file uses gzip compression (level 4, with the HDF5 shuffle filter). All HDF5 readers can read it, also in R. `uns["fields"]` gives the meaning of each field, as in the tables below.
+
+### Cells and genes
+
+- The cells are in library order: `RH_221220.WT` first, then the 21 knockdown libraries by name. In each library, the cells keep the order of the filtered object of the library. The cell names (`obs_names`) are `<library>:<barcode>`, for example `AP2XII-8_RH.KD.2h:AAACGAAGTGCTCCGA-1`.
+- The genes (`var_names`) are gene IDs. They are the 8,393 genes of the 22 libraries together. The gene filter of each library kept 7,008 to 8,175 genes, and 6,607 genes are in all 22 libraries. `varm["in_library"]` gives the genes of each library. The genes of a library keep the order of its filtered object.
+- When a gene is not in a library, the gene filter of that library removed it. X then holds 0 for the cells of that library, but this 0 is not a measured count. Select the genes of the library before you normalize or compare libraries (see the example above).
+
+### Selections of the paper
+
+| Selection | Cells | Code |
+|---|---|---|
+| All cells with q > 0.9 | 249,877 | All rows |
+| Singlets (the paper removed the doublets) | 211,052 | `adata.obs["singlet"]` |
+| Singlets with a phase and a time | 210,838 | `adata.obs["time"].notna()` |
+| Cells of the pooled DE and of the networks: singlets with a time error below 0.25 h | 198,284 | `adata.obs["used_in_networks"]` |
+| Cells in the shared scVI embedding | 196,368 | `adata.obs["in_shared_space"]` |
+
+For example, `adata[adata.obs["used_in_networks"].to_numpy()].to_memory()` reads the 198,284 cells of the pooled DE (about 2 GB of memory). Select a library first to use less memory.
+
+### Fields
+
+`X` holds the raw UMI counts: cells x genes, a sparse CSR matrix of unsigned 16-bit integers. The file has no layers. The section [Normalized values](#normalized-values) makes the two layers of the filtered objects again.
+
+`obs`, one row per cell. An empty value is NaN (numbers) or a missing category (text).
+
+| Field | Meaning | Units |
+|---|---|---|
+| `library` | Library name, as in the table `per_cell_tables` | |
+| `barcode` | Cell barcode with the -1 suffix, unique within a library | |
+| `factor` | Knocked-down factor of the library. `WT` for the wild-type library `RH_221220.WT` | |
+| `condition` | `KD` (knockdown) or `WT` (wild type) | |
+| `hours_after_induction` | Hours of auxin (IAA) treatment before the cells were collected: 2 for each knockdown, empty for WT | h |
+| `sra_library_ID`, `sra_run`, `biosample` | SRA library name, run and BioSample of the raw data of the library (BioProject PRJNA1573244). AP2XII-8 has only a run, SRR25532658 in BioProject PRJNA1002574 | |
+| `n_reads` | Reads with the cell barcode in the BAM file of Cell Ranger (BAM-QC) | reads |
+| `mean_mapq`, `std_mapq` | Mean and standard deviation of the mapping quality (MAPQ) of the reads of the cell (BAM-QC) | |
+| `mean_base_qual`, `std_base_qual` | Mean and standard deviation of the base quality of the reads (BAM-QC) | Phred |
+| `mean_clip_frac`, `std_clip_frac` | Mean and standard deviation of the fraction of soft-clipped bases per read (BAM-QC) | fraction |
+| `frac_clipped`, `frac_clip5`, `frac_clip3` | Fraction of reads with soft clipping, at the 5' end and at the 3' end (BAM-QC) | fraction |
+| `frac_multimapper` | Fraction of multimapping reads (BAM-QC) | fraction |
+| `mean_nm` | Mean number of mismatches per read (NM tag, BAM-QC) | mismatches |
+| `n_genes_by_counts` | Genes with at least one UMI in the cell (genes of the library) | genes |
+| `total_counts` | UMIs of the cell (genes of the library), the row sum of X | UMIs |
+| `n_genes` | Genes with at least one UMI in the cell, stored by an earlier step of the processing. It differs from `n_genes_by_counts` in about 3% of the cells | genes |
+| `barcode_rank` | Rank of the barcode by UMI count before the quality filter (1 = most UMIs, ties get the mean rank) | rank |
+| `qc_score` | Quality score q of the final filter (Supplementary Methods, "Cell quality control"). All cells have q > 0.9 | 0 to 1 |
+| `gmm_label` | Component of the Gaussian mixture of the quality prefilter. 0 is the cell component (all cells here) | |
+| `selected` | Candidate cell of the prefilter: `gmm_label` 0, more than 100 UMIs and q > 0 (all cells here) | |
+| `leiden` | Leiden cluster of the cell within its library. The clusters of two libraries are not related | |
+| `qc_lvl` | Quality level: `.9` for q in (0.90, 0.95], `.95` for q in (0.95, 1] | |
+| `scrublet_label`, `scDblFinder_label` | Doublet call by Scrublet and by scDblFinder: `singlet` or `doublet` | |
+| `scrublet_score`, `scDblFinder_score` | Doublet score from Scrublet and from scDblFinder | 0 to 1 |
+| `singlet` | True if Scrublet and scDblFinder both call singlet | |
+| `cc_phase` | Cell-cycle phase (G1a, G1b, S, M, C) transferred from the WT reference. Empty for doublets and for singlets without enough reference neighbors | |
+| `cc_phase_proportion` | Connectivity-weighted share of the assigned phase among the reference neighbors | 0 to 1 |
+| `pseudotime` | Periodic pseudotime | 0 to 1 |
+| `pseudotime_error` | Weighted standard error of the pseudotime | |
+| `time` | Cell-cycle time | h, 0 to 6 |
+| `time_error` | Weighted standard error of the cell-cycle time | h |
+| `used_in_networks` | True for a singlet with a time error below 0.25 h: the cells of the pooled DE and of the networks | |
+| `in_shared_space` | True if the cell is in the shared scVI embedding of the 22 libraries | |
+
+The columns from `n_reads` to `qc_lvl` are the `obs` columns of the filtered objects, with the same values and types. The doublet calls come from `data/scrna/doublets/`. `cc_phase` to `time_error` come from the annotations in `data/scrna/annotations/` and are empty for doublets.
+
+`obsm`, one row per cell. NaN marks a cell that is not in the shared space.
+
+| Key | Meaning |
+|---|---|
+| `X_scvi` | The shared scVI embedding of the 22 libraries, 10 dimensions (`data/scrna/embedding/`) |
+| `X_umap_shared` | The shared UMAP of the 22 libraries, 2 dimensions (`data/scrna/umap/shared_umap_cells.csv.gz`) |
+| `X_umap_library` | The UMAP of the library alone, 2 dimensions, axes arbitrary (`data/scrna/umap/per_library/`), as in the table `per_cell_tables` |
+| `X_2Dumap` | The UMAP stored in the filtered object of the library, for all cells. Fig 1F draws it as `stored` |
+
+`var`, one row per gene: the gene ID (`gene_ids`) and the feature type of Cell Ranger (`feature_types`, always `Gene Expression`).
+
+`varm["in_library"]`: a table of genes x libraries. True if the gene is in the filtered object of the library.
+
+`uns`:
+
+| Key | Contents |
+|---|---|
+| `libraries` | One row per library: factor, condition, hours after induction, SRA accessions, the numbers of cells, genes, singlets, cells of the pooled DE and cells in the shared space, and the name of the filtered object |
+| `library_var` | The `var` table of each filtered object (one table per library, its genes only): `n_cells_by_counts`, `mean_counts`, `pct_dropout_by_counts`, `total_counts`, `n_cells`, `mean` and `std`. The gene filter and the scaling of the library computed them. `std` is the scale factor of the normalization |
+| `fields` | The meaning and the units of each field |
+| `provenance` | The source files with their size and sha256 (the 22 filtered objects and the per-cell files of the core part), the build script and the build date |
+
+### Normalized values
+
+The filtered objects also had two normalized layers, `counts_log1p` and `counts_normt_log1p_scale`. `X` of each filtered object was `counts_normt_log1p_scale`. The file does not store them. This recipe makes them again from the counts, one library at a time:
+
+1. `counts_log1p`: log(1 + count) of each count, in float32.
+2. `counts_normt_log1p_scale`: divide the counts of each cell by its `total_counts` / 10,000 and take log(1 + value), in float32. Then divide each gene by its `std` in `uns["library_var"][<library>]` and round to float32. Use the stored `std`. A standard deviation over the cells of the file gives other values. Zero counts stay zero (no centering).
+
+```python
+import numpy as np
+
+lib = "AP2XII-8_RH.KD.2h"
+one = adata[adata.obs["library"] == lib].to_memory()
+one = one[:, one.varm["in_library"][lib].to_numpy()].copy()
+counts = one.X.astype(np.float32)            # CSR, cells x genes
+
+log1p = counts.copy()
+log1p.data = np.log1p(log1p.data)            # counts_log1p
+
+rows = np.repeat(np.arange(counts.shape[0]), np.diff(counts.indptr))
+size = one.obs["total_counts"].to_numpy(np.float32) / np.float32(1e4)
+std = one.uns["library_var"][lib]["std"].reindex(one.var_names).to_numpy()
+scaled = counts.copy()
+scaled.data = np.log1p(counts.data / size[rows])
+scaled.data = (scaled.data / std[scaled.indices]).astype(np.float32)   # counts_normt_log1p_scale
+```
+
+The recipe gives the layers of the filtered objects bit for bit. This was checked in all 22 libraries.
 
 ## Network thresholds
 
@@ -167,7 +296,7 @@ The P values rank the genes. They are not calibrated P values, because the pseud
 
 | Files | How to open |
 |---|---|
-| `.h5ad` | `anndata.read_h5ad(path)` in Python. The layers are `counts`, `counts_log1p` and `counts_normt_log1p_scale` |
+| `.h5ad` | `anndata.read_h5ad(path, backed="r")` in Python. See [The scRNA-seq object](#the-scrna-seq-object-tgrn_scrnah5ad) |
 | DE tables (`.csv.gz`) | `pandas.read_csv(path, comment="#")` or `read.csv(path, comment.char="#")` in R. The `#` lines at the top are a preamble |
 | TSV files written by the stages, and the TSV copies in `data/reference/` | `pandas.read_csv(path, sep="\t", comment="#")` or `read.delim(path, comment.char="#")`. The `#` lines hold the text of the `Info` sheet |
 | `.xlsx` workbooks | Any spreadsheet program. The sheet `Info` comes first and describes each sheet and column |

@@ -38,7 +38,8 @@ checks the extract against the data of the repository:
 - the cells with q > 0.9 are the cells of filtered10_obs.tsv.gz (stage 17c), with the same q (the
   stored q, to 1e-13). Their UMI counts there are equal or lower: nb01 drops the genes that few cells
   of the q > 0.8 set have, then counts again.
-- the cells, UMI counts and q of the filtered objects (data/scrna/h5ad/, scrna part), when present.
+- the cells, UMI counts and q of the filtered objects (in the combined object data/scrna/tgrn_scrna.h5ad,
+  scrna part), when present.
 - q made again: a Gaussian kernel density (scipy gaussian_kde) of [mean_clip_frac, std_clip_frac,
   mean_base_qual / 10] of the gated barcodes, then log10(density + 1), scaled to 0 to 1 (to 1e-13).
 - the stored labels follow from the stored mixture components (scrna_qc_mixture_final_cut.py).
@@ -67,6 +68,8 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from tgrn_paper import scrna  # noqa: E402
+
 import scrna_qc_cell_scores as CS  # noqa: E402
 import scrna_qc_sm1qc_common as C  # noqa: E402
 from common import DATA, ROOT, SUPP  # noqa: E402
@@ -75,7 +78,6 @@ OUT = SUPP / "supp_scrna_qc" / "nb00_gated_barcodes.csv.gz"
 MANIFEST = SUPP / "supp_scrna_qc" / "manifest.json"
 COLS = ["barcode", "total_counts", "qc_score", "gmm_label", "selected"]
 OUT17C = ROOT / "outputs" / "17c_tables_scrna"
-H5AD = DATA / "scrna" / "h5ad"
 Q_ATOL = 1e-13
 
 
@@ -224,14 +226,9 @@ def check_counts(ext: pd.DataFrame, bad: list[str], notes: list[str]) -> None:
                      f"{got['Cells q > 0.8']:,} with q > 0.8, {got['Cells q > 0.9']:,} with q > 0.9: as stage 17c")
 
 
-def h5ad_obs(path: Path, cols: list[str]) -> pd.DataFrame:
-    """Columns of obs of an h5ad file, without the rest of the object (less memory)."""
-    import h5py
-    from anndata.io import read_elem
-    with h5py.File(path, "r") as fh:
-        g = fh["obs"]
-        index = read_elem(g[g.attrs["_index"]])
-        return pd.DataFrame({c: read_elem(g[c]) for c in cols}, index=pd.Index(index, name="barcode"))
+def h5ad_obs(ds: str, cols: list[str]) -> pd.DataFrame:
+    """obs columns of the filtered object of a library, from the combined object (indexed by barcode)."""
+    return scrna.obs_columns(cols, library=ds)
 
 
 def umi_lower(ext_n, f10_n) -> int:
@@ -243,7 +240,7 @@ def umi_lower(ext_n, f10_n) -> int:
 
 def check_filtered(ext: pd.DataFrame, bad: list[str], notes: list[str]) -> None:
     f10 = CS.read_filtered10_obs()
-    have_h5ad = all((H5AD / f"{ds}.filtered10.h5ad").is_file() for _, ds in C.LIBS)
+    have_h5ad = scrna.present()
     for lab, ds in C.LIBS:
         g = ext[ext["dataset"] == ds].set_index("barcode")
         fin = g[g["selected"] & (g["qc_score"] > C.Q_FINAL)]
@@ -260,7 +257,7 @@ def check_filtered(ext: pd.DataFrame, bad: list[str], notes: list[str]) -> None:
                          f"most {d:.1e}, UMI counts equal or lower there ({n_lt} lower: gene filter of nb01)")
         if not have_h5ad:
             continue
-        obs = h5ad_obs(H5AD / f"{ds}.filtered10.h5ad", ["qc_score", "total_counts"])
+        obs = h5ad_obs(ds, ["qc_score", "total_counts"])
         if set(obs.index) != set(fin.index):
             bad.append(f"{ds}: the cells with q > 0.9 are not the cells of {ds}.filtered10.h5ad")
             continue
@@ -274,7 +271,8 @@ def check_filtered(ext: pd.DataFrame, bad: list[str], notes: list[str]) -> None:
             notes.append(f"{ds}: same cells as {ds}.filtered10.h5ad, same UMI counts as filtered10_obs.tsv.gz, "
                          f"q differs by at most {d2:.1e}")
     if not have_h5ad:
-        notes.append("the scrna part (data/scrna/h5ad/) is not in data/: the filtered objects were not compared")
+        notes.append("the scrna part (data/scrna/tgrn_scrna.h5ad) is not in data/: the filtered objects were not "
+                     "compared")
 
 
 def qc_score_again(ds: str, barcodes) -> np.ndarray:

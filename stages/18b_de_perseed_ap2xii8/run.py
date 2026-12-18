@@ -5,8 +5,9 @@ keeps what the delivered tables do not store: the per-seed logFC, t and degrees 
 pseudo-replicate partitions of seeds 0 and 1. Then pools the seeds (Rubin, m = 20, intersection) and
 compares the pooled result with the delivered table.
 
-Reads data/scrna/ and data/de/pooled20/. The filtered objects data/scrna/h5ad/ are in the optional
-scrna bundle. Writes outputs/18b_de_perseed_ap2xii8/:
+Reads data/scrna/ and data/de/pooled20/. The counts come from the combined object
+data/scrna/tgrn_scrna.h5ad (optional scrna bundle): the cells and genes of RH and of AP2XII-8, which give
+the counts layers of their filtered objects. Writes outputs/18b_de_perseed_ap2xii8/:
 
   AP2XII-8.stage5_cells.csv.gz        the analysed cells: batch, time, time_error, interval labels
   AP2XII-8.stage5_perseed.csv.gz      one row per (contrast, gene, seed)
@@ -45,8 +46,7 @@ RECORD_SEEDS = (0, 1)
 EXTRA = ["P.Value", "adj.P.Val", "AveExpr"]
 
 
-def h5ad(sample: str) -> Path:
-    return DATA / "scrna/h5ad" / f"{sample}.filtered10.h5ad"
+SCRNA_H5AD = DATA / "scrna" / "tgrn_scrna.h5ad"
 
 
 def annotations(sample: str) -> Path:
@@ -60,15 +60,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=N_SEEDS)
     n_seeds = ap.parse_args().seeds
-    missing = [h5ad(s).name for s in (R.REFERENCE_SAMPLE, SAMPLE) if not h5ad(s).is_file()]
-    if missing:
-        raise SystemExit(f"stage 18b needs the scrna bundle: {', '.join(missing)} not in data/scrna/h5ad/. "
+    if not SCRNA_H5AD.is_file():
+        raise SystemExit(f"stage 18b needs the scrna bundle: {SCRNA_H5AD.relative_to(ROOT)} is not in data/. "
                          f"Deploy it: python3 scripts/inputs.py deploy scrna")
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
-    ref = R.load_dataset(h5ad(R.REFERENCE_SAMPLE), annotations(R.REFERENCE_SAMPLE))
-    kd = R.load_dataset(h5ad(SAMPLE), annotations(SAMPLE))
+    ref = R.load_dataset(SCRNA_H5AD, R.REFERENCE_SAMPLE, annotations(R.REFERENCE_SAMPLE))
+    kd = R.load_dataset(SCRNA_H5AD, SAMPLE, annotations(SAMPLE))
     combined = R.build_combined(ref, kd)
     keys = R.identity_keys(combined)
     print("cells WT/KD", ref.n_obs, kd.n_obs, "keys", keys, flush=True)

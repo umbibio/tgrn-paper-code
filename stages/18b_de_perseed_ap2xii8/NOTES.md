@@ -15,6 +15,7 @@
   - Per-seed table (2,586,558 rows): logFC, `df_residual_fit` and `AveExpr` are identical. `t` differs in 775,955 rows (relative 1.3e-15 or less), `df_prior_fit` in 351,496 rows (3.1e-15 or less), and `P.Value` and `adj.P.Val` in about 600,000 rows (2.3e-13 or less). These are the R version differences above.
   - Rerun check: the pooled result agrees with the published table to 2.7e-14 (`Qbar`) and 1.1e-11 (`df_BR`). The `max_abs_diff_*` fields agree with the reference to 1.4e-17 or less.
 - The outputs that were in place before this rerun had the same content as the rerun outputs. Only the time stamps in the gzip headers differed. Thus the "content differs" notes do not come from an older environment. They come from R 4.4.3 (per-seed table) and pandas 3.1 (cells table).
+- Since 2026-12-18 the stage reads the counts from `data/scrna/tgrn_scrna.h5ad` (`tgrn_paper.scrna.library_counts()`), not from the two filtered objects. The loaded data are identical: the same float32 CSC arrays, cell names, gene names and annotation columns (checked for all 22 libraries). A full rerun on 2026-12-18 (R 4.4.3, 3 min 34 s, 1.41 GB peak) passed `verify.py`. Its cells and per-seed tables have the same decompressed text, and its partitions and fit diagnostics the same bytes, as the rerun of the same day from the filtered objects. The rerun check differs only in `elapsed_s`.
 - The `stage5` in the file names is a historical name of the original analysis. The original also made a variant from rerun annotations (`stage5nb`). No panel reads it, so it is not here.
 
 ## Limits

@@ -11,8 +11,9 @@ Cell Ranger metrics, BAM-QC tables, raw matrix headers, processing summaries, re
 data/common/factors.csv and data/sra/. The hand decisions come from decisions/ and the Info text from text/.
 
 The extract (data/scrna/h5ad_extract/, core bundle) holds the obs columns and the gene counts that the
-stage needs from the 22 filtered objects. extract_h5ad.py writes it. When a filtered object is in
-data/scrna/h5ad/ (scrna bundle), the stage reads it and checks that the extract agrees with it exactly.
+stage needs from the 22 filtered objects. extract_h5ad.py writes it. When the combined object
+data/scrna/tgrn_scrna.h5ad (scrna bundle) is in data/, the stage reads the cells and genes of each library
+from it and checks that the extract agrees with them exactly.
 
 Run: uv run python stages/17c_tables_scrna/run.py [--key KEY ...]
 """
@@ -24,10 +25,10 @@ import datetime
 import hashlib
 from pathlib import Path
 
-import h5py
 import numpy as np
 import pandas as pd
 
+from tgrn_paper import scrna
 from tgrn_paper.supp_table import InfoStyle, Sheet, read_info, write_tsvs, write_xlsx
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -184,28 +185,19 @@ def read_shared() -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- filtered objects and their extract
-def h5ad_path(lib: str) -> Path:
-    return SCRNA / "h5ad" / f"{lib}.filtered10.h5ad"
-
-
 def read_h5ad(lib: str) -> tuple[pd.DataFrame, dict]:
-    """obs columns of the filtered object, and the counts layer (CSC: cells x genes) as arrays."""
-    with h5py.File(h5ad_path(lib), "r") as f:
-        o = f["obs"]
-        lvl = o["qc_lvl"]
-        cats = [c.decode() if isinstance(c, bytes) else c for c in lvl["categories"][:]]
-        obs = pd.DataFrame({
-            "qc_score": o["qc_score"][:],
-            "qc_lvl": np.array(cats, dtype=object)[lvl["codes"][:]],
-            "total_counts": o["total_counts"][:],
-            "n_genes_by_counts": o["n_genes_by_counts"][:],
-            "n_reads": o["n_reads"][:],
-        }, index=pd.Index([b.decode() for b in o["_index"][:]], name="barcode"))
-        c = f["layers/counts"]
-        if c.attrs["encoding-type"] != "csc_matrix":
-            raise ValueError(f"{lib}: the counts layer is not a CSC matrix")
-        counts = dict(shape=tuple(c.attrs["shape"]), data=c["data"][:], indices=c["indices"][:],
-                      indptr=c["indptr"][:])
+    """obs columns of the filtered object, and its counts layer (CSC: cells x genes) as arrays, from the
+    combined object data/scrna/tgrn_scrna.h5ad (the cells and genes of the library)."""
+    o = scrna.obs_columns(OBS_FIELDS, library=lib)
+    obs = pd.DataFrame({
+        "qc_score": o["qc_score"].to_numpy(np.float64),
+        "qc_lvl": o["qc_lvl"].astype(str).to_numpy(dtype=object),
+        "total_counts": o["total_counts"].to_numpy(),
+        "n_genes_by_counts": o["n_genes_by_counts"].to_numpy(),
+        "n_reads": o["n_reads"].to_numpy(),
+    }, index=pd.Index(o.index.astype(str), name="barcode"))
+    c, _, _ = scrna.library_counts(lib)
+    counts = dict(shape=c.shape, data=c.data, indices=c.indices, indptr=c.indptr)
     return obs, counts
 
 
@@ -265,7 +257,8 @@ def same_obs(a: pd.DataFrame, b: pd.DataFrame) -> bool:
 
 
 def check_extract(name: str, obs: pd.DataFrame, df: pd.DataFrame, values: dict) -> None:
-    """The extract of one library must agree exactly with its filtered object (scrna bundle)."""
+    """The extract of one library must agree exactly with its filtered object (from the combined object of the
+    scrna bundle)."""
     obs_h5, counts = read_h5ad(name)
     check_counts(name, obs_h5, counts)
     if not same_obs(obs_h5[OBS_FIELDS], obs):
@@ -386,7 +379,7 @@ def library_rows(libs: Libraries, need_cells: bool) -> tuple[list[dict], list[pd
         if values["n_cells"] != len(df) or any(values[k] != v for k, v in time_filter(df).items()):
             raise ValueError(f"{name}: the cells or the time filter differ from those of {LIB_EXTRACT.name}. "
                              f"Run extract_h5ad.py")
-        if h5ad_path(name).is_file():
+        if scrna.present():
             check_extract(name, obs, df, values)
             checked += 1
         p, f, h, m = prefilter.loc[name], filt.loc[name], hand[name], meta[name]
@@ -439,7 +432,8 @@ def library_rows(libs: Libraries, need_cells: bool) -> tuple[list[dict], list[pd
     if checked:
         print(f"the extract agrees exactly with {checked} of {len(rows)} filtered objects", flush=True)
     else:
-        print("the filtered objects (scrna bundle) are not in data/: the extract is not checked against them",
+        print("data/scrna/tgrn_scrna.h5ad (scrna bundle) is not in data/: the extract is not checked against the "
+              "filtered objects",
               flush=True)
     return rows, cells
 

@@ -22,7 +22,7 @@ uv run python stages/18h_figure_panels_scrna/verify.py
 ```
 
 - Time: `run.py` about 35 seconds, `verify.py` about 3 seconds. Memory: about 0.9 GB at peak.
-- Needs: the core part of the data and the tables of stage 17c. The scrna part (the filtered objects) is not necessary. When it is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the WT object.
+- Needs: the core part of the data and the tables of stage 17c. The scrna part (`scrna/tgrn_scrna.h5ad`, the counts of the filtered objects) is not necessary. When it is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the counts of the WT library.
 - `supp_density` A is a plotly figure. Its images need Chrome (see the [README of the repository](../../README.md)). The other panels use matplotlib only.
 - To make some panels only, add `--panel NAME` one or more times. NAME is a panel, for example `supp_clock_F`, or a figure, for example `supp_density`. `supp_scrna_qc_C` makes the two parts of panel C.
 - To write the TSV (and JSON) files only, with no images, add `--no-images`. Then run `verify.py --no-images`.

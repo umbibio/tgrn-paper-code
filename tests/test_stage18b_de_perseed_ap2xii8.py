@@ -18,8 +18,8 @@ from stage_inputs import manifest_inputs, skip_reason
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "stages" / "18b_de_perseed_ap2xii8"
 PREFIXES = ("data/scrna/", "data/de/pooled20/", "data/reference/seminar/AP2XII-8.stage5_")
-INPUTS = manifest_inputs(PREFIXES, lambda p: "/RH_221220.WT." in p or "/AP2XII-8_RH.KD.2h." in p
-                         or "/AP2XII-8.stage5_" in p)
+INPUTS = manifest_inputs(PREFIXES, lambda p: p.endswith("/tgrn_scrna.h5ad") or "/RH_221220.WT." in p
+                         or "/AP2XII-8_RH.KD.2h." in p or "/AP2XII-8.stage5_" in p)
 SKIP = skip_reason(INPUTS)
 NO_ENV = [m for m in ("pandas", "scipy", "anndata") if importlib.util.find_spec(m) is None]
 

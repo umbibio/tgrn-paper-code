@@ -6,7 +6,7 @@ To cite the paper, see [Cite and license](#cite-and-license).
 
 Use this repository to:
 
-- **Explore the data.** The data hold the filtered scRNA-seq objects, the pooled differential expression (DE) tables and the networks. They also hold the CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables, the peak files of the 21 factors and their CUT&RUN signal around the transcription start sites (TSS matrices). The published workbooks of the 24 tables that the stages rebuild are also in the data. You can open most of the files without running any code.
+- **Explore the data.** The data hold the filtered scRNA-seq data of the 22 libraries in one file, the pooled differential expression (DE) tables and the networks. They also hold the CUT&RUN peak-gene table of the 21 factors at q = 0.075, the peak-calling QC tables, the peak files of the 21 factors and their CUT&RUN signal around the transcription start sites (TSS matrices). The published workbooks of the 24 tables that the stages rebuild are also in the data. You can open most of the files without running any code.
 - **Reproduce the paper.** Each stage rebuilds supplementary tables, figure source data or numbers of the paper from the data. A check script then compares the result with the published values and prints `PASS` when they match.
 
 The repository starts from processed files. It does not rerun read alignment and the earliest processing steps. A second repository, `tgrn-full-code`, will run the full analysis from the earliest inputs.
@@ -51,11 +51,11 @@ Zenodo DOI: to be added.
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
 | `core` (required) | All stages. It holds 775 files | `tgrn-paper-code-data-core-7f627519.tar.gz` | about 1.27 GB (estimate) | 1.41 GB |
-| `scrna` (optional) | Stages 05 and 18b only. It holds the 22 filtered scRNA-seq objects (`.h5ad`) | `tgrn-paper-code-data-scrna-54c3018f.tar.gz` | 2.07 GB | 4.57 GB |
+| `scrna` (optional) | Stages 05 and 18b only. It holds one file, `scrna/tgrn_scrna.h5ad`: the counts and the per-cell values of the 22 filtered scRNA-seq libraries | `tgrn-paper-code-data-scrna-bb601333.tar.gz` | about 0.23 GB (estimate) | 0.26 GB |
 
-The core bundle of this version is not packed yet. Its download size is an estimate.
+The bundles of this version are not packed yet. Their download sizes are estimates.
 
-Take only the core bundle if you want the tables, the Pareto front and the figure panels. Add the scrna bundle to explore the single-cell objects or to rerun stages 05 and 18b.
+Take only the core bundle if you want the tables, the Pareto front and the figure panels. Add the scrna bundle to explore the single-cell counts or to rerun stages 05 and 18b.
 
 1. Make the folder `bundles/` in the root of the repository. It is not in git. Download the bundle files into it.
 2. Fill `data/` from the bundles:
@@ -82,11 +82,11 @@ Each folder below is in `data/`. The [data guide](docs/DATA.md) explains the fil
 
 | Folder | Contents | Part |
 |---|---|---|
-| `scrna/h5ad` | The 22 filtered scRNA-seq objects: 21 knockdown libraries and the RH wild type (WT). Layers `counts`, `counts_log1p` and `counts_normt_log1p_scale`. The objects still contain the doublets. The doublet calls are in `scrna/doublets` | scrna |
+| `scrna/tgrn_scrna.h5ad` | One AnnData file with the 249,877 cells of the 22 filtered scRNA-seq libraries: 21 knockdowns and the RH wild type (WT). It holds the raw counts, and per cell the library, the QC values, the doublet calls, the phase and time, the flags of the paper and the embeddings. The doublets are in the file. The [data guide](docs/DATA.md#the-scrna-seq-object-tgrn_scrnah5ad) describes each field and the normalization | scrna |
 | `scrna/annotations` | Per cell (singlets only): cell-cycle phase, pseudotime, time in hours and time error | core |
 | `scrna/embedding` | Per cell: the shared scVI embedding of the 22 samples (10 dimensions). A fixed input of Fig 2A | core |
 | `scrna/phase_scores` | Stored arrays of Fig 1A and 2A: the cell-cycle phase scores of RH and of each knockdown (a fixed input), and the arrays that stage 18c compares | core |
-| `scrna/h5ad_extract` | Small extract of the filtered objects (obs columns and gene-count values). Stage 17c reads it in place of the objects | core |
+| `scrna/h5ad_extract` | Small extract of the filtered objects (obs columns and gene-count values). Stage 17c reads it in place of `scrna/tgrn_scrna.h5ad` | core |
 | `scrna/doublets`, `umap`, `cellranger`, `processing` | Doublet calls, UMAP coordinates, Cell Ranger metrics, per-cell alignment QC and filter summaries. `umap/fig1f` holds the UMAPs of the Fig 1F elements (a fixed input) | core |
 | `profiles` | The scaled wild-type expression and accessibility profiles of the paper (`rnaexpr_scaled_v2.csv.gz`, 9,185 genes, and `chraccs_scaled_v2.csv.gz`, 8,761 promoter windows, 257 time points from 0 to 6 h), and an extract with the 25 factor genes of `common/factors.csv`. Fixed inputs of Fig 1B and of `supp_profiles` | core |
 | `de/pooled20` | The 42 pooled DE tables: for each knockdown, 24 time windows and bulk | core |
@@ -112,8 +112,20 @@ In Python (`uv run python`):
 import anndata as ad
 import pandas as pd
 
-# Filtered scRNA-seq object (counts in adata.layers["counts"])
-adata = ad.read_h5ad("data/scrna/h5ad/AP2XII-8_RH.KD.2h.filtered10.h5ad")
+# The scRNA-seq data of the 22 libraries. backed="r" keeps the counts on disk until you select cells
+adata = ad.read_h5ad("data/scrna/tgrn_scrna.h5ad", backed="r")
+
+# One library: its cells, then its genes. X holds the raw counts
+lib = "AP2XII-8_RH.KD.2h"
+kd = adata[adata.obs["library"] == lib].to_memory()
+kd = kd[:, kd.varm["in_library"][lib].to_numpy()]
+
+# Remove the doublets, as the paper did
+singlets = kd[kd.obs["singlet"]]
+# The singlets with a phase and a time
+timed = kd[kd.obs["time"].notna()]
+# The cells of the pooled DE and the networks: singlets with a time error below 0.25 h
+de_cells = kd[kd.obs["used_in_networks"]]
 
 # Pooled DE table. The file starts with lines that begin with "#"
 de = pd.read_csv("data/de/pooled20/AP2XII-8_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz", comment="#")
@@ -168,7 +180,7 @@ Stage 18a reads a result of stage 11, and stage 17d reads a result of stage 18a.
 
 Resources:
 
-- Disk: 1.41 GB for the core part, 4.57 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
+- Disk: 1.41 GB for the core part, 0.26 GB more for the scrna part, and about 0.7 GB for all outputs. You can delete the bundle files after `deploy`.
 - Memory: about 2.4 GB at most (stage 18a). A laptop with 8 GB is enough.
 - Time: about 15 minutes for the stages without R. Stages 05 and 18b add about 75 minutes together.
 

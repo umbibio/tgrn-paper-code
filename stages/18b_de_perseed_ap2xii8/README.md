@@ -45,8 +45,7 @@ Paths are in `data/`.
 
 | Path | Contents |
 |---|---|
-| `scrna/h5ad/RH_221220.WT.filtered10.h5ad` | Filtered scRNA-seq object of RH. The stage reads only the `counts` layer |
-| `scrna/h5ad/AP2XII-8_RH.KD.2h.filtered10.h5ad` | Filtered scRNA-seq object of the AP2XII-8 knockdown |
+| `scrna/tgrn_scrna.h5ad` | The scRNA-seq counts of the 22 libraries (scrna part). The stage reads the counts of the cells and genes of RH (`RH_221220.WT`) and of the AP2XII-8 knockdown (`AP2XII-8_RH.KD.2h`). These are the counts of the filtered objects of the two libraries |
 | `scrna/annotations/<sample>.filtered10.annotations.nodupsPureCCA.csv.gz` | Time and time error of each cell, for the two samples |
 | `de/pooled20/AP2XII-8_RH.KD.2h.filtered10.annotations.nodupsPureCCA.de_pooled_time.csv.gz` | The published pooled DE table |
 

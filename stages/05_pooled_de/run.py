@@ -12,7 +12,10 @@ attaches the expression statistics of the two arms and writes the two delivered 
 order and the "#" preamble of the delivered tables. Only the code line of the preamble is new.
 
 Reads data/scrna/ and the input manifests data/INPUTS_MANIFEST.<part>.tsv. Writes outputs/05_pooled_de/.
-The filtered objects data/scrna/h5ad/ are in the optional scrna bundle.
+The counts come from the combined object data/scrna/tgrn_scrna.h5ad (optional scrna bundle). The stage
+takes the cells and genes of each library from it, which gives the counts layer of the filtered object
+of the library. The "inputs" line of the preamble names the filtered objects and their sha256, from the
+provenance of the combined object.
 Needs R with limma and edgeR. Set RSCRIPT to choose the Rscript executable.
 
 Run: uv run python stages/05_pooled_de/run.py [--factor NAME ...] [--quick] [--skip-existing]
@@ -31,6 +34,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from tgrn_paper import scrna
 from tgrn_paper.de import run_pooled_de as R
 from tgrn_paper.de.aggregate import aggregate, expression_stats
 from tgrn_paper.de.pseudobulk_fit import fit_and_contrast
@@ -59,8 +63,12 @@ GUARD = ("p / p_adj are a RANKING / STABILITY SCORE, not a calibrated condition-
 CODE_LINE = "code=https://github.com/umbibio/tgrn-paper-code  (stages/05_pooled_de, src/tgrn_paper/de)"
 
 
-def h5ad(sample: str) -> Path:
-    return DATA / "scrna/h5ad" / f"{sample}.filtered10.h5ad"
+SCRNA_H5AD = DATA / "scrna" / "tgrn_scrna.h5ad"
+
+
+def h5ad_name(sample: str) -> str:
+    """The file name of the filtered object of a library (the source of its counts in the combined object)."""
+    return f"{sample}.filtered10.h5ad"
 
 
 def annotations(sample: str) -> Path:
@@ -86,20 +94,23 @@ def select(names: list[str] | None, quick: bool) -> list[str]:
 
 
 def manifest_sha() -> dict[str, str]:
-    """The sha256 of each input by file name, from the manifests of all parts."""
+    """The sha256 of each input by file name, from the manifests of all parts, and of each filtered object,
+    from the provenance of the combined object."""
     out: dict[str, str] = {}
     for manifest in sorted(DATA.glob("INPUTS_MANIFEST.*.tsv")):
         with open(manifest, newline="") as f:
             out |= {Path(r["path"]).name: r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
-    return out
+    return out | scrna.source_sha256(SCRNA_H5AD)
 
 
 def need_scrna(samples: list[str]) -> None:
-    """Stop with a clear message when the filtered objects (scrna bundle) are not in data/."""
-    missing = [h5ad(s).name for s in [R.REFERENCE_SAMPLE, *samples] if not h5ad(s).is_file()]
+    """Stop with a clear message when the combined object (scrna bundle) is not in data/."""
+    if not SCRNA_H5AD.is_file():
+        raise SystemExit(f"stage 05 needs the scrna bundle: {SCRNA_H5AD.relative_to(ROOT)} is not in data/. "
+                         "Deploy it: python3 scripts/inputs.py deploy scrna")
+    missing = [s for s in [R.REFERENCE_SAMPLE, *samples] if s not in scrna.libraries(SCRNA_H5AD)]
     if missing:
-        raise SystemExit(f"stage 05 needs the scrna bundle: {len(missing)} filtered object(s) not in "
-                         f"data/scrna/h5ad/, first: {missing[0]}. Deploy it: python3 scripts/inputs.py deploy scrna")
+        raise SystemExit(f"{SCRNA_H5AD.name} has no library {missing[0]}")
 
 
 def carried(stats: pd.DataFrame, cell: str) -> pd.DataFrame:
@@ -127,7 +138,7 @@ def write_table(df: pd.DataFrame, path: Path, lines: list[str]) -> None:
 
 def run_sample(sample: str, reference, sha: dict[str, str]) -> dict:
     t0 = time.time()
-    kd = R.load_dataset(h5ad(sample), annotations(sample))
+    kd = R.load_dataset(SCRNA_H5AD, sample, annotations(sample))
     combined = R.build_combined(reference, kd)
     keys = R.identity_keys(combined)
 
@@ -160,8 +171,8 @@ def run_sample(sample: str, reference, sha: dict[str, str]) -> dict:
     pooled.insert(0, "sample", sample)
     pooled.insert(1, "interval", pooled["contrast"].where(pooled["contrast"] != R.BULK_CONTRAST, R.BULK_KEY))
 
-    inputs = [("counts", h5ad(R.REFERENCE_SAMPLE)), ("annotations", annotations(R.REFERENCE_SAMPLE)),
-              ("counts", h5ad(sample)), ("annotations", annotations(sample))]
+    inputs = [("counts", h5ad_name(R.REFERENCE_SAMPLE)), ("annotations", annotations(R.REFERENCE_SAMPLE).name),
+              ("counts", h5ad_name(sample)), ("annotations", annotations(sample).name)]
     seeds = ",".join(map(str, range(N_SEEDS)))
     is_bulk = pooled["interval"] == R.BULK_KEY
     for kind, part in (("time", pooled[~is_bulk]), ("bulk", pooled[is_bulk])):
@@ -171,7 +182,7 @@ def run_sample(sample: str, reference, sha: dict[str, str]) -> dict:
                         f"pooling=rubin  m={N_SEEDS}  m_min={N_SEEDS}  variant=intersection",
                         f"seeds={seeds}",
                         CODE_LINE,
-                        "inputs: " + "  ".join(f"{role}={p.name}:{sha[p.name][:12]}" for role, p in inputs),
+                        "inputs: " + "  ".join(f"{role}={name}:{sha[name][:12]}" for role, name in inputs),
                         f"replicas_per_group={R.REPLICAS_PER_GROUP} min_cells_per_group={R.MIN_CELLS_PER_GROUP}",
                         "columns: effect=Qbar stat=t_pooled raw_p=p adjusted=p_adj",
                         "variance: V_within V_between V_total V_between_frac V_riv",
@@ -210,7 +221,7 @@ def main() -> None:
     need_scrna(samples)
     t0 = time.time()
     sha = manifest_sha()
-    reference = R.load_dataset(h5ad(R.REFERENCE_SAMPLE), annotations(R.REFERENCE_SAMPLE))
+    reference = R.load_dataset(SCRNA_H5AD, R.REFERENCE_SAMPLE, annotations(R.REFERENCE_SAMPLE))
     print(f"reference {R.REFERENCE_SAMPLE}: {reference.n_obs} cells", flush=True)
     for i, sample in enumerate(samples, 1):
         rec = run_sample(sample, reference, sha)

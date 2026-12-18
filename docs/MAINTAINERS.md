@@ -22,8 +22,8 @@ The inputs are in two parts. Each part has its own manifest and its own bundle. 
 
 | Part | Required | Contents | Files | Size |
 |---|---|---|---|---|
-| `core` | yes | All the inputs except the filtered scRNA-seq objects | 775 | 1.41 GB |
-| `scrna` | no | The 22 filtered scRNA-seq objects, `data/scrna/h5ad/*.filtered10.h5ad` | 22 | 4.57 GB |
+| `core` | yes | All the inputs except the combined scRNA-seq object | 775 | 1.41 GB |
+| `scrna` | no | The combined scRNA-seq object of the 22 filtered libraries, `data/scrna/tgrn_scrna.h5ad` | 1 | 0.26 GB |
 
 Stages and parts:
 
@@ -33,7 +33,7 @@ Stages and parts:
 | 11 | yes | no |
 | 17a | yes | no |
 | 17b | yes | no |
-| 17c | yes | no. When the scrna part is in `data/`, the stage also checks its extract of the filtered objects |
+| 17c | yes | no. When the scrna part is in `data/`, the stage also checks its extract of the filtered objects against `tgrn_scrna.h5ad` |
 | 17d | yes | no |
 | 17e | yes | no |
 | 17f | yes | no |
@@ -43,8 +43,8 @@ Stages and parts:
 | 18d | yes | no |
 | 18e | yes | no |
 | 18f | yes | no |
-| 18g | yes | no. When the scrna part is in `data/`, `extract_inputs.py --check` also checks the UMAP input of Fig 1F against the filtered objects |
-| 18h | yes | no. When the scrna part is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the WT object, and `extract_scrna_qc.py --check` compares q with the filtered objects |
+| 18g | yes | no. When the scrna part is in `data/`, `extract_inputs.py --check` also checks the UMAP input of Fig 1F against the stored UMAP in `tgrn_scrna.h5ad` |
+| 18h | yes | no. When the scrna part is in `data/`, `verify.py` also compares the UMI counts of `supp_profiles` B and D with the WT counts in `tgrn_scrna.h5ad`, and `extract_scrna_qc.py --check` compares q with its `obs` |
 
 The test of a stage is skipped when a part that the stage needs is not in `data/`. The skip message names the bundle, for example "needs the scrna bundle".
 
@@ -63,7 +63,7 @@ Each input path starts with `data/`. The path is relative to the root of the rep
 
 The bundle of a part is a gzip-compressed tar file with the name `tgrn-paper-code-data-<part>-<id>.tar.gz`. The id is the first 8 hex digits of the sha256 of `data/INPUTS_MANIFEST.<part>.tsv`. The same part and id always mean the same files. Thus each commit names the bundles that it needs. Print the ids and the bundle names with `python3 scripts/inputs.py id`.
 
-Current bundles: core `7f627519` (not packed yet, download about 1.27 GB, an estimate from the gzip size of each file), scrna `54c3018f` (download 2.07 GB). The last packed core bundle was `296e2223` (1.16 GB).
+Current bundles: core `7f627519` (not packed yet, download about 1.27 GB, an estimate from the gzip size of each file), scrna `bb601333` (not packed yet, download about 0.23 GB, an estimate from the gzip size of `tgrn_scrna.h5ad`). The last packed core bundle was `296e2223` (1.16 GB). The last packed scrna bundle was `54c3018f` (2.07 GB), with the 22 filtered objects in place of `tgrn_scrna.h5ad`.
 
 The members of the bundle are in this order:
 
@@ -116,10 +116,21 @@ The `pack` command reads each source one time. It writes the source into the bun
 
 ## Inputs that this repository makes
 
-Four folders and two files of the core part come from this repository. In the provenance table, the source of these files is the file in `data/` itself.
+These inputs come from this repository. In the provenance table, the source of these files is the file in `data/` itself.
 
 - `data/de/pooled20_runs/`: the 21 run records of stage 05 (`<stem>.run.json`, from the run of 2026-11-10). Stage 17a reads them, so stage 17a does not need a run of stage 05. When `outputs/05_pooled_de/` contains run records, the check of stage 17a compares them with the bundled records. To replace the bundled records, copy the files from `outputs/05_pooled_de/`. Do not make hard links, because stage 05 writes into its run records.
-- `data/scrna/h5ad_extract/`: the extract of the 22 filtered objects. Stage 17c reads it, so stage 17c does not need the scrna part. To make the extract again, deploy or link the scrna part, then run:
+- `data/scrna/tgrn_scrna.h5ad` (scrna part): the combined scRNA-seq object. `scripts/build_scrna_h5ad.py` builds it from the 22 filtered objects `<library>.filtered10.h5ad` and the per-cell files of the core part (doublet calls, annotations, embedding, UMAPs). The filtered objects are not in a part. Give their folder with `--h5ad DIR` (on the lab computer, the folder `sc-rna-seq/h5ad/` of the data workspace). To build the file and to check it, run:
+
+  ```bash
+  uv run python scripts/build_scrna_h5ad.py --h5ad DIR
+  uv run python scripts/build_scrna_h5ad.py --check --h5ad DIR
+  ```
+
+  The build takes about 30 seconds and 0.9 GB of memory. It writes the same bytes for the same inputs: h5py writes no time stamps, and the build date is the constant `BUILD_DATE` of the script. `--check` compares the file with the per-cell files of the core part, and with the 22 filtered objects: the counts of each cell and gene, the `obs` columns, the `var` tables and the stored UMAP. It also makes the layers `counts_log1p` and `counts_normt_log1p_scale` (and `X`) of each filtered object again with the recipe of `docs/DATA.md` and compares them bit for bit. The check takes about 25 seconds and 1.1 GB. Without `--h5ad`, it checks the file against the core part only. After a change of the file, write the manifests and make the scrna bundle again. A change of a per-cell file of the core part also needs a new build (the check reports it).
+
+  Stages 05 and 18b read the counts of a library with `tgrn_paper.scrna.library_counts()`. It returns the cells and genes of the filtered object of the library, as the float32 CSC counts layer of that object. `--check` shows that the arrays are identical to the counts layer.
+
+- `data/scrna/h5ad_extract/`: the extract of the 22 filtered objects. Stage 17c reads it, so stage 17c does not need the scrna part. The script reads the filtered objects from `tgrn_scrna.h5ad`. To make the extract again, deploy or link the scrna part, then run:
 
   ```bash
   uv run python stages/17c_tables_scrna/extract_h5ad.py
@@ -204,7 +215,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 02 | Wild-type clock and periodic genes | Rerun | Wild-type cell metadata, cell cycle phase markers |
 | 03 | Knockdown time transfer | Start point | Per-cell time annotations |
 | 04 | Shared scVI embedding and deviation | Start point | Per-cell shared embedding |
-| 05 | Pooled differential expression and time windows | Ready. Rerun and compare against the 42 published tables | Filtered scRNA-seq objects and annotations of RH and the 21 knockdowns, published pooled DE tables |
+| 05 | Pooled differential expression and time windows | Ready. Rerun and compare against the 42 published tables | Counts of RH and the 21 knockdowns (combined scRNA-seq object), annotations, published pooled DE tables |
 | 06 | scATAC processing and accessibility profiles | Start point | Accessibility profiles, annotated scATAC object |
 | 07 | Expression profiles | Start point | Expression profiles |
 | 08 | CUT&RUN processing and peak calls | Start point | Peak calls, coverage matrices |
@@ -225,7 +236,7 @@ The `check` command verifies each part against its manifest. Give a part to veri
 | 17f | Tables from curated and external inputs | Ready. Rerun and compare against the published workbooks. Reads the TSV files of stages 11 and 17a to 17e | Software table of the manuscript and *P. falciparum* stage-marker list (fixed inputs, no upstream analysis), SRA accessions |
 | 18 | Figure panels | Rerun | Outputs of the earlier stages, small figure inputs |
 | 18a | Source data of the network-construction and sweep panels | Ready. Rerun and compare. The GO recall data of the sweep section are not in it yet | Grid and consensus networks, cluster labels, CUT&RUN and DE tables |
-| 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Filtered scRNA-seq objects and annotations of RH and AP2XII-8, published DE table |
+| 18b | Per-seed DE of AP2XII-8 (time-course DE panels) | Ready. Rerun and compare. Needs R with limma and edgeR | Counts of RH and AP2XII-8 (combined scRNA-seq object), annotations, published DE table |
 | 18c | Main-figure data panels, first set (Fig 1G, 1H, 2A, 2B, 3C, 3D) | Ready. Rerun and compare the plotted values with the published panel data. Renders PDF and PNG with plotly and kaleido (Chrome) | Pooled DE tables, CUT&RUN targets, annotations, doublet calls, shared scVI embedding and stored phase scores (fixed inputs), consensus network, front points of stage 11, published panel data and images |
 | 18d | Supplementary Methods data panels, first set (`supp_window_de`, `supp_cutrun_edges`, `supp_sweep_consensus`) | Ready. Rerun and compare the plotted values with the panel data of the item builds. Renders PDF and PNG with matplotlib (no Chrome). The GO recall example (`supp_sweep_consensus` C, D) and the schematics are not in it | Annotations, doublet calls, shared UMAP, pooled DE tables, CUT&RUN peak-gene tables, consensus network, outputs of stages 11, 17b and 18a, panel data of the item builds |
 | 18e | Gene-community data panels (Fig 3E, 3F, Fig 4A to 4D, 4F, 4H, Fig 5A, `supp_clustering`, `supp_annotator` D and E, `supp_regulator_similarity`) | Ready. Rerun and compare the figure JSON and the plotted values with the panel data of the original builds. Renders PDF and PNG with plotly and kaleido (Chrome) and with matplotlib. The microscopy images (Fig 4E, 4G, 4I) and the schematics (`supp_annotator` A to C) are not in it | Community tables, members, profiles and hyperLOPIT calls, an extract of the clustering matrices, GO tests, FA Suite outputs and catalog (variant "final"), coregulation outputs, CUT&RUN QC, fixed inputs of Fig 4D and of the null of `supp_annotator` E, output of stage 17e, panel data and images of the original builds |

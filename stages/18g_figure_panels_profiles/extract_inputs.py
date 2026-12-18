@@ -20,7 +20,8 @@
    stored_y (the obsm X_2Dumap of the filtered object), and <setting>_x, <setting>_y (UMAPs made
    again from the stored PCA of the object with scanpy, five settings). scanpy is not in this
    repository, so the UMAPs of the settings cannot be made again here. --check compares the other
-   columns with the filtered objects (scrna part) and with the annotations (core part).
+   columns with the filtered objects (the combined object data/scrna/tgrn_scrna.h5ad, scrna part) and
+   with the annotations (core part).
 
 Run:
   uv run python stages/18g_figure_panels_profiles/extract_inputs.py --profiles DIR
@@ -163,31 +164,29 @@ def check_umap(bad: list[str], notes: list[str]) -> None:
         # the cache wrote the times with 16 significant digits: a difference of up to 1e-15 h
         if not _float_close(u["time"], a["time"], 1e-15):
             bad.append(f"{path.name}: time differs from the annotation by more than 1e-15 h")
-        h5ad = DATA / "scrna" / "h5ad" / f"{sample}.filtered10.h5ad"
-        if not h5ad.is_file():
+        from tgrn_paper import scrna
+        h5ad = f"{sample}.filtered10.h5ad"
+        if not scrna.present():
             if set(u.index) != set(ann.index):
                 bad.append(f"{path.name}: the cells are not the cells of the annotation with a phase call")
             notes.append(f"{path.name}: {len(u):,} cells, phase and time equal the annotation "
                          "(the scrna part is not in data/, the stored UMAP was not checked)")
             continue
-        import anndata as ad
-        obj = ad.read_h5ad(h5ad, backed="r")
-        keep = obj.obs_names.intersection(ann.index)
+        obs_names = scrna.library_barcodes(sample)
+        keep = obs_names.intersection(ann.index)
         if list(keep) != list(u.index):
             bad.append(f"{path.name}: the cells or their order differ from the filtered object")
-            obj.file.close()
             continue
-        pos = obj.obs_names.get_indexer(keep)
-        xy = np.asarray(obj.obsm["X_2Dumap"])[pos]
-        obj.file.close()
+        pos = obs_names.get_indexer(keep)
+        xy = scrna.obsm("X_2Dumap", library=sample)[pos]
         # the CSV holds the float32 values of X_2Dumap as text, read here as float64
         same = (np.float32(u["stored_x"].to_numpy()) == xy[:, 0].astype(np.float32)).all() and \
             (np.float32(u["stored_y"].to_numpy()) == xy[:, 1].astype(np.float32)).all()
         if not same:
-            bad.append(f"{path.name}: stored_x, stored_y differ from obsm X_2Dumap of {h5ad.name}")
+            bad.append(f"{path.name}: stored_x, stored_y differ from obsm X_2Dumap of {h5ad}")
         else:
             notes.append(f"{path.name}: {len(u):,} cells; the cells, cc_phase, time and the stored UMAP equal "
-                         f"the annotation and {h5ad.name}")
+                         f"the annotation and {h5ad} (in tgrn_scrna.h5ad)")
 
 
 def main(argv=None) -> int:

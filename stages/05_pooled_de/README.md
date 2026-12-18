@@ -51,7 +51,7 @@ Paths are in `data/`.
 
 | Path | Contents |
 |---|---|
-| `scrna/h5ad/<sample>.filtered10.h5ad` | Filtered scRNA-seq object of RH and of each of the 21 knockdowns. The stage reads only the `counts` layer |
+| `scrna/tgrn_scrna.h5ad` | The scRNA-seq counts of the 22 libraries (scrna part). For RH and for each knockdown, the stage reads the counts of the cells and genes of the library. These are the counts of the filtered object of the library |
 | `scrna/annotations/<sample>.filtered10.annotations.nodupsPureCCA.csv.gz` | Time and time error of each cell |
 
 Only `verify.py` reads the published tables `de/pooled20/<stem>.de_pooled_{time,bulk}.csv.gz`.

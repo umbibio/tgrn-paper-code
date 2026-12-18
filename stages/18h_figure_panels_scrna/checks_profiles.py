@@ -9,8 +9,8 @@ them against their sources).
 Cross-checks with the bundled data: the cells and times of B against the WT annotation and the kept
 scATAC cells of A, the window means of B against its per-cell values, the scaled accessibility profile
 of B against data/profiles/chraccs_scaled_v2.csv.gz, the windows of D against the WT annotation and the
-total UMIs of stage 17c (data/scrna/h5ad_extract/), and, when the scrna part is in data/scrna/h5ad/, the
-UMI counts of B and D against the counts of the filtered WT object.
+total UMIs of stage 17c (data/scrna/h5ad_extract/), and, when the scrna part (data/scrna/tgrn_scrna.h5ad) is
+in data/, the UMI counts of B and D against the counts of the filtered WT object.
 """
 from __future__ import annotations
 
@@ -62,25 +62,20 @@ def wt_times() -> pd.Series:
 
 
 def wt_counts(genes: list[str]):
-    """UMI counts of genes in the cells of the filtered WT object (scrna part), or None when it is not there."""
-    p = common.DATA / "scrna" / "h5ad" / "RH_221220.WT.filtered10.h5ad"
-    if not p.is_file():
+    """UMI counts of genes in the cells of the filtered WT object, from the combined object (scrna part), or
+    None when it is not there."""
+    from tgrn_paper import scrna
+    if not scrna.present():
         return None
-    import h5py
-    with h5py.File(p, "r") as h:
-        cells = h["obs"][h["obs"].attrs["_index"]][:].astype(str)
-        var = h["var"][h["var"].attrs["_index"]][:].astype(str)
-        c = h["layers"]["counts"]
-        assert c.attrs["encoding-type"] == "csc_matrix"
-        ip = c["indptr"][:]
-        out = {}
-        col = {g: i for i, g in enumerate(var)}
-        for g in genes:
-            j = col[g]
-            v = np.zeros(len(cells))
-            v[c["indices"][ip[j]:ip[j + 1]]] = c["data"][ip[j]:ip[j + 1]]
-            out[g] = v
-    return pd.DataFrame(out, index=cells)
+    c, cells, var = scrna.library_counts("RH_221220.WT")
+    col = {g: i for i, g in enumerate(var)}
+    out = {}
+    for g in genes:
+        j = col[g]
+        v = np.zeros(len(cells))
+        v[c.indices[c.indptr[j]:c.indptr[j + 1]]] = c.data[c.indptr[j]:c.indptr[j + 1]]
+        out[g] = v
+    return pd.DataFrame(out, index=np.asarray(cells, dtype=str))
 
 
 # ---------------------------------------------------------------- A
@@ -182,7 +177,7 @@ def check_b(bad, notes):
                  f"(6 decimals). The E profile is the 6,985-cell build, not rnaexpr_scaled_v2 (Pearson r {r:.3f})")
     cnt = wt_counts([GENE])
     if cnt is None:
-        notes.append(f"{FIG} B: data/scrna/h5ad/ not found, the UMI counts were not compared (scrna part)")
+        notes.append(f"{FIG} B: data/scrna/tgrn_scrna.h5ad not found, the UMI counts were not compared (scrna part)")
     elif not np.array_equal(cnt.loc[ec["cell_barcode"], GENE].to_numpy(), ec["umi_count"].to_numpy()):
         bad.append("expr_points_cells.csv.gz: umi_count differs from the counts of RH_221220.WT.filtered10.h5ad")
     else:
@@ -264,7 +259,8 @@ def check_d(bad, notes):
                  f"{rel:.1g} of the mean total_counts of stage 17c")
     cnt = wt_counts(list(order["gene_id"]))
     if cnt is None:
-        notes.append(f"{FIG} D: data/scrna/h5ad/ not found, the UMI window means were not made again (scrna part)")
+        notes.append(f"{FIG} D: data/scrna/tgrn_scrna.h5ad not found, the UMI window means were not made again "
+                     "(scrna part)")
         return
     X = cnt.loc[t.index, list(order["gene_id"])].to_numpy()
     _, mu, _ = window_means(t.to_numpy(), np.hstack([X, 100.0 * (X > 0)]))

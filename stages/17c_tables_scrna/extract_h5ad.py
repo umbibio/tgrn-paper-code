@@ -1,15 +1,16 @@
 """Stage 17c, for maintainers: write the extract of the 22 filtered objects to data/scrna/h5ad_extract/.
 
-The stage needs only a few values from the filtered objects (data/scrna/h5ad/, scrna bundle, about
-4.6 GB). This script writes them to two small files of the core bundle:
+The stage needs only a few values from the filtered objects. The script reads them from the combined
+object data/scrna/tgrn_scrna.h5ad (scrna bundle), which holds the obs columns and the counts of each
+filtered object, and writes them to two small files of the core bundle:
 
   filtered10_obs.tsv.gz      one row per cell: library, barcode and the obs columns of OBS_FIELDS
   filtered10_libraries.tsv   one row per library: the values of LIB_FIELDS, which need the counts layer
 
 The script uses the functions of run.py. It checks the obs columns against the counts layer, and it
 reads the files back to check that they give the same values. The gzip header has no time stamp, so
-the same objects give the same bytes. run.py checks the extract against each filtered object that is
-in data/. After a change, update the core manifest (see docs/MAINTAINERS.md).
+the same objects give the same bytes. When the combined object is in data/, run.py checks the extract
+against it. After a change, update the core manifest (see docs/MAINTAINERS.md).
 
 Run: uv run python stages/17c_tables_scrna/extract_h5ad.py
 """
@@ -43,6 +44,9 @@ def write(path: Path, frame: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    if not run.scrna.present():
+        raise SystemExit("extract_h5ad.py needs data/scrna/tgrn_scrna.h5ad (scrna bundle). "
+                         "Deploy it: python3 scripts/inputs.py deploy scrna")
     libs = run.Libraries()
     shared = run.read_shared()
     obs_frames, values = {}, {}
