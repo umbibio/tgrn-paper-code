@@ -182,12 +182,13 @@ Three inputs of the core part are copies, not hard links: `data/common/gene_sets
 1. Check that `python3 scripts/inputs.py check` passes and that the manifests are committed.
 2. Make the bundles with `python3 scripts/inputs.py pack`. Then, in the bundle table of `README.md`, set the bundle names (`python3 scripts/inputs.py id`) and the download sizes. If the table has a note that the bundles are not packed yet, delete it.
 3. Upload the bundle of each part to the Zenodo record of the repository. When the id of a part does not change, do not upload its bundle again.
-4. When the record has a DOI, replace the text "Zenodo DOI: to be added" in `README.md`. Set the base URL of the record files in `.env.example` (`TGRN_PAPER_DATA_URL`). Users then set the same variable to download the bundles. Replace the text "Data terms: to be added with the Zenodo record" with the terms of the record.
-5. When the paper has a DOI or a preprint DOI, replace the text "Citation: to be added" in `README.md`.
-6. When the table numbering of the manuscript changes, change `stages/17f_tables_curated/decisions/table_numbers.tsv` and the reference workbook of `sequencing_accessions`. That table prints table numbers in its Tables column.
-7. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
-8. Run `uv run python scripts/table_index.py --check`. If a table was added or its title changed, edit `TITLES` in the script and run it with `--write`.
-9. At publication, replace "version 8" of the manuscript with the published version, and check that the panel letters still hold. The reader text names version 8 in these places (find them with `git grep -n "version 8"`):
+4. At acceptance, publish Zenodo record 25420754 (DOI 10.5281/zenodo.25420754). Then set `TGRN_PAPER_DATA_URL` in `.env.example` to `https://zenodo.org/records/25420754/files`.
+5. Create GitHub release `v1.0.0`. The Zenodo GitHub integration reads `.zenodo.json` and mints the code DOI.
+6. Add the code DOI to `README.md` ("Cite and license") and to `CITATION.cff`. When the paper has a DOI or a preprint DOI, replace "Citation: to be added" in `README.md` and the `message` in `CITATION.cff`.
+7. When the table numbering of the manuscript changes, change `stages/17f_tables_curated/decisions/table_numbers.tsv` and the reference workbook of `sequencing_accessions`. That table prints table numbers in its Tables column.
+8. In a clean checkout, run `deploy` and `check`, then the stages that need only the core part.
+9. Run `uv run python scripts/table_index.py --check`. If a table was added or its title changed, edit `TITLES` in the script and run it with `--write`.
+10. At publication, replace "version 8" of the manuscript with the published version, and check that the panel letters still hold. The reader text names version 8 in these places (find them with `git grep -n "version 8"`):
    - `README.md`, Main figures: "The panel letters follow version 8 of the manuscript."
    - `stages/README.md`, the row of stage 18f.
    - `stages/18e_figure_panels_communities/README.md`: the panel names (under the figure table) and three notes for readers.

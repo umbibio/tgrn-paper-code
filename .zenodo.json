@@ -1,0 +1,118 @@
+{
+  "upload_type": "software",
+  "title": "tgrn-paper-code: code to reproduce the tables and figures of 'A time-resolved systems map of gene regulation in Toxoplasma gondii'",
+  "creators": [
+    {
+      "name": "Wu, Yihan",
+      "affiliation": "Boston College",
+      "orcid": "0009-0005-0155-8887"
+    },
+    {
+      "name": "Arriojas, Argenis A.",
+      "affiliation": "University of Massachusetts Boston",
+      "orcid": "0000-0002-0479-1300"
+    },
+    {
+      "name": "Shankar, Nachiket",
+      "affiliation": "University of Massachusetts Boston",
+      "orcid": "0009-0004-9785-3997"
+    },
+    {
+      "name": "Aggarwal, Shalini",
+      "affiliation": "Boston College; University of Massachusetts Boston; Harvard T. H. Chan School of Public Health",
+      "orcid": "0000-0002-5951-2102"
+    },
+    {
+      "name": "Hemmati, Mohammad",
+      "affiliation": "University of Massachusetts Boston",
+      "orcid": "0009-0002-9955-3408"
+    },
+    {
+      "name": "Lou, Jingjing",
+      "affiliation": "Boston College",
+      "orcid": "0000-0002-3304-454X"
+    },
+    {
+      "name": "Prathap, Prarthana",
+      "affiliation": "University of Massachusetts Boston"
+    },
+    {
+      "name": "Dua, Shreya",
+      "affiliation": "University of Massachusetts Boston",
+      "orcid": "0009-0006-1801-3805"
+    },
+    {
+      "name": "Diffendall, Gretchen M.",
+      "affiliation": "Harvard T. H. Chan School of Public Health",
+      "orcid": "0000-0002-0783-517X"
+    },
+    {
+      "name": "Li, Jiahong",
+      "affiliation": "Harvard T. H. Chan School of Public Health",
+      "orcid": "0000-0002-9687-0101"
+    },
+    {
+      "name": "Pamunuwa, Pamodya",
+      "affiliation": "Boston College",
+      "orcid": "0000-0002-1045-3308"
+    },
+    {
+      "name": "Oppong, Prince",
+      "affiliation": "Boston College",
+      "orcid": "0009-0009-4147-1611"
+    },
+    {
+      "name": "Graia, Omar",
+      "affiliation": "University of Massachusetts Boston; Acton-Boxborough Regional High School",
+      "orcid": "0009-0004-8115-1501"
+    },
+    {
+      "name": "Izhaki-Tavor, Lee Sarah",
+      "affiliation": "Harvard Medical School",
+      "orcid": "0000-0002-7520-7984"
+    },
+    {
+      "name": "Weerapana, Eranthie",
+      "affiliation": "Boston College",
+      "orcid": "0000-0002-0835-8301"
+    },
+    {
+      "name": "Léger-Abraham, Mélissa",
+      "affiliation": "Harvard Medical School; Boston Children's Hospital",
+      "orcid": "0000-0001-9374-0718"
+    },
+    {
+      "name": "Duraisingh, Manoj T.",
+      "affiliation": "Harvard T. H. Chan School of Public Health",
+      "orcid": "0000-0001-8534-5515"
+    },
+    {
+      "name": "Zarringhalam, Kourosh",
+      "affiliation": "University of Massachusetts Boston",
+      "orcid": "0000-0002-5108-8108"
+    },
+    {
+      "name": "Gubbels, Marc-Jan",
+      "affiliation": "Boston College",
+      "orcid": "0000-0002-2769-8600"
+    }
+  ],
+  "description": "Code that rebuilds the tables and the figure panels of the paper 'A time-resolved systems map of gene regulation in Toxoplasma gondii' from processed data. Each stage has a run command and a check command. The processed data bundles are in a separate Zenodo record.",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "Toxoplasma gondii",
+    "cell cycle",
+    "single-cell RNA sequencing",
+    "CUT&RUN",
+    "gene regulatory network",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25420754",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
+  ]
+}

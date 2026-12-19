@@ -98,7 +98,9 @@ The other supplementary tables of the paper hold data of the experimental team a
 
 The data are not in git. They are in two bundle files on Zenodo.
 
-Zenodo DOI: to be added.
+Zenodo DOI: [10.5281/zenodo.25420754](https://doi.org/10.5281/zenodo.25420754).
+
+The record opens when the paper is published. Until then, the files are available to reviewers through the link in the cover letter.
 
 | Part | Needed for | Bundle file | Download | On disk |
 |---|---|---|---|---|
@@ -126,7 +128,7 @@ Take only the core bundle if you want the tables, the Pareto front and the figur
 
 To print the bundle names that this version of the repository needs, run `python3 scripts/inputs.py id`.
 
-The `deploy` command can also download the bundles. Copy `.env.example` to `.env` and set `TGRN_PAPER_DATA_URL` to the base URL of the files of the Zenodo record. The variable is empty until the record exists. With no argument, `deploy` downloads only the core bundle. To download the scrna bundle, run `python3 scripts/inputs.py deploy scrna`.
+The `deploy` command can also download the bundles. Copy `.env.example` to `.env` and set `TGRN_PAPER_DATA_URL` to the base URL of the files of the Zenodo record. The variable is empty until the record is published. With no argument, `deploy` downloads only the core bundle. To download the scrna bundle, run `python3 scripts/inputs.py deploy scrna`.
 
 ## Open the data
 
@@ -273,9 +275,11 @@ The test of a stage runs the stage and its check. It is skipped when the data of
 
 Citation: to be added.
 
+Data: [10.5281/zenodo.25420754](https://doi.org/10.5281/zenodo.25420754).
+
 The code is under GPL-3.0-or-later. See [LICENSE](LICENSE). The file `src/tgrn_paper/NOTICE` gives the origin and the license of code that comes from other projects.
 
-Data terms: to be added with the Zenodo record.
+The data bundles are under CC-BY-4.0 (see the Zenodo record).
 
 ## For maintainers
 
